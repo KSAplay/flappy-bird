@@ -1,26 +1,29 @@
 /**
  * Efectos de sonido generados por código. Cada función recibe el contexto de audio,
- * la salida y el instante en que empieza a sonar.
+ * la salida y el instante en que empieza a sonar. Algunas reciben además un dato propio.
  */
 
 /** Volumen casi nulo: las rampas exponenciales no admiten el cero. */
 const SILENCE = 0.0001;
-/** Intensidad de cada armónico de la campanilla del punto, desde el fundamental. */
-const CHIME_HARMONICS = [1, 0.13, 0.24, 0.05];
+/**
+ * Notas del punto, en Hz: una escala pentatónica que sube y baja (sol, la, do, re, mi, sol).
+ * Todas encajan con las tres canciones de la partida.
+ */
+const SCORE_NOTES = Object.freeze([392, 440, 523, 587, 659, 784, 659, 587, 523, 440]);
+/** Cada cuántos puntos suena el adorno, y sus notas. */
+const MILESTONE = Object.freeze({ every: 10, notes: [523, 659, 784] });
 /** Semilla del ruido: con ella los soplidos suenan igual en todas las partidas. */
 const NOISE_SEED = 20;
 /** Segundos de ruido: bastantes para que no se note la repetición en la lluvia y el viento. */
 const NOISE_DURATION = 4;
 
 /**
- * Nota que se desliza de una frecuencia a otra (Hz) y se apaga.
- * `wave` es un tipo de onda o una lista con la intensidad de cada armónico.
+ * Nota que se desliza de una frecuencia a otra (Hz) y se apaga. `wave` es el tipo de onda.
  */
 function playTone(context, output, start, { wave, from, to = from, ...envelope }) {
   const end = start + envelope.duration;
   const oscillator = context.createOscillator();
-  if (Array.isArray(wave)) oscillator.setPeriodicWave(createWave(context, wave));
-  else oscillator.type = wave;
+  oscillator.type = wave;
   oscillator.frequency.setValueAtTime(from, start);
   oscillator.frequency.exponentialRampToValueAtTime(to, end);
 
@@ -66,9 +69,11 @@ function createEnvelope(context, output, start, { duration, volume, attack = 0.0
   return gain;
 }
 
-function createWave(context, harmonics) {
-  const sine = Float32Array.from([0, ...harmonics]);
-  return context.createPeriodicWave(new Float32Array(sine.length), sine);
+/** Toque de marimba: madera suave que se apaga enseguida. */
+function playMarimba(context, output, start, { note, volume }) {
+  playTone(context, output, start, { wave: 'sine', from: note, duration: 0.16, volume, attack: 0.003, decay: 0.035 });
+  // El golpe de la baqueta: un armónico agudo muy breve.
+  playTone(context, output, start, { wave: 'sine', from: note * 4, duration: 0.05, volume: volume * 0.22, attack: 0.002, decay: 0.01 });
 }
 
 /** Ruido blanco de cada contexto, reutilizado por todos los sonidos. */
@@ -98,17 +103,22 @@ export const EFFECTS = Object.freeze({
     playNoise(context, output, time + 0.08, { ...wing, duration: 0.24, volume: 1.3, attack: 0.045, decay: 0.04 });
   },
 
-  /** Punto: campanilla de dos notas; la segunda es más aguda y queda resonando. */
-  score(context, output, time) {
-    const chime = { wave: CHIME_HARMONICS, attack: 0.006 };
-    playTone(context, output, time, { ...chime, from: 1661, duration: 0.135, volume: 0.24, decay: 0.14 });
-    playTone(context, output, time + 0.12, { ...chime, from: 2095, duration: 0.8, volume: 0.24, decay: 0.21 });
+  /**
+   * Punto: un toque de marimba corto y suave, porque suena en cada tubería. La nota depende de
+   * la puntuación (`score`), para que no se repita siempre la misma, y cada diez hay un adorno.
+   */
+  score(context, output, time, score) {
+    if (score % MILESTONE.every === 0) {
+      MILESTONE.notes.forEach((note, i) => playMarimba(context, output, time + i * 0.07, { note, volume: 0.2 }));
+    } else {
+      playMarimba(context, output, time, { note: SCORE_NOTES[score % SCORE_NOTES.length], volume: 0.17 });
+    }
   },
 
-  /** Moneda: dos notas breves y más graves que las del punto, para distinguirlas. */
+  /** Moneda: tintineo de dos notas breves, más agudo que el punto para distinguirlos. */
   coin(context, output, time) {
-    playTone(context, output, time, { wave: 'square', from: 988, duration: 0.08, volume: 0.13 });
-    playTone(context, output, time + 0.075, { wave: 'square', from: 1319, duration: 0.24, volume: 0.13 });
+    playTone(context, output, time, { wave: 'triangle', from: 988, duration: 0.07, volume: 0.11 });
+    playTone(context, output, time + 0.06, { wave: 'triangle', from: 1319, duration: 0.18, volume: 0.11 });
   },
 
   /** Power-up recogido: arpegio que sube deprisa. */

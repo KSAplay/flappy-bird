@@ -39,6 +39,11 @@ export class Graphics {
     );
   }
 
+  /** Repite un sprite a lo ancho de `width` desde la izquierda, después de avanzar `offset` píxeles. */
+  strip(sprite, y, offset, width) {
+    for (let x = -(offset % sprite.w); x < width; x += sprite.w) this.sprite(sprite, x, y);
+  }
+
   /** Ejecuta `draw` con el origen en (x, y), girado unos grados y ampliado. */
   transformed(x, y, { degrees = 0, scale = 1 }, draw) {
     const { context } = this;

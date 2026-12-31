@@ -2,7 +2,8 @@
  * Artículos de la tienda, por colección. Los de precio 0 se tienen desde el principio.
  *
  * `mode` indica cuántos se pueden llevar puestos a la vez: siempre uno ('one'), uno o ninguno
- * ('optional') o todos los que se quieran ('many').
+ * ('optional') o todos los que se quieran ('many'). `initial` es el que se lleva al empezar en
+ * una colección opcional; si falta, ninguno.
  *
  * El índice de cada artículo se guarda en el navegador: los nuevos se añaden siempre al final.
  */
@@ -70,7 +71,7 @@ export const CATALOG = Object.freeze({
     ],
   },
 
-  /** Decoración del fondo: suelos y arbustos, en el orden de art/grounds.js y art/bushes.js. */
+  /** Decoración del fondo: en el orden de art/grounds.js, art/trees.js y art/bushes.js. */
   grounds: {
     mode: 'one',
     items: [
@@ -81,14 +82,27 @@ export const CATALOG = Object.freeze({
       { name: 'desert', price: 150 },
     ],
   },
-  bushes: {
-    mode: 'one',
+  trees: {
+    mode: 'optional',
     items: [
-      { name: 'hedge', price: 0 },
-      { name: 'flowers', price: 80 },
       { name: 'pines', price: 100 },
       { name: 'mushrooms', price: 120 },
+      { name: 'cactus', price: 130 },
+      { name: 'oaks', price: 140 },
       { name: 'palms', price: 150 },
+      { name: 'cherryTrees', price: 160 },
+    ],
+  },
+  hedges: {
+    mode: 'optional',
+    initial: 0,
+    items: [
+      { name: 'original', price: 0 },
+      { name: 'hydrangeas', price: 60 },
+      { name: 'lavender', price: 80 },
+      { name: 'wheat', price: 90 },
+      { name: 'ferns', price: 100 },
+      { name: 'pricklyPears', price: 120 },
     ],
   },
   /** Los nombres son los de world/scenery.js. */
@@ -109,5 +123,5 @@ export const SHOP_TABS = Object.freeze([
   { name: 'birds', collections: ['birds'] },
   { name: 'pipes', collections: ['pipes'] },
   { name: 'outfit', collections: ['head', 'eyes', 'neck', 'umbrella'] },
-  { name: 'decor', collections: ['grounds', 'bushes', 'extras'] },
+  { name: 'decor', collections: ['grounds', 'trees', 'hedges', 'extras'] },
 ]);

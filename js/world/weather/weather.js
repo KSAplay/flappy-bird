@@ -1,9 +1,12 @@
+import { ACCESSORY_SHEET } from '../../art/accessories.js';
+import { SCENERY_SHEET } from '../../art/scenery.js';
 import { mixColors, parseHex, toCss } from '../../core/color.js';
-import { createBirdSnowSheet } from '../bird-coating.js';
+import { BIRD_SNOW } from '../bird-coating.js';
 import { Fog } from './fog.js';
 import { Forecast } from './forecast.js';
 import { Lightning } from './lightning.js';
 import { Precipitation } from './precipitation.js';
+import { createSnowSheet } from './snow-caps.js';
 import { Surfaces } from './surfaces.js';
 import { applyWeather } from './weather-colors.js';
 import { getWindEffect } from './wind.js';
@@ -29,8 +32,11 @@ export class Weather {
     this.precipitation = new Precipitation();
     this.windLines = new WindLines();
     this.fog = new Fog();
-    this.birdSnow = createBirdSnowSheet(images.birds);
-    images.birdSnow = this.birdSnow.canvas;
+    /** Nieve sobre el pájaro, lo que lleva puesto y los adornos del fondo. */
+    this.snowSheets = [];
+    this.#addSnowSheet(images, 'birds', BIRD_SNOW);
+    this.#addSnowSheet(images, ACCESSORY_SHEET.name);
+    this.#addSnowSheet(images, SCENERY_SHEET.name);
   }
 
   /** Fuerza de cada fenómeno, de 0 a 1. */
@@ -92,19 +98,29 @@ export class Weather {
   refresh(colors, lighting) {
     const rain = lighting.apply(RAIN, EXPOSURE);
     const snow = lighting.apply(SNOW, EXPOSURE);
+    const snowShade = lighting.apply(SNOW_SHADE, EXPOSURE);
     const water = mixColors(colors.sky.at(-3), lighting.apply(WATER), 0.5);
     /** Colores de las partículas de agua y nieve. */
     this.rainColor = toCss(rain);
     this.snowColor = toCss(snow);
+    /** La nieve posada y su sombra, como [rojo, verde, azul]. */
+    this.snowTones = [snow, snowShade];
     this.precipitation.setColors({ rain: this.rainColor, snow: this.snowColor });
     this.surfaces.repaint({
       snow,
-      snowShade: lighting.apply(SNOW_SHADE, EXPOSURE),
+      snowShade,
       water,
       waterGlint: mixColors(water, SNOW, 0.45),
     });
-    this.birdSnow.setColors([snow]);
+    for (const sheet of this.snowSheets) sheet.setColors(this.snowTones);
     this.fog.color = toCss(colors.mist);
+  }
+
+  /** Añade a `images` la hoja con la nieve de otra, con el mismo nombre acabado en «Snow». */
+  #addSnowSheet(images, name, options) {
+    const sheet = createSnowSheet(images[name], options);
+    images[`${name}Snow`] = sheet.canvas;
+    this.snowSheets.push(sheet);
   }
 
   /** Lo que queda detrás de las tuberías. */

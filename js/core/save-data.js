@@ -70,10 +70,10 @@ export class SaveData {
     return { head: getName('head'), eyes: getName('eyes'), neck: getName('neck'), umbrella: getName('umbrella') };
   }
 
-  /** Elementos del fondo: índices del suelo y los arbustos, y nombres de los adornos. */
+  /** Elementos del fondo: índices del suelo, los árboles y los arbustos (null si no hay), y nombres de los adornos. */
   get decor() {
     const extras = this.extras.selected.map((index) => CATALOG.extras.items[index].name);
-    return { ground: this.grounds.selected, bushes: this.bushes.selected, extras };
+    return { ground: this.grounds.selected, trees: this.trees.selected, bushes: this.hedges.selected, extras };
   }
 
   changeSetting(name, value) {
@@ -152,16 +152,17 @@ function readRanking(stored) {
 }
 
 /** Artículos comprados y los que se llevan puestos. Los gratuitos siempre están incluidos. */
-function readCollection(stored, { mode, items }) {
+function readCollection(stored, { mode, items, initial = null }) {
   const bought = Array.isArray(stored?.owned) ? stored.owned : [];
   const owned = items.map((_, i) => i).filter((i) => items[i].price === 0 || bought.includes(i));
   const selected = stored?.selected;
   if (mode === 'many') {
     return { owned, selected: Array.isArray(selected) ? owned.filter((i) => selected.includes(i)) : [] };
   }
+  if (owned.includes(selected)) return { owned, selected };
   // Sin nada puesto (null) solo se puede ir en las colecciones opcionales.
-  const fallback = mode === 'one' ? owned[0] : null;
-  return { owned, selected: owned.includes(selected) ? selected : fallback };
+  if (mode === 'one') return { owned, selected: owned[0] };
+  return { owned, selected: selected === null ? null : initial };
 }
 
 function readSettings(stored) {

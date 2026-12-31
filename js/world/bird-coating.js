@@ -1,7 +1,7 @@
 import { BIRD } from '../config.js';
 import { clamp, randomBetween } from '../core/math.js';
 import { BIRD_FRAMES } from '../data/sprites.js';
-import { indexByPalette, RecoloredSheet } from './recolored-sheet.js';
+import { createCapSprites, drawSnowCap } from './weather/snow-caps.js';
 
 /** Lo que gana por segundo bajo la lluvia o la nieve, y lo que conserva tras cada aleteo. */
 const SOAK_RATE = 0.9;
@@ -14,13 +14,18 @@ const MAX_DROPS = 9;
 const MAX_FLAKES = 11;
 const DRIP_RATE = 2.5;
 
-/** Cantidad de nieve (0 a 1) desde la que se ve cada uno de los tres grosores. */
-const SNOW_STEPS = [0.15, 0.4, 0.7];
-/** Espacio por encima y por debajo del pájaro en birdSnow, para que la nieve sobresalga. */
-const PADDING = 2;
-const CELL_HEIGHT = BIRD.HEIGHT + PADDING * 2;
-/** La nieve solo cuaja en las partes altas: cabeza y lomo. */
+/** En pajaros.png, cada fotograma empieza a esta distancia del anterior, y caben cuatro a lo alto. */
+const FRAME_STEP = BIRD_FRAMES[0][1].y - BIRD_FRAMES[0][0].y;
+const SHEET_HEIGHT = FRAME_STEP * 4;
+/** La nieve solo cuaja en las partes altas, la cabeza y el lomo, y en una capa fina. */
 const LOWEST_SNOW_ROW = 4;
+export const BIRD_SNOW = Object.freeze({
+  depths: [1, 1, 1],
+  shelter: 1,
+  canHold: (x, y) => (y - BIRD_FRAMES[0][0].y) % FRAME_STEP <= LOWEST_SNOW_ROW,
+});
+/** Nieve de cada fotograma. Es igual en todos los colores. */
+const SNOW_CAPS = BIRD_FRAMES[0].map((sprite) => createCapSprites(sprite, 'birdsSnow', SHEET_HEIGHT));
 
 /** Agua y nieve que lleva encima el pájaro y que se sacude al aletear. */
 export class BirdCoating {
@@ -55,22 +60,11 @@ export class BirdCoating {
     this.snow *= KEPT_SNOW;
   }
 
-  /** Dibujo de la nieve que lleva encima en ese fotograma, o null si no lleva. */
-  getSnowSprite(frame) {
-    const step = SNOW_STEPS.findLastIndex((amount) => this.snow >= amount);
-    return step < 0 ? null : SNOW_SPRITES[frame][step];
+  /** Dibuja la nieve que lleva encima, con el origen en el centro del pájaro. */
+  drawSnow(graphics, frame) {
+    drawSnowCap(graphics, SNOW_CAPS[frame], this.snow, -BIRD.WIDTH / 2, -BIRD.HEIGHT / 2);
   }
 }
-
-const SNOW_SPRITES = BIRD_FRAMES[0].map((_, frame) =>
-  SNOW_STEPS.map((__, step) => ({
-    sheet: 'birdSnow',
-    x: BIRD.WIDTH * frame,
-    y: CELL_HEIGHT * step,
-    w: BIRD.WIDTH,
-    h: CELL_HEIGHT,
-  })),
-);
 
 /** Lanza una partícula desde el lomo, hacia arriba y hacia atrás. */
 function scatter(bird, particles, { color, gravity, size }) {
@@ -84,43 +78,5 @@ function scatter(bird, particles, { color, gravity, size }) {
     color,
     width: size,
     height: size,
-  });
-}
-
-/** Crea la nieve de cada fotograma siguiendo el contorno superior del pájaro. */
-export function createBirdSnowSheet(birdsImage) {
-  const canvas = document.createElement('canvas');
-  canvas.width = BIRD.WIDTH * SNOW_SPRITES.length;
-  canvas.height = CELL_HEIGHT * SNOW_STEPS.length;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-
-  const color = '#ffffff';
-  BIRD_FRAMES[0].forEach((sprite, frame) => {
-    const tops = findTops(birdsImage, sprite);
-    context.fillStyle = color;
-    SNOW_SPRITES[frame].forEach((cell, step) => {
-      tops.forEach((top, x) => {
-        if (top > LOWEST_SNOW_ROW) return;
-        // El primer grosor deja huecos; el último sobresale un píxel.
-        if (step === 0 && x % 3 === 0) return;
-        const rise = step === 2 ? 1 : 0;
-        context.fillRect(cell.x + x, cell.y + PADDING + top - rise, 1, 1 + rise);
-      });
-    });
-  });
-  return new RecoloredSheet(canvas, indexByPalette([color]));
-}
-
-/** Primera fila con dibujo de cada columna del sprite. */
-function findTops(image, { x, y, w, h }) {
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  context.drawImage(image, x, y, w, h, 0, 0, w, h);
-  const { data } = context.getImageData(0, 0, w, h);
-  return Array.from({ length: w }, (_, column) => {
-    for (let row = 0; row < h; row++) if (data[(row * w + column) * 4 + 3] > 0) return row;
-    return Infinity;
   });
 }

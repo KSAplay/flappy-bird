@@ -2,8 +2,16 @@ import { ACCESSORIES, ACCESSORY_SHEET, HELMET_GLASS } from '../art/accessories.j
 import { BIRD, UMBRELLA } from '../config.js';
 import { approach, clamp } from '../core/math.js';
 import { cropSprite } from '../core/pixel-art.js';
+import { createCapSprites, drawSnowCap } from './weather/snow-caps.js';
 
 const WORLD_SPRITES = ACCESSORY_SHEET.getSpritesFor('worldAccessories');
+/** Nieve de cada accesorio, por nombre. */
+const SNOW_CAPS = Object.fromEntries(
+  Object.entries(ACCESSORY_SHEET.sprites).map(([name, sprite]) => [
+    name,
+    createCapSprites(sprite, `${ACCESSORY_SHEET.name}Snow`, ACCESSORY_SHEET.height),
+  ]),
+);
 /** Orden en que se dibujan sobre el pájaro. */
 const LAYERS = Object.freeze(['neck', 'eyes', 'head']);
 /** Inclinación de la sombrilla: parte del giro del pájaro que sigue y grados con el viento al máximo. */
@@ -24,6 +32,11 @@ export function drawAccessory(graphics, name, sprites = ACCESSORY_SHEET.sprites)
   graphics.faded(alpha, () => graphics.sprite(sprites[name], x - BIRD.WIDTH / 2, y - BIRD.HEIGHT / 2));
 }
 
+function drawAccessorySnow(graphics, name, amount) {
+  const { x, y } = ACCESSORIES[name];
+  drawSnowCap(graphics, SNOW_CAPS[name], amount, x - BIRD.WIDTH / 2, y - BIRD.HEIGHT / 2);
+}
+
 /**
  * Accesorios que lleva puestos el pájaro. La sombrilla se abre sola cuando llueve o nieva,
  * y la linterna del casco se enciende al oscurecer.
@@ -35,6 +48,8 @@ export class BirdOutfit {
     /** Cuánto está abierta la sombrilla, de 0 a 1. */
     this.umbrellaOpening = 0;
     this.wind = 0;
+    /** Nieve acumulada en el paisaje y en la sombrilla, de 0 a 1. */
+    this.umbrellaSnow = 0;
     /** Cuánto luce la linterna, de 0 a 1. */
     this.lampLevel = 0;
   }
@@ -52,6 +67,7 @@ export class BirdOutfit {
     const isNeeded = Math.max(rain, snow) > UMBRELLA.MIN_LEVEL;
     this.umbrellaOpening = approach(this.umbrellaOpening, isNeeded ? 1 : 0, dt / UMBRELLA.OPENING_TIME);
     this.wind = weather.wind;
+    this.umbrellaSnow = weather.surfaces.snow;
   }
 
   /** Va detrás del pájaro y casi derecha, aunque él se incline. `angle` es el giro del pájaro. */
@@ -60,14 +76,16 @@ export class BirdOutfit {
     const degrees = clamp(-angle * UMBRELLA_TILT, -25, 25) + this.wind * UMBRELLA_WIND_TILT;
     graphics.transformed(bird.x, bird.y, { degrees, scale: bird.size * this.umbrellaOpening }, () => {
       drawAccessory(graphics, this.items.umbrella, WORLD_SPRITES);
+      drawAccessorySnow(graphics, this.items.umbrella, this.umbrellaSnow);
     });
   }
 
-  /** Se dibuja sobre el pájaro, con el mismo giro. */
-  draw(graphics) {
+  /** Se dibuja sobre el pájaro, con el mismo giro. `snow` es la nieve que lleva encima, de 0 a 1. */
+  draw(graphics, snow = 0) {
     for (const layer of LAYERS) {
       if (this.items[layer]) drawAccessory(graphics, this.items[layer], WORLD_SPRITES);
     }
+    if (this.items.head) drawAccessorySnow(graphics, this.items.head, snow);
     if (this.#hasLampOn()) {
       graphics.faded(this.lampLevel, () => graphics.sprite(LIT_GLASS, GLASS_X, GLASS_Y));
     }

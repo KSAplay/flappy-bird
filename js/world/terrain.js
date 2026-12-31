@@ -1,45 +1,59 @@
-import { DESIGN } from '../config.js';
 import { BUSHES, paintBushes } from '../art/bushes.js';
 import { GROUNDS, paintGround } from '../art/grounds.js';
+import { paintTrees, paintTreeSample, TREE_COUNT } from '../art/trees.js';
+import { DESIGN } from '../config.js';
 import { parseHex, toCss } from '../core/color.js';
-import { BUSH_SOURCE_COLORS } from '../data/day-palettes.js';
 import { LitSheet } from './lit-sheet.js';
-import { indexByPalette, RecoloredSheet } from './recolored-sheet.js';
+import { PlantStrip } from './plant-strip.js';
 
-/** Fracción de la velocidad del suelo a la que se mueve la vegetación. */
-const BUSHES_PARALLAX = 0.25;
+/** Fracción de la velocidad del suelo a la que se mueve cada tira de vegetación. */
+const PARALLAX = Object.freeze({ trees: 0.17, bushes: 0.25 });
 
-/** Hojas con los dibujos originales, que también usa la tienda para sus muestras. */
+/** Hojas con los dibujos originales, que usa la tienda para sus muestras. */
 export const getGroundSheet = (index) => `ground${index}`;
 export const getBushesSheet = (index) => `bushes${index}`;
+export const getTreeSampleSheet = (index) => `treeSample${index}`;
 
-/** Suelo y vegetación elegidos en la tienda: dos tiras que se repiten, cada una a su velocidad. */
+/** Suelo, árboles y arbustos elegidos en la tienda: tiras que se repiten, cada una a su velocidad. */
 export class Terrain {
-  /** Añade a `images` los dibujos de todos los suelos y arbustos. */
+  /** Añade a `images` los dibujos de la tienda. */
   constructor(images) {
     this.images = images;
     GROUNDS.forEach((_, i) => (images[getGroundSheet(i)] = paintGround(i, images.ground)));
     BUSHES.forEach((_, i) => (images[getBushesSheet(i)] = paintBushes(i, images.bushes)));
+    for (let i = 0; i < TREE_COUNT; i++) images[getTreeSampleSheet(i)] = paintTreeSample(i);
     /** Versiones para el paisaje de lo que ya se ha elegido alguna vez. */
-    this.litSheets = new Map();
+    this.prepared = new Map();
     this.distance = 0;
-    this.select({ ground: 0, bushes: 0 });
+    this.select({ ground: 0, bushes: 0, trees: null });
   }
 
-  /** Los índices son los de GROUNDS y BUSHES. */
-  select({ ground, bushes }) {
+  /** Índices de GROUNDS, BUSHES y TREES. Sin arbustos o sin árboles, su valor es null. */
+  select({ ground, bushes, trees }) {
     this.ground = GROUNDS[ground];
-    this.bushes = BUSHES[bushes];
-    this.groundSheet = this.#getLitSheet(getGroundSheet(ground), (image) => {
-      return new LitSheet(image, { outlineTones: [this.ground.outline], getsWet: true });
+    this.groundSheet = this.#prepare(getGroundSheet(ground), (name) => {
+      return new LitSheet(this.images[name], { outlineTones: [this.ground.outline], getsWet: true });
     });
-    this.bushesSheet = this.#getLitSheet(getBushesSheet(bushes), (image) => {
-      return new RecoloredSheet(image, indexByPalette([...BUSH_SOURCE_COLORS, ...this.bushes.colors]));
-    });
+    const { width, height } = this.groundSheet.canvas;
     this.images.worldGround = this.groundSheet.canvas;
-    this.images.worldBushes = this.bushesSheet.canvas;
-    this.groundSprite = createSprite('worldGround', this.groundSheet.canvas);
-    this.bushesSprite = createSprite('worldBushes', this.bushesSheet.canvas);
+    this.groundSprite = { sheet: 'worldGround', x: 0, y: 0, w: width, h: height };
+
+    /** Tiras de vegetación, de la más lejana a la más cercana. */
+    this.plants = [];
+    if (trees !== null) {
+      this.plants.push(
+        this.#prepare(`trees${trees}`, (name) => {
+          return new PlantStrip(this.images, `${name}Lit`, paintTrees(trees), PARALLAX.trees);
+        }),
+      );
+    }
+    if (bushes !== null) {
+      this.plants.push(
+        this.#prepare(getBushesSheet(bushes), (name) => {
+          return new PlantStrip(this.images, `${name}Lit`, this.images[name], PARALLAX.bushes);
+        }),
+      );
+    }
   }
 
   /** `distance` es lo que ha avanzado el suelo. */
@@ -47,39 +61,33 @@ export class Terrain {
     this.distance += distance;
   }
 
-  setColors(colors, lighting) {
+  /** `snowTones` son los colores de la nieve y de su sombra. */
+  setColors(colors, lighting, snowTones) {
     this.groundSheet.setLight(lighting);
-    const ownColors = this.bushes.colors.map((color) => colors.shadePlant(parseHex(color)));
-    this.bushesSheet.setColors([...colors.bushes, ...ownColors]);
+    for (const plant of this.plants) plant.setColors(colors, lighting, snowTones);
     this.baseColor = toCss(lighting.applyWet(parseHex(this.ground.base)));
   }
 
-  drawBushes(graphics, view) {
-    const y = DESIGN.GROUND_Y + view.top - this.bushesSprite.h;
-    drawStrip(graphics, this.bushesSprite, y, this.distance * BUSHES_PARALLAX, view.width);
+  /** `snow` es la nieve acumulada, de 0 a 1. */
+  drawPlants(graphics, view, snow) {
+    const placement = { groundY: DESIGN.GROUND_Y + view.top, distance: this.distance, width: view.width, snow };
+    for (const plant of this.plants) plant.draw(graphics, placement);
   }
 
   /** `surfaces` es el agua y la nieve que lo cubren. */
   drawGround(graphics, view, surfaces) {
     const y = DESIGN.GROUND_Y + view.top;
-    drawStrip(graphics, this.groundSprite, y, this.distance, view.width);
-    drawStrip(graphics, surfaces.groundSprite, y + surfaces.groundOffset, this.distance, view.width);
+    graphics.strip(this.groundSprite, y, this.distance, view.width);
+    graphics.strip(surfaces.groundSprite, y + surfaces.groundOffset, this.distance, view.width);
 
     // En pantallas muy altas el color de la tierra continúa por debajo del dibujo.
     const end = y + this.groundSprite.h;
     if (end < view.height) graphics.rect(this.baseColor, 0, end, view.width, view.height - end);
   }
 
-  #getLitSheet(name, create) {
-    if (!this.litSheets.has(name)) this.litSheets.set(name, create(this.images[name]));
-    return this.litSheets.get(name);
+  /** Crea una versión para el paisaje la primera vez que se elige y después la reutiliza. */
+  #prepare(name, create) {
+    if (!this.prepared.has(name)) this.prepared.set(name, create(name));
+    return this.prepared.get(name);
   }
-}
-
-function createSprite(sheet, { width, height }) {
-  return { sheet, x: 0, y: 0, w: width, h: height };
-}
-
-function drawStrip(graphics, sprite, y, distance, viewWidth) {
-  for (let x = -(distance % sprite.w); x < viewWidth; x += sprite.w) graphics.sprite(sprite, x, y);
 }

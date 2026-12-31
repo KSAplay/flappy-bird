@@ -106,9 +106,8 @@ export class Bird {
     // En el lienzo los ángulos positivos giran hacia abajo.
     graphics.transformed(this.x, this.y, { degrees: -angle, scale: this.size }, () => {
       drawCentered(graphics, WORLD_BIRD_FRAMES[this.color][frame]);
-      const snow = this.coating.getSnowSprite(frame);
-      if (snow) drawCentered(graphics, snow);
-      this.outfit.draw(graphics);
+      this.coating.drawSnow(graphics, frame);
+      this.outfit.draw(graphics, this.coating.snow);
     });
   }
 

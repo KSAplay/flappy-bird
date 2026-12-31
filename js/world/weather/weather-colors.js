@@ -15,6 +15,8 @@ const FOG_SHARE = Object.freeze({ sky: 0.35, clouds: 0.3, sea: 0.4, bushes: 0.35
 const SNOW = parseHex('#f4f8ff');
 /** Nieve posada en los arbustos: contorno, zona clara, transición y zona oscura. */
 const BUSH_SNOW = [0, 0.85, 0.5, 0.12];
+/** Cuánto blanquea la nieve los demás dibujos de vegetación, que además la acumulan encima. */
+const PLANT_SNOW = 0.15;
 
 /**
  * Colores del paisaje con el efecto del clima. Los de la hora siguen mandando: la niebla
@@ -41,6 +43,8 @@ export function applyWeather(colors, levels, snowCover) {
     light: colors.light.map((channel, i) => channel * (1 + (OVERCAST_LIGHT[i] - 1) * levels.clouds)),
     mist,
     /** Tono de una flor o un tronco con la luz y el clima de este momento. */
-    shadePlant: (color) => grade(multiplyColors(color, colors.light), 'bushes'),
+    shadePlant: (color) => {
+      return mixColors(grade(multiplyColors(color, colors.light), 'bushes'), snowColor, PLANT_SNOW * snowCover);
+    },
   };
 }

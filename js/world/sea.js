@@ -8,15 +8,19 @@ import { wrap } from '../core/math.js';
  * Todo se mueve de píxel lógico en píxel lógico, para conservar el aspecto de pixel art.
  */
 
+/** Alto de mar.png, y el que se dibuja para llegar hasta el suelo cuando no lo tapa la vegetación. */
 const HEIGHT = 28;
+const DEPTH = 33;
 /** Filas de mar.png con dibujo propio; el resto es liso. */
 const PATTERNED_ROWS = 2;
-/** Primera y última fila con destellos; más abajo lo tapan los arbustos. */
+/** Filas con destellos: en todas las lejanas y, en primer término, una de cada NEAR_ROW_STEP. */
 const FIRST_GLINT_ROW = 3;
-const LAST_GLINT_ROW = 12;
+const FIRST_NEAR_ROW = 13;
+const LAST_GLINT_ROW = 31;
+const NEAR_ROW_STEP = 3;
 /** Fracción de la velocidad del suelo a la que se mueven la fila más lejana y la más cercana. */
 const FAR_SPEED = 0.03;
-const NEAR_SPEED = 0.13;
+const NEAR_SPEED = 0.29;
 
 /** Ancho tras el que se repiten los destellos. */
 const GLINT_PERIOD = 96;
@@ -47,7 +51,8 @@ export class Sea {
   draw(graphics, y, viewWidth) {
     const base = { sheet: 'sea', x: 0, w: this.width };
     for (let x = 0; x < viewWidth; x += this.width) {
-      graphics.sprite({ ...base, y: PATTERNED_ROWS, h: HEIGHT - PATTERNED_ROWS }, x, y + PATTERNED_ROWS);
+      const plain = { ...base, y: PATTERNED_ROWS, h: HEIGHT - PATTERNED_ROWS };
+      graphics.sprite(plain, x, y + PATTERNED_ROWS, this.width, DEPTH - PATTERNED_ROWS);
     }
     for (let row = 0; row < PATTERNED_ROWS; row++) this.#drawPatternedRow(graphics, base, row, y, viewWidth);
     for (const glint of this.glints) this.#drawGlint(graphics, glint, y, viewWidth);
@@ -80,7 +85,7 @@ export class Sea {
 /** Reparte los destellos por filas; los cercanos son más largos que los del horizonte. */
 function createGlints() {
   const glints = [];
-  for (let row = FIRST_GLINT_ROW; row <= LAST_GLINT_ROW; row++) {
+  for (let row = FIRST_GLINT_ROW; row <= LAST_GLINT_ROW; row += row < FIRST_NEAR_ROW ? 1 : NEAR_ROW_STEP) {
     for (let i = 0; i < GLINTS_PER_ROW; i++) {
       glints.push({
         row,
@@ -96,6 +101,5 @@ function createGlints() {
 }
 
 function getRowSpeed(row) {
-  const depth = Math.min(row / LAST_GLINT_ROW, 1);
-  return FAR_SPEED + (NEAR_SPEED - FAR_SPEED) * depth;
+  return FAR_SPEED + (NEAR_SPEED - FAR_SPEED) * (row / LAST_GLINT_ROW);
 }

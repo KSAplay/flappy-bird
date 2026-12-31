@@ -2,13 +2,11 @@ import { SCENERY_SHEET } from '../art/scenery.js';
 import { CATALOG } from '../data/shop-catalog.js';
 import { BIRD_FRAMES } from '../data/sprites.js';
 import { drawAccessory } from '../world/bird-outfit.js';
-import { getBushesSheet, getGroundSheet } from '../world/terrain.js';
+import { getBushesSheet, getGroundSheet, getTreeSampleSheet } from '../world/terrain.js';
 
 /** Altura del centro del pájaro que enseña los accesorios; con sombrilla baja para que quepa. */
 const BIRD_Y = 20;
 const BIRD_WITH_UMBRELLA_Y = 25;
-/** Desde qué columna se recortan los arbustos: ahí se ve la parte más vistosa de cada dibujo. */
-const BUSHES_CROP_X = 0;
 
 const { sprites } = SCENERY_SHEET;
 /** Dibujos que enseñan cada adorno del fondo, con su posición dentro de la muestra. */
@@ -34,18 +32,19 @@ export function drawSample(graphics, collection, index, area, birdColor) {
     for (const { sprite, x, y } of EXTRA_SAMPLES[name]) graphics.sprite(sprite, area.x + x, area.y + y);
   } else if (collection === 'grounds') {
     graphics.sprite({ sheet: getGroundSheet(index), x: 0, y: 0, w: area.w, h: area.h }, area.x, area.y);
-  } else if (collection === 'bushes') {
-    drawBushes(graphics, getBushesSheet(index), area);
+  } else if (collection === 'trees') {
+    drawPlants(graphics, getTreeSampleSheet(index), area);
+  } else if (collection === 'hedges') {
+    drawPlants(graphics, getBushesSheet(index), area);
   } else {
     drawFitting(graphics, name, area, { birdColor, isUmbrella: collection === 'umbrella' });
   }
 }
 
-/** Tira de arbustos apoyada en el borde de abajo; la que no cabe se corta por el pie. */
-function drawBushes(graphics, sheet, area) {
+/** Trozo de una tira de vegetación, apoyado en el borde de abajo. */
+function drawPlants(graphics, sheet, area) {
   const { height } = graphics.images[sheet];
-  const h = Math.min(height, area.h);
-  graphics.sprite({ sheet, x: BUSHES_CROP_X, y: 0, w: area.w, h }, area.x, area.y + area.h - h);
+  graphics.sprite({ sheet, x: 0, y: 0, w: area.w, h: height }, area.x, area.y + area.h - height);
 }
 
 /** El pájaro con el accesorio puesto. */

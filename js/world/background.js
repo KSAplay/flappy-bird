@@ -21,7 +21,7 @@ const SKY_OVERLAP = 1;
 const STORM_CLOUDS = { spacing: 42, depth: 0.45 };
 const STORM_CLOUDS_FROM = 0.2;
 
-/** Paisaje completo: cielo, astros, nubes, mar, arbustos y suelo, con el ciclo de día, su luz y el clima. */
+/** Paisaje completo: cielo, astros, nubes, mar, vegetación y suelo, con el ciclo de día, su luz y el clima. */
 export class Background {
   /** `weatherOptions` son las de Weather. */
   constructor(images, weatherOptions) {
@@ -105,7 +105,7 @@ export class Background {
     this.scenery.draw(graphics, 'sky');
     this.sea.draw(graphics, this.groundY + SEA_OFFSET, width);
     this.scenery.draw(graphics, 'sea');
-    this.terrain.drawBushes(graphics, this.view);
+    this.terrain.drawPlants(graphics, this.view, this.weather.surfaces.snow);
     this.weather.drawBehind(graphics);
     this.scenery.draw(graphics, 'ground');
   }
@@ -135,7 +135,7 @@ export class Background {
     lighting.refresh(colors, this.dayCycle.hour, { clarity: weather.clarity, wetness: weather.surfaces.wetness });
     this.nightLights.level = lighting.nightLevel;
     this.scenery.lightLevel = lighting.nightLevel;
-    this.terrain.setColors(colors, lighting);
     weather.refresh(colors, lighting);
+    this.terrain.setColors(colors, lighting, weather.snowTones);
   }
 }

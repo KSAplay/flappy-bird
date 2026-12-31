@@ -12,6 +12,8 @@ const SILENCE = 0.0001;
 const SCORE_NOTES = Object.freeze([392, 440, 523, 587, 659, 784, 659, 587, 523, 440]);
 /** Cada cuántos puntos suena el adorno, y sus notas. */
 const MILESTONE = Object.freeze({ every: 10, notes: [523, 659, 784] });
+/** Cuánto puede subir o bajar el tono de cada aleteo: 0.06 es un 6 %, casi un semitono. */
+const FLAP_VARIATION = 0.06;
 /** Semilla del ruido: con ella los soplidos suenan igual en todas las partidas. */
 const NOISE_SEED = 20;
 /** Segundos de ruido: bastantes para que no se note la repetición en la lluvia y el viento. */
@@ -96,11 +98,31 @@ export function getNoiseBuffer(context) {
 }
 
 export const EFFECTS = Object.freeze({
-  /** Aleteo: soplido grave con un golpe de ala fuerte y otro más débil. */
+  /**
+   * Aleteo: un impulso suave que sube, con el aire que mueve el ala. Es el sonido que más se
+   * repite, así que es corto, suena en cuanto se toca y cambia un poco de tono cada vez.
+   */
   flap(context, output, time) {
-    const wing = { filter: 'bandpass', from: 330, to: 400, quality: 5 };
-    playNoise(context, output, time, { ...wing, duration: 0.2, volume: 5.5, attack: 0.075, decay: 0.018 });
-    playNoise(context, output, time + 0.08, { ...wing, duration: 0.24, volume: 1.3, attack: 0.045, decay: 0.04 });
+    const pitch = 1 + (Math.random() * 2 - 1) * FLAP_VARIATION;
+    playTone(context, output, time, {
+      wave: 'sine',
+      from: 240 * pitch,
+      to: 520 * pitch,
+      duration: 0.13,
+      volume: 0.24,
+      attack: 0.008,
+      decay: 0.026,
+    });
+    playNoise(context, output, time, {
+      filter: 'bandpass',
+      from: 1300 * pitch,
+      to: 600 * pitch,
+      quality: 0.8,
+      duration: 0.14,
+      volume: 0.3,
+      attack: 0.012,
+      decay: 0.026,
+    });
   },
 
   /**

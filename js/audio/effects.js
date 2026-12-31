@@ -5,36 +5,31 @@
 
 /** Volumen casi nulo: las rampas exponenciales no admiten el cero. */
 const SILENCE = 0.0001;
+/** Intensidad de cada armónico de la campanilla del punto, desde el fundamental. */
+const CHIME_HARMONICS = [1, 0.13, 0.24, 0.05];
+/** Semilla del ruido: con ella los soplidos suenan igual en todas las partidas. */
+const NOISE_SEED = 20;
 
-/** Nota que se desliza de una frecuencia a otra (Hz) y se apaga. */
-function playTone(context, output, start, {
-  wave,
-  from,
-  to = from,
-  duration,
-  volume,
-  attack = 0.004,
-}) {
+/**
+ * Nota que se desliza de una frecuencia a otra (Hz) y se apaga.
+ * `wave` es un tipo de onda o una lista con la intensidad de cada armónico.
+ */
+function playTone(context, output, start, { wave, from, to = from, ...envelope }) {
+  const end = start + envelope.duration;
   const oscillator = context.createOscillator();
-  oscillator.type = wave;
+  if (Array.isArray(wave)) oscillator.setPeriodicWave(createWave(context, wave));
+  else oscillator.type = wave;
   oscillator.frequency.setValueAtTime(from, start);
-  oscillator.frequency.exponentialRampToValueAtTime(to, start + duration);
+  oscillator.frequency.exponentialRampToValueAtTime(to, end);
 
-  oscillator.connect(createEnvelope(context, output, start, duration, volume, attack));
+  oscillator.connect(createEnvelope(context, output, start, envelope));
   oscillator.start(start);
-  oscillator.stop(start + duration);
+  oscillator.stop(end);
 }
 
 /** Ruido filtrado cuya frecuencia central se desliza: sirve para aire y golpes. */
-function playNoise(context, output, start, {
-  filter,
-  from,
-  to = from,
-  quality = 1,
-  duration,
-  volume,
-  attack = 0.004,
-}) {
+function playNoise(context, output, start, { filter, from, to = from, quality = 1, ...envelope }) {
+  const end = start + envelope.duration;
   const source = context.createBufferSource();
   source.buffer = getNoiseBuffer(context);
 
@@ -42,61 +37,76 @@ function playNoise(context, output, start, {
   biquad.type = filter;
   biquad.Q.value = quality;
   biquad.frequency.setValueAtTime(from, start);
-  biquad.frequency.exponentialRampToValueAtTime(to, start + duration);
+  biquad.frequency.exponentialRampToValueAtTime(to, end);
 
   source.connect(biquad);
-  biquad.connect(createEnvelope(context, output, start, duration, volume, attack));
+  biquad.connect(createEnvelope(context, output, start, envelope));
   source.start(start);
-  source.stop(start + duration);
+  source.stop(end);
 }
 
-function createEnvelope(context, output, start, duration, volume, attack) {
+/**
+ * Curva de volumen: sube durante `attack` y se apaga hasta el final. Con `decay` se indica
+ * lo rápido que cae al principio (segundos en perder dos tercios del volumen).
+ */
+function createEnvelope(context, output, start, { duration, volume, attack = 0.004, decay }) {
+  const end = start + duration;
   const gain = context.createGain();
-  gain.gain.setValueAtTime(SILENCE, start);
-  gain.gain.exponentialRampToValueAtTime(volume, start + attack);
-  gain.gain.exponentialRampToValueAtTime(SILENCE, start + duration);
   gain.connect(output);
+  gain.gain.setValueAtTime(SILENCE, start);
+  if (decay) {
+    gain.gain.linearRampToValueAtTime(volume, start + attack);
+    gain.gain.setTargetAtTime(SILENCE, start + attack, decay);
+  } else {
+    gain.gain.exponentialRampToValueAtTime(volume, start + attack);
+    gain.gain.exponentialRampToValueAtTime(SILENCE, end);
+  }
   return gain;
+}
+
+function createWave(context, harmonics) {
+  const sine = Float32Array.from([0, ...harmonics]);
+  return context.createPeriodicWave(new Float32Array(sine.length), sine);
 }
 
 /** Un segundo de ruido blanco por contexto, reutilizado por todos los efectos. */
 const noiseBuffers = new WeakMap();
 
-function getNoiseBuffer(context) {
+export function getNoiseBuffer(context) {
   let buffer = noiseBuffers.get(context);
   if (!buffer) {
     buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
     const samples = buffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    // Generador congruencial: aleatorio de sobra para ruido, y repetible.
+    let state = NOISE_SEED;
+    for (let i = 0; i < samples.length; i++) {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      samples[i] = state / 2 ** 31 - 1;
+    }
     noiseBuffers.set(context, buffer);
   }
   return buffer;
 }
 
 export const EFFECTS = Object.freeze({
-  /** Aleteo: soplido corto que sube de tono. */
+  /** Aleteo: soplido grave con un golpe de ala fuerte y otro más débil. */
   flap(context, output, time) {
-    playNoise(context, output, time, {
-      filter: 'bandpass',
-      from: 500,
-      to: 1900,
-      duration: 0.1,
-      volume: 0.9,
-      attack: 0.02,
-    });
-    playTone(context, output, time, { wave: 'triangle', from: 260, to: 620, duration: 0.09, volume: 0.2 });
+    const wing = { filter: 'bandpass', from: 330, to: 400, quality: 5 };
+    playNoise(context, output, time, { ...wing, duration: 0.2, volume: 5.5, attack: 0.075, decay: 0.018 });
+    playNoise(context, output, time + 0.08, { ...wing, duration: 0.24, volume: 1.3, attack: 0.045, decay: 0.04 });
   },
 
-  /** Punto: dos notas agudas seguidas. */
+  /** Punto: campanilla de dos notas; la segunda es más aguda y queda resonando. */
   score(context, output, time) {
+    const chime = { wave: CHIME_HARMONICS, attack: 0.006 };
+    playTone(context, output, time, { ...chime, from: 1661, duration: 0.135, volume: 0.24, decay: 0.14 });
+    playTone(context, output, time + 0.12, { ...chime, from: 2095, duration: 0.8, volume: 0.24, decay: 0.21 });
+  },
+
+  /** Moneda: dos notas breves y más graves que las del punto, para distinguirlas. */
+  coin(context, output, time) {
     playTone(context, output, time, { wave: 'square', from: 988, duration: 0.08, volume: 0.13 });
     playTone(context, output, time + 0.075, { wave: 'square', from: 1319, duration: 0.24, volume: 0.13 });
-  },
-
-  /** Moneda: más aguda y breve que el punto, para distinguirlas. */
-  coin(context, output, time) {
-    playTone(context, output, time, { wave: 'triangle', from: 1568, duration: 0.06, volume: 0.24 });
-    playTone(context, output, time + 0.05, { wave: 'triangle', from: 2093, duration: 0.18, volume: 0.24 });
   },
 
   /** Tinta: burbuja que sube. */
@@ -131,15 +141,16 @@ export const EFFECTS = Object.freeze({
     });
   },
 
-  /** Caída después del choque: silbido que baja. */
+  /** Caída después del choque: silbido que baja y crece antes de apagarse. */
   fall(context, output, time) {
     playTone(context, output, time, {
       wave: 'triangle',
-      from: 1050,
-      to: 170,
-      duration: 0.55,
+      from: 768,
+      to: 262,
+      duration: 0.62,
       volume: 0.3,
-      attack: 0.03,
+      attack: 0.18,
+      decay: 0.1,
     });
   },
 

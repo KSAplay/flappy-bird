@@ -158,10 +158,12 @@ export class Scenery {
 
   /** Coloca en el suelo, desde `x`, lo que esté esperando o una farola de la calle. */
   #useGround(x, room = Infinity) {
-    const type = this.waiting ?? (this.#needsStreetLamp(x) ? 'lamp' : null);
+    const type = this.waiting ?? (this.#isStreetLit ? 'lamp' : null);
     if (!type || room < getWidth(type) + GROUND_MARGIN * 2 || !this.#isGroundFree(x)) return;
-    const shift = Number.isFinite(room) ? Math.round((room - getWidth(type)) / 2) : 0;
-    this.#add(type, x + shift, !this.waiting);
+    // Entre dos tuberías va en el centro.
+    const position = Number.isFinite(room) ? x + Math.round((room - getWidth(type)) / 2) : x;
+    if (!this.waiting && !this.#needsStreetLamp(position)) return;
+    this.#add(type, position, !this.waiting);
     this.waiting = null;
   }
 
@@ -172,7 +174,6 @@ export class Scenery {
   }
 
   #needsStreetLamp(x) {
-    if (!this.#isStreetLit) return false;
     const last = this.items.findLast(({ type }) => type === 'lamp');
     return !last || x - last.x >= SCENERY.STREET_LAMP_DISTANCE;
   }

@@ -6,7 +6,7 @@
 /** Contornos de las hojas originales. */
 export const SOURCE_OUTLINES = Object.freeze(['#543847', '#543846', '#291a21']);
 
-/** Un tono por color de pájaro, en el orden de BIRD_FRAMES. Vale también para las tintas. */
+/** Un tono por color de pájaro, en el orden de BIRD_FRAMES. */
 export const BIRD_OUTLINE_TONES = Object.freeze([
   '#ee881b',
   '#1550b6',

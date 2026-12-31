@@ -13,6 +13,21 @@ export function randomBetween(min, max) {
   return min + Math.random() * (max - min);
 }
 
+/** Entero entre `min` y `max`, los dos incluidos. */
+export function randomInteger(min, max) {
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+export function lerp(from, to, amount) {
+  return from + (to - from) * amount;
+}
+
+/** Paso suave de 0 a 1: arranca y termina despacio. */
+export function smoothstep(value) {
+  const t = clamp(value, 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
 export function pickRandom(list) {
   return list[Math.floor(Math.random() * list.length)];
 }

@@ -66,14 +66,17 @@ export const DIFFICULTY = Object.freeze({
 });
 
 export const COLLECTIBLES = Object.freeze({
-  /** Probabilidad de que una tubería libre empiece una racha: sale 1 moneda cada 5 tuberías. */
-  COIN_CHANCE: 1 / 6,
-  /** Probabilidad de que lleve una tinta: sale 1 cada 50 tuberías. */
-  INK_CHANCE: 0.025,
-  /** Largos posibles de una racha, en tuberías seguidas; los repetidos salen más. */
-  STREAK_LENGTHS: [1, 1, 1, 1, 1, 1, 2, 2, 2, 3],
+  /** Tuberías entre un grupo de monedas y el siguiente, como mínimo y como máximo. */
+  PIPES_PER_GROUP: [4, 9],
+  /** Monedas de cada grupo. Si no caben todas salen menos, y con menos del mínimo no sale. */
+  GROUP_SIZE: [3, 5],
+  MIN_GROUP_SIZE: 2,
+  /** Distancia entre los centros de dos monedas seguidas, y desde ellos hasta las tuberías. */
+  COIN_SPACING: Object.freeze({ MIN: 20, MAX: 26 }),
+  PIPE_MARGIN: 9,
+  /** Alturas mínima y máxima a las que pueden salir. */
+  COIN_HEIGHTS: [26, 184],
   COIN_RADIUS: 6.5,
-  INK_RADIUS: 4.5,
   COIN_FRAME_TIME: 0.09,
 });
 

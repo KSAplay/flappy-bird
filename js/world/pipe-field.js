@@ -13,7 +13,7 @@ const SPAWN_MARGIN = 20;
  * en coordenadas del diseño: así las colisiones no dependen de la pantalla.
  */
 export class PipeField {
-  /** `difficulty` decide la separación; `onSpawn(pareja)` avisa de cada pareja creada, para colocar objetos en su hueco. */
+  /** `difficulty` decide la separación; `onSpawn(pareja, anterior)` avisa de cada pareja creada. */
   constructor(color, difficulty, onSpawn) {
     this.sprites = WORLD_PIPE_SPRITES[color];
     this.difficulty = difficulty;
@@ -49,7 +49,7 @@ export class PipeField {
       const pair = { x: this.#getNextX(), center: chooseCenter(previous?.center), passed: false };
       this.pairs.push(pair);
       this.count += 1;
-      this.onSpawn(pair);
+      this.onSpawn(pair, previous);
     }
   }
 

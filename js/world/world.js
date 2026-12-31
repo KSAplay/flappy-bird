@@ -16,7 +16,7 @@ const PARTICLE_FLOOR = DESIGN.GROUND_Y + 3;
 
 /**
  * Una partida: reúne pájaro, tuberías y objetos, y avisa de lo que ocurre con `events`:
- * onScore, onCoin, onInk, onHit('pipe' | 'ground') y onLand.
+ * onScore, onCoin, onHit('pipe' | 'ground') y onLand.
  *
  * Trabaja en coordenadas del diseño, donde la columna central va de 0 a 144 y el suelo
  * está en y = 205. En pantallas mayores solo cambian los bordes visibles.
@@ -31,7 +31,7 @@ export class World {
     this.particles = new Particles(PARTICLE_FLOOR);
     this.pipeWater = new PipeWater(this.particles);
     this.difficulty = new Difficulty();
-    this.pipes = new PipeField(pipeColor, this.difficulty, (pair) => this.collectibles.spawnInGap(pair, this.bird.color));
+    this.pipes = new PipeField(pipeColor, this.difficulty, (...pairs) => this.collectibles.onPipeSpawn(...pairs));
     this.score = 0;
     /** Velocidad sin contar el viento; sigue a la que toca por puntuación. */
     this.pace = DIFFICULTY.START_SPEED;
@@ -123,15 +123,9 @@ export class World {
     });
   }
 
-  #collect(item) {
-    if (item.type === 'coin') {
-      this.sparkles.add('coin', item.x, item.y);
-      this.events.onCoin();
-    } else {
-      this.bird.color = item.color;
-      this.sparkles.add('white', item.x, item.y);
-      this.events.onInk();
-    }
+  #collect({ x, y }) {
+    this.sparkles.add('coin', x, y);
+    this.events.onCoin();
   }
 }
 

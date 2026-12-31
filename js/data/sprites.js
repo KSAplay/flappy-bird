@@ -101,7 +101,7 @@ export const FLAT_TAGS = Object.freeze([ui(180, 199, 16, 7), ui(198, 199, 28, 7)
 const sequence = (count, create) => Object.freeze(Array.from({ length: count }, (_, i) => create(i)));
 
 /*
- * Pájaros, tuberías, suelo y tintas tienen dos versiones con los mismos recortes: la original,
+ * Pájaros, tuberías y suelo tienen dos versiones con los mismos recortes: la original,
  * para la interfaz, y la del paisaje (hojas «world…»), que cambia con la luz en world/lighting.js.
  */
 
@@ -115,8 +115,6 @@ export const WORLD_BIRD_FRAMES = createBirdFrames('worldBirds');
 export const COIN_FRAMES = sequence(6, (i) => rect('items', 16 * i, 0, 16, 16));
 export const COIN_SPARKLE_FRAMES = sequence(7, (i) => rect('items', 16 * i, 16, 16, 16));
 export const WHITE_SPARKLE_FRAMES = sequence(5, (i) => rect('items', 16 * i, 32, 16, 16));
-/** Una tinta por color, en el mismo orden que BIRD_FRAMES. */
-export const WORLD_INKS = sequence(9, (i) => rect('worldItems', 16 * i, 48, 16, 16));
 
 /**
  * Tuberías por color. `body` es una sola fila de píxeles que se estira:

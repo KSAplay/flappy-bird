@@ -14,13 +14,12 @@ export class LitSheet {
    * @param {string[]} layout.outlineTones Color del que sale el borde de cada variante.
    * @param {number} [layout.variantWidth] Ancho que ocupa cada variante en la hoja.
    * @param {number} [layout.exposure] Cuánto le afecta la luz, de 0 a 1.
-   * @param {number} [layout.firstRow] Las filas anteriores no reciben luz.
    * @param {boolean} [layout.getsWet] Se oscurece cuando está mojada.
    * @param {(x: number) => number} [layout.mirrorX] Columna opuesta dentro del mismo sprite.
    *   Con ella, la cara iluminada pasa de un lado al otro según de dónde llegue la luz.
    */
   constructor(image, layout) {
-    const { outlineTones, variantWidth = image.width, exposure = 1, firstRow = 0, getsWet = false } = layout;
+    const { outlineTones, variantWidth = image.width, exposure = 1, getsWet = false } = layout;
     const { mirrorX = (x) => x } = layout;
     this.outlineTones = outlineTones.map(parseHex);
     this.exposure = exposure;
@@ -30,7 +29,6 @@ export class LitSheet {
 
     const indexes = new Map();
     this.sheet = new RecoloredSheet(image, (pixel, x, y, readPixel) => {
-      if (y < firstRow) return undefined;
       const variant = Math.floor(x / variantWidth);
       const opposite = readPixel(mirrorX(x), y);
       const key = `${variant}-${pixel}-${opposite}`;

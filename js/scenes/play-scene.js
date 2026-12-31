@@ -120,7 +120,6 @@ export class PlayScene extends Scene {
         save.addCoin();
         audio.play('coin');
       },
-      onInk: () => audio.play('ink'),
       onHit: (target) => {
         audio.stopMusic();
         audio.play('hit');

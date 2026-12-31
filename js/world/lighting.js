@@ -7,7 +7,7 @@ import { LitSheet } from './lit-sheet.js';
 /** Brillo del borde respecto al tono del que sale, y cuánto toma del contorno del paisaje. */
 const OUTLINE_DARKNESS = 0.42;
 const OUTLINE_BLEND = 0.35;
-/** Parte del tinte que reciben el pájaro y las tintas: algo menos, para que siempre destaquen. */
+/** Parte del tinte que recibe el pájaro: algo menos, para que siempre destaque. */
 const BIRD_EXPOSURE = 0.65;
 
 /** Lo que oscurece el agua una superficie. */
@@ -23,7 +23,7 @@ function mirrorPipeX(x) {
   return x + 25 - 2 * column;
 }
 
-/** Luz de la escena: tiñe tuberías, suelo, pájaro y tintas según la hora. */
+/** Luz de la escena: tiñe tuberías, suelo y pájaro según la hora. */
 export class Lighting {
   /** Añade a `images` las hojas iluminadas, con el prefijo «world». */
   constructor(images) {
@@ -38,13 +38,6 @@ export class Lighting {
         variantWidth: 56,
         mirrorX: mirrorPipeX,
         getsWet: true,
-      }),
-      // De los objetos solo se iluminan las tintas: las monedas brillan por sí mismas.
-      worldItems: new LitSheet(images.items, {
-        outlineTones: BIRD_OUTLINE_TONES,
-        variantWidth: 16,
-        exposure: BIRD_EXPOSURE,
-        firstRow: 48,
       }),
       worldGround: new LitSheet(images.ground, { outlineTones: GROUND_OUTLINE_TONES, getsWet: true }),
     };

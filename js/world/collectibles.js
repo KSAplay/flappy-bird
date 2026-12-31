@@ -1,32 +1,40 @@
 import { BIRD, COLLECTIBLES, PIPES } from '../config.js';
-import { pickRandom } from '../core/math.js';
-import { BIRD_FRAMES, COIN_FRAMES, WORLD_INKS } from '../data/sprites.js';
+import { clamp, lerp, pickRandom, randomInteger, smoothstep } from '../core/math.js';
+import { COIN_FRAMES } from '../data/sprites.js';
 import { circlesTouch } from './collisions.js';
 
-/** Lado de la celda de monedas y tintas en su hoja de sprites. */
+/** Lado de la celda de cada objeto en su hoja de sprites. */
 const CELL_SIZE = 16;
 
 /**
- * Monedas y tintas, siempre una como mucho por pareja de tuberías y en el centro de su hueco.
- * `x` e `y` marcan el centro de cada objeto.
+ * Formas de los grupos: cuánto se separa cada moneda, en píxeles, del camino entre los dos huecos.
+ * `t` va de 0 (primera moneda) a 1 (última).
  */
+const GROUP_SHAPES = Object.freeze({
+  arc: (t) => -14 * Math.sin(t * Math.PI),
+  valley: (t) => 14 * Math.sin(t * Math.PI),
+  wave: (t) => 11 * Math.sin(t * Math.PI * 2),
+  diagonal: () => 0,
+});
+
+/** Objetos que se recogen al vuelo. `x` e `y` marcan el centro de cada uno. */
 export class Collectibles {
   constructor() {
     this.items = [];
     this.time = 0;
-    /** Monedas que faltan de la racha en curso. */
-    this.pendingCoins = 0;
-    /** La tubería que sigue a una racha o a una tinta siempre queda vacía. */
-    this.skipsNext = false;
+    /** Tuberías que faltan para el próximo grupo de monedas. */
+    this.pipesUntilCoins = randomInteger(...COLLECTIBLES.PIPES_PER_GROUP);
   }
 
-  /** Decide si la pareja recién creada lleva algún objeto. */
-  spawnInGap(pair, birdColor) {
-    const type = this.#chooseType();
-    if (!type) return;
-    const item = { type, x: pair.x + PIPES.WIDTH / 2, y: pair.center };
-    if (type === 'ink') item.color = chooseOtherColor(birdColor);
-    this.items.push(item);
+  /** Se llama con cada pareja de tuberías creada y con la anterior, que falta en la primera. */
+  onPipeSpawn(pair, previous) {
+    this.pipesUntilCoins -= 1;
+    if (this.pipesUntilCoins > 0 || !previous) return;
+    const coins = createCoinGroup(previous, pair);
+    // Con las tuberías muy juntas no cabe un grupo: se intenta en el siguiente espacio.
+    if (coins.length === 0) return;
+    this.items.push(...coins);
+    this.pipesUntilCoins = randomInteger(...COLLECTIBLES.PIPES_PER_GROUP);
   }
 
   /** Mueve los objetos y devuelve los que ha recogido el pájaro. */
@@ -35,8 +43,7 @@ export class Collectibles {
     const collected = [];
     this.items = this.items.filter((item) => {
       item.x -= distance;
-      const radius = item.type === 'ink' ? COLLECTIBLES.INK_RADIUS : COLLECTIBLES.COIN_RADIUS;
-      if (circlesTouch(bird.x, bird.y, BIRD.RADIUS, item.x, item.y, radius)) {
+      if (circlesTouch(bird.x, bird.y, BIRD.RADIUS, item.x, item.y, COLLECTIBLES.COIN_RADIUS)) {
         collected.push(item);
         return false;
       }
@@ -47,35 +54,30 @@ export class Collectibles {
 
   draw(graphics, rightEdge) {
     const coinFrame = Math.floor(this.time / COLLECTIBLES.COIN_FRAME_TIME) % COIN_FRAMES.length;
-    for (const item of this.items) {
-      if (item.x - CELL_SIZE > rightEdge) continue;
-      const sprite = item.type === 'ink' ? WORLD_INKS[item.color] : COIN_FRAMES[coinFrame];
-      graphics.sprite(sprite, item.x - CELL_SIZE / 2, item.y - CELL_SIZE / 2);
+    for (const { x, y } of this.items) {
+      if (x - CELL_SIZE > rightEdge) continue;
+      graphics.sprite(COIN_FRAMES[coinFrame], x - CELL_SIZE / 2, y - CELL_SIZE / 2);
     }
-  }
-
-  /** Devuelve 'coin', 'ink' o null. */
-  #chooseType() {
-    if (this.pendingCoins > 0) {
-      this.pendingCoins -= 1;
-      return 'coin';
-    }
-    if (this.skipsNext) {
-      this.skipsNext = false;
-      return null;
-    }
-
-    const { COIN_CHANCE, INK_CHANCE, STREAK_LENGTHS } = COLLECTIBLES;
-    const roll = Math.random();
-    if (roll >= COIN_CHANCE + INK_CHANCE) return null;
-    this.skipsNext = true;
-    if (roll >= COIN_CHANCE) return 'ink';
-    this.pendingCoins = pickRandom(STREAK_LENGTHS) - 1;
-    return 'coin';
   }
 }
 
-function chooseOtherColor(current) {
-  const offset = 1 + Math.floor(Math.random() * (BIRD_FRAMES.length - 1));
-  return (current + offset) % BIRD_FRAMES.length;
+/**
+ * Reparte monedas por el espacio libre entre dos parejas. Siguen el camino que tiene que hacer
+ * el pájaro de un hueco al otro, así que siempre se pueden recoger volando.
+ */
+function createCoinGroup(previous, pair) {
+  const { GROUP_SIZE, MIN_GROUP_SIZE, COIN_SPACING, PIPE_MARGIN, COIN_HEIGHTS } = COLLECTIBLES;
+  const left = previous.x + PIPES.WIDTH + PIPE_MARGIN;
+  const width = pair.x - PIPE_MARGIN - left;
+  const count = Math.min(randomInteger(...GROUP_SIZE), Math.floor(width / COIN_SPACING.MIN) + 1);
+  if (count < MIN_GROUP_SIZE) return [];
+
+  const spacing = Math.min(width / (count - 1), COIN_SPACING.MAX);
+  const start = left + (width - spacing * (count - 1)) / 2;
+  const getOffset = GROUP_SHAPES[pickRandom(Object.keys(GROUP_SHAPES))];
+  return Array.from({ length: count }, (_, i) => {
+    const x = start + spacing * i;
+    const path = lerp(previous.center, pair.center, smoothstep((x - left) / width));
+    return { type: 'coin', x, y: Math.round(clamp(path + getOffset(i / (count - 1)), ...COIN_HEIGHTS)) };
+  });
 }

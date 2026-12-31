@@ -111,18 +111,6 @@ export const EFFECTS = Object.freeze({
     playTone(context, output, time + 0.075, { wave: 'square', from: 1319, duration: 0.24, volume: 0.13 });
   },
 
-  /** Tinta: burbuja que sube. */
-  ink(context, output, time) {
-    playTone(context, output, time, { wave: 'sine', from: 300, to: 900, duration: 0.12, volume: 0.35 });
-    playTone(context, output, time + 0.09, {
-      wave: 'sine',
-      from: 500,
-      to: 1400,
-      duration: 0.16,
-      volume: 0.3,
-    });
-  },
-
   /** Choque: impacto seco con cuerpo grave. */
   hit(context, output, time) {
     playNoise(context, output, time, {

@@ -105,6 +105,7 @@ export class Bird {
     this.outfit.drawUmbrella(graphics, this, angle);
     // En el lienzo los ángulos positivos giran hacia abajo.
     graphics.transformed(this.x, this.y, { degrees: -angle, scale: this.size }, () => {
+      this.outfit.drawBehind(graphics);
       drawCentered(graphics, WORLD_BIRD_FRAMES[this.color][frame]);
       this.coating.drawSnow(graphics, frame);
       this.outfit.draw(graphics, this.coating.snow);

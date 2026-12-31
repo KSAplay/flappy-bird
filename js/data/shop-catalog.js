@@ -52,6 +52,9 @@ export const CATALOG = Object.freeze({
       { name: 'glasses', price: 40 },
       { name: 'sunglasses', price: 80 },
       { name: 'mask', price: 100 },
+      { name: 'heartGlasses', price: 90 },
+      { name: 'glasses3d', price: 110 },
+      { name: 'goggles', price: 130 },
     ],
   },
   neck: {
@@ -60,6 +63,9 @@ export const CATALOG = Object.freeze({
       { name: 'bowTie', price: 40 },
       { name: 'scarf', price: 70 },
       { name: 'tie', price: 90 },
+      { name: 'bell', price: 60 },
+      { name: 'lei', price: 100 },
+      { name: 'cape', price: 150 },
     ],
   },
   umbrella: {
@@ -68,6 +74,9 @@ export const CATALOG = Object.freeze({
       { name: 'redUmbrella', price: 100 },
       { name: 'clearUmbrella', price: 130 },
       { name: 'rainbowUmbrella', price: 180 },
+      { name: 'leafUmbrella', price: 150 },
+      { name: 'watermelonUmbrella', price: 170 },
+      { name: 'starUmbrella', price: 200 },
     ],
   },
 

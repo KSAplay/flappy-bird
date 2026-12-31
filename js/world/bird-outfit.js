@@ -10,7 +10,7 @@ const SHEET_HEIGHT = Math.max(...Object.values(ACCESSORIES).map(({ h }) => h));
 const SNOW_CAPS = Object.fromEntries(
   Object.entries(ACCESSORY_SPRITES).map(([name, sprite]) => [name, createCapSprites(sprite, 'accessoriesSnow', SHEET_HEIGHT)]),
 );
-/** Orden en que se dibujan sobre el pájaro. */
+/** Orden en que se dibujan los que giran con el pájaro. */
 const LAYERS = Object.freeze(['neck', 'eyes', 'head']);
 /** Inclinación de la sombrilla: parte del giro del pájaro que sigue y grados con el viento al máximo. */
 const UMBRELLA_TILT = 0.3;
@@ -28,6 +28,11 @@ const LAMP_Y = GLASS_Y + HELMET_GLASS.h / 2;
 export function drawAccessory(graphics, name, sprites = ACCESSORY_SPRITES) {
   const { x, y, alpha = 1 } = ACCESSORIES[name];
   graphics.faded(alpha, () => graphics.sprite(sprites[name], x - BIRD.WIDTH / 2, y - BIRD.HEIGHT / 2));
+}
+
+/** Si el accesorio va detrás del pájaro y gira con él, como la capa. */
+export function isWornBehind(name) {
+  return Boolean(ACCESSORIES[name].isBehind);
 }
 
 function drawAccessorySnow(graphics, name, amount) {
@@ -88,11 +93,14 @@ export class BirdOutfit {
     });
   }
 
+  /** Lo que va detrás del pájaro, con su mismo giro. */
+  drawBehind(graphics) {
+    this.#drawLayers(graphics, true);
+  }
+
   /** Se dibuja sobre el pájaro, con el mismo giro. `snow` es la nieve que lleva encima, de 0 a 1. */
   draw(graphics, snow = 0) {
-    for (const layer of LAYERS) {
-      if (this.items[layer]) drawAccessory(graphics, this.items[layer], WORLD_ACCESSORY_SPRITES);
-    }
+    this.#drawLayers(graphics, false);
     if (this.items.head) drawAccessorySnow(graphics, this.items.head, snow);
     if (this.#hasLampOn()) {
       graphics.faded(this.lampLevel, () => graphics.sprite(LIT_GLASS, GLASS_X, GLASS_Y));
@@ -106,6 +114,13 @@ export class BirdOutfit {
     const x = LAMP_X * Math.cos(radians) - LAMP_Y * Math.sin(radians);
     const y = LAMP_X * Math.sin(radians) + LAMP_Y * Math.cos(radians);
     lights.addBeam(bird.x + x * bird.size + left, bird.y + y * bird.size + top, -angle);
+  }
+
+  #drawLayers(graphics, isBehind) {
+    for (const layer of LAYERS) {
+      const name = this.items[layer];
+      if (name && isWornBehind(name) === isBehind) drawAccessory(graphics, name, WORLD_ACCESSORY_SPRITES);
+    }
   }
 
   #hasLampOn() {

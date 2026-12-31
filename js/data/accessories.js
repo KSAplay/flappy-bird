@@ -3,7 +3,8 @@ import { createRow } from './sprites.js';
 /**
  * Accesorios del pájaro, en el orden de accesorios.png: `w` y `h` son su tamaño, `x` e `y`, su
  * posición respecto a la esquina superior izquierda del pájaro, que mide 17×12, y `tone`, el
- * color del que sale su borde en la partida.
+ * color del que sale su borde en la partida. Con `isBehind` va detrás del pájaro. Los nuevos se
+ * añaden al final, igual que en la hoja.
  */
 export const ACCESSORIES = Object.freeze({
   // Cabeza
@@ -25,6 +26,18 @@ export const ACCESSORIES = Object.freeze({
   redUmbrella: { w: 21, h: 15, x: -2, y: -13, tone: '#bf2e35' },
   clearUmbrella: { w: 21, h: 15, x: -2, y: -13, tone: '#6fa6cf', alpha: 0.72 },
   rainbowUmbrella: { w: 21, h: 15, x: -2, y: -13, tone: '#7a4aa0' },
+  // Más para los ojos
+  heartGlasses: { w: 10, h: 7, x: 5, y: 0, tone: '#c2407a' },
+  glasses3d: { w: 13, h: 6, x: 3, y: 0, tone: '#6a6f7c' },
+  goggles: { w: 14, h: 7, x: 2, y: -1, tone: '#7d4a26' },
+  // Más para el cuello
+  bell: { w: 9, h: 7, x: 2, y: 8, tone: '#b5790f' },
+  lei: { w: 13, h: 8, x: -1, y: 7, tone: '#c2407a' },
+  cape: { w: 16, h: 11, x: -8, y: 4, tone: '#9a2230', isBehind: true },
+  // Más sombrillas
+  leafUmbrella: { w: 21, h: 15, x: -2, y: -13, tone: '#3c7a2a' },
+  watermelonUmbrella: { w: 21, h: 15, x: -2, y: -13, tone: '#2f7a35' },
+  starUmbrella: { w: 21, h: 15, x: -2, y: -13, tone: '#2b3a8c' },
 });
 
 /** Distancia entre un accesorio y el siguiente en su hoja. */

@@ -2,11 +2,13 @@ import { cropSprite } from '../core/pixels.js';
 import { SCENERY_SPRITES as sprites } from '../data/scenery.js';
 import { CATALOG } from '../data/shop-catalog.js';
 import { BIRD_FRAMES, BUSH_STRIPS, GROUND_STRIPS, TREE_SAMPLES } from '../data/sprites.js';
-import { drawAccessory } from '../world/bird-outfit.js';
+import { drawAccessory, isWornBehind } from '../world/bird-outfit.js';
 
 /** Altura del centro del pájaro que enseña los accesorios; con sombrilla baja para que quepa. */
 const BIRD_Y = 20;
 const BIRD_WITH_UMBRELLA_Y = 25;
+/** Lo que se adelanta el pájaro cuando el accesorio le sale por detrás, para que quepan los dos. */
+const BIRD_WITH_TRAIL_SHIFT = 4;
 
 /** Dibujos que enseñan cada adorno del fondo, con su posición dentro de la muestra. */
 const EXTRA_SAMPLES = Object.freeze({
@@ -54,9 +56,13 @@ function drawPlants(graphics, sprite, area) {
 /** El pájaro con el accesorio puesto. */
 function drawFitting(graphics, name, area, { birdColor, isUmbrella }) {
   const bird = BIRD_FRAMES[birdColor][1];
-  graphics.translated(area.x + area.w / 2, area.y + (isUmbrella ? BIRD_WITH_UMBRELLA_Y : BIRD_Y), () => {
-    if (isUmbrella) drawAccessory(graphics, name);
+  const hasTrail = isWornBehind(name);
+  const isBehind = isUmbrella || hasTrail;
+  const x = area.x + area.w / 2 + (hasTrail ? BIRD_WITH_TRAIL_SHIFT : 0);
+  const y = area.y + (isUmbrella ? BIRD_WITH_UMBRELLA_Y : BIRD_Y);
+  graphics.translated(x, y, () => {
+    if (isBehind) drawAccessory(graphics, name);
     graphics.sprite(bird, -bird.w / 2, -bird.h / 2);
-    if (!isUmbrella) drawAccessory(graphics, name);
+    if (!isBehind) drawAccessory(graphics, name);
   });
 }

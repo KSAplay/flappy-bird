@@ -98,6 +98,7 @@ Todos los dibujos están en [`assets/sprites/`](assets/sprites) y sus recortes, 
 | [`astros.png`](assets/sprites/astros.png) | Sol y luna |
 | [`nubes.png`](assets/sprites/nubes.png), [`mar.png`](assets/sprites/mar.png) | Nubes y mar, que cambian de color con la hora |
 | [`ui.png`](assets/sprites/ui.png), [`cursor.png`](assets/sprites/cursor.png) | Títulos, paneles, botones, medallas, cursor y flechas |
+| [`enlaces.png`](assets/sprites/enlaces.png) | Botones del menú que llevan a este repositorio |
 | [`fuente-score.png`](assets/sprites/fuente-score.png), [`fuente-texto.png`](assets/sprites/fuente-texto.png) | Las dos fuentes |
 
 El cielo, las estrellas, la lluvia, la nieve, los rayos y las luces se dibujan por código, porque cambian en cada momento.

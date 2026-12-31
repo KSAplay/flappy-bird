@@ -1,11 +1,12 @@
 import { PIPES } from '../../config.js';
 import { randomBetween } from '../../core/math.js';
+import { drip, repeatAtRate, splash } from './water-drops.js';
 
 /** Veces por segundo que ocurre cada cosa en una tubería empapada. */
 const DRIP_RATE = 1.4;
 const TRICKLE_RATE = 2.2;
 const SPLASH_RATE = 14;
-const GRAVITY = 260;
+const DRIP_LIFE = 2;
 /** Margen para que el agua no pise el borde del dibujo. */
 const INSET = 3;
 
@@ -23,11 +24,11 @@ export class PipeWater {
       const gapBottom = gapTop + PIPES.GAP;
       const randomX = () => x + randomBetween(INSET, PIPES.WIDTH - INSET);
 
-      if (happens(DRIP_RATE * wetness, dt)) {
-        this.particles.emit({ x: randomX(), y: gapTop, gravity: GRAVITY, life: 2, color, height: 2, floor: gapBottom });
-      }
-      if (happens(TRICKLE_RATE * wetness, dt)) this.#trickle(randomX(), gapTop, gapBottom, groundY, color);
-      if (happens(SPLASH_RATE * rain, dt)) this.#splash(randomX(), gapBottom, color);
+      repeatAtRate(DRIP_RATE * wetness, dt, () => {
+        drip(this.particles, { x: randomX(), y: gapTop, color, floor: gapBottom, life: DRIP_LIFE });
+      });
+      repeatAtRate(TRICKLE_RATE * wetness, dt, () => this.#trickle(randomX(), gapTop, gapBottom, groundY, color));
+      repeatAtRate(SPLASH_RATE * rain, dt, () => splash(this.particles, { x: randomX(), y: gapBottom, color }));
     }
   }
 
@@ -46,22 +47,4 @@ export class PipeWater {
       floor,
     });
   }
-
-  #splash(x, y, color) {
-    const side = Math.random() < 0.5 ? -1 : 1;
-    this.particles.emit({
-      x,
-      y: y - 1,
-      vx: side * randomBetween(8, 24),
-      vy: -randomBetween(18, 38),
-      gravity: 200,
-      life: 0.25,
-      color,
-    });
-  }
-}
-
-/** Sorteo de un suceso que ocurre `rate` veces por segundo de media. */
-function happens(rate, dt) {
-  return Math.random() < rate * dt;
 }

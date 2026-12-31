@@ -16,6 +16,8 @@ const RAIN = parseHex('#e2f2ff');
 const SNOW = parseHex('#ffffff');
 const SNOW_SHADE = parseHex('#c6d6f0');
 const WATER = parseHex('#8fc4ee');
+/** Filas que baja la nieve en los dibujos pequeños: con más, los taparía. */
+const THIN_SNOW = Object.freeze({ depths: [1, 1, 2] });
 /** Cuánto oscurece la noche la lluvia y la nieve: no del todo, para que se sigan viendo. */
 const EXPOSURE = 0.6;
 
@@ -35,8 +37,8 @@ export class Weather {
     /** Nieve sobre el pájaro, lo que lleva puesto y los adornos del fondo. */
     this.snowSheets = [];
     this.#addSnowSheet(images, 'birds', BIRD_SNOW);
-    this.#addSnowSheet(images, ACCESSORY_SHEET.name);
-    this.#addSnowSheet(images, SCENERY_SHEET.name);
+    this.#addSnowSheet(images, ACCESSORY_SHEET.name, THIN_SNOW);
+    this.#addSnowSheet(images, SCENERY_SHEET.name, THIN_SNOW);
   }
 
   /** Fuerza de cada fenómeno, de 0 a 1. */

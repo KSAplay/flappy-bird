@@ -50,6 +50,7 @@ export class Lighting {
       worldScenery: new LitSheet(images.scenery, {
         outlineTones: SCENERY_SHEET.outlineTones,
         variantWidth: SCENERY_SHEET.step,
+        getsWet: true,
       }),
     };
     for (const [name, sheet] of Object.entries(this.sheets)) images[name] = sheet.canvas;

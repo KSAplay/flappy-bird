@@ -1,7 +1,6 @@
 import { BUSHES, paintBushes } from '../art/bushes.js';
 import { GROUNDS, paintGround } from '../art/grounds.js';
 import { paintTrees, paintTreeSample, TREE_COUNT } from '../art/trees.js';
-import { DESIGN } from '../config.js';
 import { parseHex, toCss } from '../core/color.js';
 import { LitSheet } from './lit-sheet.js';
 import { PlantStrip } from './plant-strip.js';
@@ -56,6 +55,11 @@ export class Terrain {
     }
   }
 
+  /** `groundY` es la altura del suelo en la vista. */
+  resize(groundY) {
+    this.groundY = groundY;
+  }
+
   /** `distance` es lo que ha avanzado el suelo. */
   update(distance) {
     this.distance += distance;
@@ -70,13 +74,18 @@ export class Terrain {
 
   /** `snow` es la nieve acumulada, de 0 a 1. */
   drawPlants(graphics, view, snow) {
-    const placement = { groundY: DESIGN.GROUND_Y + view.top, distance: this.distance, width: view.width, snow };
+    const placement = { groundY: this.groundY, distance: this.distance, width: view.width, snow };
     for (const plant of this.plants) plant.draw(graphics, placement);
+  }
+
+  /** Altura, en la vista, a la que empieza una tira de `plants` en la columna `x`. */
+  getPlantTop(plant, x) {
+    return this.groundY - plant.getHeightAt(x, this.distance);
   }
 
   /** `surfaces` es el agua y la nieve que lo cubren. */
   drawGround(graphics, view, surfaces) {
-    const y = DESIGN.GROUND_Y + view.top;
+    const y = this.groundY;
     graphics.strip(this.groundSprite, y, this.distance, view.width);
     graphics.strip(surfaces.groundSprite, y + surfaces.groundOffset, this.distance, view.width);
 

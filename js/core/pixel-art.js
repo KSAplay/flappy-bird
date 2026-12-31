@@ -91,6 +91,18 @@ export function cropSprite(sprite, { x, y, w, h }) {
   return Object.freeze({ sheet: sprite.sheet, x: sprite.x + x, y: sprite.y + y, w, h });
 }
 
+/** Columnas de un dibujo que no están vacías: { x, primera fila con color (`top`) y primera libre por debajo (`bottom`) }. */
+export function findColumns(rows) {
+  const columns = [];
+  for (let x = 0; x < rows[0].length; x++) {
+    const top = rows.findIndex((row) => row[x] !== EMPTY);
+    if (top < 0) continue;
+    const bottom = rows.findIndex((row, y) => y > top && row[x] === EMPTY);
+    columns.push(Object.freeze({ x, top, bottom: bottom < 0 ? rows.length : bottom }));
+  }
+  return columns;
+}
+
 /** Números al azar que se repiten siempre igual, para que un dibujo no cambie entre partidas. */
 export function createRandom(seed) {
   let state = seed;

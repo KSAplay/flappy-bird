@@ -1,7 +1,8 @@
-import { LAMP_GLASS, SCENERY_SHEET } from '../art/scenery.js';
+import { LAMP_GLASS, SCENERY as DRAWINGS, SCENERY_SHEET } from '../art/scenery.js';
 import { DESIGN, SCENERY } from '../config.js';
 import { pickRandom, randomBetween } from '../core/math.js';
-import { cropSprite } from '../core/pixel-art.js';
+import { cropSprite, findColumns } from '../core/pixel-art.js';
+import { createCapSprites, drawSnowCap } from './weather/snow-caps.js';
 
 const SPRITES = SCENERY_SHEET.getSpritesFor('worldScenery');
 /** Cristal con sus colores originales, para la farola encendida. */
@@ -24,62 +25,51 @@ const FLOCK = Object.freeze([
 ]);
 const FLOCK_WIDTH = 30;
 
+const chooseGroundY = (groundY, height) => groundY - height + 1;
+
 /**
- * Tipos de adorno, con los nombres del catálogo: plano en el que van, velocidad propia, ancho,
- * altura a la que aparecen y cómo se dibujan. En los barcos, `y` es la línea de flotación.
+ * Tipos de adorno, con los nombres del catálogo:
+ * - drawings: dibujos entre los que se elige al salir. Las gaviotas usan los suyos aparte.
+ * - layer y speed: plano en el que va y velocidad propia, en píxeles por segundo.
+ * - chooseY(groundY, height): altura a la que aparece.
+ * - sway: balanceo, en píxeles y en velocidad.
  */
 const TYPES = Object.freeze({
-  lamp: {
-    layer: 'ground',
-    speed: 0,
-    width: SPRITES.lamp.w,
-    chooseY: (groundY) => groundY - SPRITES.lamp.h + 1,
-    draw: (graphics, { x, y }, lightLevel) => {
-      graphics.sprite(SPRITES.lamp, x, y);
-      if (lightLevel <= 0) return;
-      graphics.faded(lightLevel, () => graphics.sprite(LIT_GLASS, x + LAMP_GLASS.x, y + LAMP_GLASS.y));
-    },
-  },
-  bench: {
-    layer: 'ground',
-    speed: 0,
-    width: SPRITES.bench.w,
-    chooseY: (groundY) => groundY - SPRITES.bench.h + 1,
-    draw: (graphics, { x, y }) => graphics.sprite(SPRITES.bench, x, y),
-  },
+  lamp: { drawings: ['lamp'], layer: 'ground', speed: 0, chooseY: chooseGroundY },
+  bench: { drawings: ['bench'], layer: 'ground', speed: 0, chooseY: chooseGroundY },
   boats: {
+    drawings: ['sailboat', 'steamboat'],
     layer: 'sea',
     speed: 6,
-    width: SPRITES.sailboat.w,
-    chooseY: (groundY) => groundY + WATERLINE,
-    draw: (graphics, { x, y, time, isVariant }) => {
-      const sprite = isVariant ? SPRITES.steamboat : SPRITES.sailboat;
-      // Se mece un píxel con el oleaje.
-      graphics.sprite(sprite, x, y - sprite.h + Math.round(Math.sin(time * 1.6) * 0.8));
-    },
+    chooseY: (groundY, height) => groundY + WATERLINE - height,
+    sway: { height: 0.8, speed: 1.6 },
   },
-  birds: {
-    layer: 'sky',
-    speed: 13,
-    width: FLOCK_WIDTH,
-    chooseY: (groundY) => randomBetween(groundY * 0.12, groundY * 0.45),
-    draw: (graphics, { x, y, time }) => {
-      FLOCK.forEach((bird, i) => {
-        const isUp = Math.floor(time / GULL_FLAP_TIME + i * 0.6) % 2 === 0;
-        graphics.sprite(isUp ? SPRITES.gullUp : SPRITES.gullDown, x + bird.x, y + bird.y);
-      });
-    },
-  },
+  birds: { drawings: [], layer: 'sky', speed: 13, chooseY: (groundY) => randomBetween(groundY * 0.12, groundY * 0.45) },
   balloon: {
+    drawings: ['balloon'],
     layer: 'sky',
     speed: 7,
-    width: SPRITES.balloon.w,
     chooseY: (groundY) => randomBetween(groundY * 0.12, groundY * 0.4),
-    draw: (graphics, { x, y, time }) => {
-      graphics.sprite(SPRITES.balloon, x, y + Math.round(Math.sin(time * 0.7) * 3));
-    },
+    sway: { height: 3, speed: 0.7 },
   },
 });
+
+/** Datos de cada dibujo en el que se posan la nieve y el agua. */
+const ROOFS = Object.freeze(
+  Object.fromEntries(
+    Object.values(TYPES)
+      .flatMap(({ drawings }) => drawings)
+      .map((name) => [
+        name,
+        {
+          columns: findColumns(DRAWINGS[name].rows),
+          caps: createCapSprites(SPRITES[name], `${SCENERY_SHEET.name}Snow`, SCENERY_SHEET.height),
+        },
+      ]),
+  ),
+);
+
+const getWidth = (type) => (type === 'birds' ? FLOCK_WIDTH : SPRITES[TYPES[type].drawings[0]].w);
 
 /**
  * Adornos del fondo elegidos en la tienda. Aparecen por la derecha, de uno en uno y de vez en
@@ -124,7 +114,7 @@ export class Scenery {
       item.time += dt;
       item.x -= distance * PARALLAX[layer] + speed * dt;
     }
-    this.items = this.items.filter(({ type, x }) => x + TYPES[type].width > 0);
+    this.items = this.items.filter(({ type, x }) => x + getWidth(type) > 0);
     if (!hasPipes && distance > 0) this.#useGround(this.width);
 
     const isAlone = this.items.every(({ isStreetLamp }) => isStreetLamp);
@@ -138,17 +128,39 @@ export class Scenery {
     if (start >= this.width) this.#useGround(start, end - start);
   }
 
-  /** `layer` es 'sky', 'sea' o 'ground'. */
-  draw(graphics, layer) {
+  /** `layer` es 'sky', 'sea' o 'ground', y `snow`, la nieve acumulada, de 0 a 1. */
+  draw(graphics, layer, snow) {
     for (const item of this.items) {
-      const type = TYPES[item.type];
-      if (type.layer === layer) type.draw(graphics, item, this.lightLevel);
+      if (TYPES[item.type].layer !== layer) continue;
+      if (item.type === 'birds') drawFlock(graphics, item);
+      else this.#drawItem(graphics, item, snow);
+    }
+  }
+
+  /** Llama a `action` con cada adorno que se moja: su posición, sus columnas y hasta dónde caen sus gotas. */
+  forEachRoof(action) {
+    for (const item of this.items) {
+      if (!item.drawing) continue;
+      const { layer } = TYPES[item.type];
+      const y = getTop(item);
+      const floor = layer === 'sky' ? Infinity : y + SPRITES[item.drawing].h;
+      action({ x: item.x, y, columns: ROOFS[item.drawing].columns, parallax: PARALLAX[layer], floor });
     }
   }
 
   addLights(lights) {
     for (const { type, x, y } of this.items) {
       if (type === 'lamp') lights.addLamp(x + LAMP_GLASS.x + LAMP_GLASS.w / 2, y + LAMP_GLASS.y + LAMP_GLASS.h / 2);
+    }
+  }
+
+  #drawItem(graphics, item, snow) {
+    const { type, drawing, x } = item;
+    const y = getTop(item);
+    graphics.sprite(SPRITES[drawing], x, y);
+    drawSnowCap(graphics, ROOFS[drawing].caps, snow, x, y);
+    if (type === 'lamp' && this.lightLevel > 0) {
+      graphics.faded(this.lightLevel, () => graphics.sprite(LIT_GLASS, x + LAMP_GLASS.x, y + LAMP_GLASS.y));
     }
   }
 
@@ -160,17 +172,16 @@ export class Scenery {
   /** Coloca en el suelo, desde `x`, lo que esté esperando o una farola de la calle. */
   #useGround(x, room = Infinity) {
     const type = this.waiting ?? (this.#needsStreetLamp(x) ? 'lamp' : null);
-    if (!type || room < TYPES[type].width + GROUND_MARGIN * 2 || !this.#isGroundFree(x)) return;
-    const shift = Number.isFinite(room) ? Math.round((room - TYPES[type].width) / 2) : 0;
+    if (!type || room < getWidth(type) + GROUND_MARGIN * 2 || !this.#isGroundFree(x)) return;
+    const shift = Number.isFinite(room) ? Math.round((room - getWidth(type)) / 2) : 0;
     this.#add(type, x + shift, !this.waiting);
     this.waiting = null;
   }
 
   #isGroundFree(x) {
-    return this.items.every((item) => {
-      const { layer, width } = TYPES[item.type];
-      return layer !== 'ground' || item.x + width + GROUND_MARGIN <= x;
-    });
+    return this.items.every(
+      (item) => TYPES[item.type].layer !== 'ground' || item.x + getWidth(item.type) + GROUND_MARGIN <= x,
+    );
   }
 
   #needsStreetLamp(x) {
@@ -190,11 +201,27 @@ export class Scenery {
   }
 
   #add(type, x, isStreetLamp = false) {
-    const y = Math.round(TYPES[type].chooseY(this.groundY));
-    this.items.push({ type, x, y, time: 0, isVariant: Math.random() < 0.5, isStreetLamp });
+    const { drawings, chooseY } = TYPES[type];
+    // Las gaviotas no tienen un dibujo propio.
+    const drawing = pickRandom(drawings);
+    const y = Math.round(chooseY(this.groundY, SPRITES[drawing]?.h));
+    this.items.push({ type, drawing, x, y, time: 0, isStreetLamp });
   }
 
   #restartTimer() {
     this.timeUntilNext = randomBetween(...SCENERY.INTERVAL);
   }
+}
+
+/** Altura actual de un adorno, con su balanceo. */
+function getTop({ type, y, time }) {
+  const { sway } = TYPES[type];
+  return sway ? y + Math.round(Math.sin(time * sway.speed) * sway.height) : y;
+}
+
+function drawFlock(graphics, { x, y, time }) {
+  FLOCK.forEach((bird, i) => {
+    const isUp = Math.floor(time / GULL_FLAP_TIME + i * 0.6) % 2 === 0;
+    graphics.sprite(isUp ? SPRITES.gullUp : SPRITES.gullDown, x + bird.x, y + bird.y);
+  });
 }

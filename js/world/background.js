@@ -10,6 +10,7 @@ import { Scenery } from './scenery.js';
 import { Sea } from './sea.js';
 import { Sky } from './sky.js';
 import { Terrain } from './terrain.js';
+import { DecorWater } from './weather/decor-water.js';
 import { Weather } from './weather/weather.js';
 
 /** Altura del mar respecto a la superficie del suelo. */
@@ -43,6 +44,7 @@ export class Background {
 
     this.terrain = new Terrain(images);
     this.scenery = new Scenery();
+    this.decorWater = new DecorWater();
     this.refreshTimer = 0;
   }
 
@@ -55,6 +57,7 @@ export class Background {
     this.stormClouds.resize(view.width, this.groundY);
     this.weather.resize(view, this.groundY, horizonY);
     this.nightLights.resize(view.width, view.height);
+    this.terrain.resize(this.groundY);
     this.scenery.resize(view.width, this.groundY);
     this.#refreshColors();
   }
@@ -87,6 +90,7 @@ export class Background {
     this.sea.update(dt, distance);
     this.weather.update(dt, distance);
     this.scenery.update(dt, distance, hasPipes);
+    this.decorWater.update(dt, distance, this, this.view.width);
 
     this.dayCycle.advance(dt);
     this.refreshTimer += dt;
@@ -96,18 +100,20 @@ export class Background {
   /** Dibuja todo menos el suelo, que va por delante de las tuberías. */
   drawScenery(graphics) {
     const { width } = this.view;
+    const { snow } = this.weather.surfaces;
     this.nightLights.clear();
     this.sky.draw(graphics, width);
     this.celestial.draw(graphics, this.dayCycle.hour, this.weather.clarity);
     this.weather.lightning.drawBolt(graphics);
     this.#drawStormClouds(graphics);
     this.clouds.draw(graphics);
-    this.scenery.draw(graphics, 'sky');
+    this.scenery.draw(graphics, 'sky', snow);
     this.sea.draw(graphics, this.groundY + SEA_OFFSET, width);
-    this.scenery.draw(graphics, 'sea');
-    this.terrain.drawPlants(graphics, this.view, this.weather.surfaces.snow);
+    this.scenery.draw(graphics, 'sea', snow);
+    this.terrain.drawPlants(graphics, this.view, snow);
     this.weather.drawBehind(graphics);
-    this.scenery.draw(graphics, 'ground');
+    this.scenery.draw(graphics, 'ground', snow);
+    this.decorWater.draw(graphics);
   }
 
   drawGround(graphics) {

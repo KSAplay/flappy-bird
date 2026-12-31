@@ -67,10 +67,9 @@ export class ShopScene extends Scene {
     this.drawInMiddle(graphics, () => {
       drawTitle(graphics, texts.titles.shop, TITLE_Y);
       drawPanel(graphics, PANEL.x, PANEL.y, PANEL.w, PANEL.h);
-      if (this.#hasPages()) {
-        const name = texts.collections[this.collection];
-        fonts.text.draw(graphics, name, PANEL.x + PANEL.w / 2, HEADER.textY, { color: COLORS.OUTLINE, align: 'center' });
-      }
+      if (!this.#hasPages()) return;
+      const style = { color: COLORS.OUTLINE, align: 'center' };
+      fonts.text.draw(graphics, texts.collections[this.collection], PANEL.x + PANEL.w / 2, HEADER.textY, style);
     });
     this.drawButtons(graphics);
     drawCoins(graphics, fonts.score, save.coins, view, this.#getShake());

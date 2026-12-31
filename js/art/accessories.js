@@ -1,5 +1,4 @@
 import { ArtSheet } from '../core/pixel-art.js';
-import { COLORS } from '../data/colors.js';
 
 /** Copa y mango de la sombrilla. Las `c` se reparten después entre gajos de varios colores. */
 const UMBRELLA_ROWS = [
@@ -38,7 +37,16 @@ export const ACCESSORIES = Object.freeze({
     y: -6,
     tone: '#2b5fb0',
     palette: { b: '#3f7fd6', l: '#7fb2f5', w: '#ffffff', s: '#cfdaf0' },
-    rows: ['....www....', '....wws....', '..ooooooo..', '.obblbblbo.', 'obblbblbblo', 'obblbblbblo', 'owwwwwwwsso', '.ooooooooo.'],
+    rows: [
+      '....www....',
+      '....wws....',
+      '..ooooooo..',
+      '.obblbblbo.',
+      'obblbblbblo',
+      'obblbblbblo',
+      'owwwwwwwsso',
+      '.ooooooooo.',
+    ],
   },
   straw: {
     x: 0,
@@ -128,7 +136,11 @@ export const ACCESSORIES = Object.freeze({
 
   // Sombrillas
   redUmbrella: createUmbrella({ tone: '#bf2e35', gores: ['#e8443a', '#ffffff', '#e8443a', '#ffffff', '#e8443a'] }),
-  clearUmbrella: createUmbrella({ tone: '#6fa6cf', gores: ['#d3efff', '#eefaff', '#d3efff', '#eefaff', '#d3efff'], alpha: 0.72 }),
+  clearUmbrella: createUmbrella({
+    tone: '#6fa6cf',
+    gores: ['#d3efff', '#eefaff', '#d3efff', '#eefaff', '#d3efff'],
+    alpha: 0.72,
+  }),
   rainbowUmbrella: createUmbrella({
     tone: '#7a4aa0',
     gores: ['#e8443a', '#ff9a2e', '#ffd93f', '#58c24a', '#3f8fe8', '#8a55d0'],
@@ -144,7 +156,8 @@ function createUmbrella({ tone, gores, alpha = 1 }) {
   const rows = UMBRELLA_ROWS.map((row) => {
     const start = row.indexOf('c');
     const width = row.lastIndexOf('c') - start + 1;
-    return [...row].map((letter, x) => (letter === 'c' ? Math.floor(((x - start) * gores.length) / width) : letter)).join('');
+    const getGore = (x) => Math.floor(((x - start) * gores.length) / width);
+    return [...row].map((letter, x) => (letter === 'c' ? getGore(x) : letter)).join('');
   });
   return { x: -2, y: -13, tone, palette, alpha, rows };
 }

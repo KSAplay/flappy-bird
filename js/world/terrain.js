@@ -49,7 +49,8 @@ export class Terrain {
 
   setColors(colors, lighting) {
     this.groundSheet.setLight(lighting);
-    this.bushesSheet.setColors([...colors.bushes, ...this.bushes.colors.map((color) => colors.shadePlant(parseHex(color)))]);
+    const ownColors = this.bushes.colors.map((color) => colors.shadePlant(parseHex(color)));
+    this.bushesSheet.setColors([...colors.bushes, ...ownColors]);
     this.baseColor = toCss(lighting.applyWet(parseHex(this.ground.base)));
   }
 

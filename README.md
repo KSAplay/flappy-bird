@@ -33,7 +33,7 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
   - Una vista previa enseña el pájaro volando con todo lo que lleva puesto.
 - **Medallas** a los 5, 10, 20, 50 y 100 puntos, y clasificación con las 10 mejores partidas.
 - **Sonido generado por código:** tres músicas de partida, una de derrota y todos los efectos, sin archivos de audio.
-- **Cualquier pantalla:** en móvil vertical, tableta u ordenador, el paisaje llena la ventana sin deformarse, y el zoom del navegador no cambia el tamaño del juego.
+- **Cualquier pantalla:** en móvil vertical, tableta u ordenador, el paisaje llena la ventana sin deformarse, y el zoom del navegador no cambia el tamaño del juego. En Ajustes se puede poner a pantalla completa, si el navegador lo permite.
 - **Español e inglés.**
 
 El progreso se guarda en el navegador. La clasificación es local: no se comparte entre dispositivos.
@@ -57,6 +57,17 @@ Después abre <http://localhost:3000>. El juego no funciona abriendo `index.html
 | Aletear | Clic o toque | `Espacio`, `Enter`, `↑` o `W` |
 | Pausar y continuar | Botón de pausa | `Esc` o `P` |
 | Moverse por los menús | Clic o toque | Flechas y `Enter` |
+
+## Modo desarrollador
+
+Sirve para probar el juego y se activa en Ajustes. La máquina juega sola, sin perder, y desde un panel se elige qué pasa en la partida:
+
+![Panel del modo desarrollador, con clima, viento y velocidad](docs/capturas/desarrollador.png)
+
+- **Clima, viento y velocidad:** cada botón fija una opción, que se queda en verde. Al pulsarlo otra vez, vuelve a cambiar sola.
+- **Perder:** la máquina empieza a jugar mal hasta que choca.
+
+Las monedas y la puntuación de estas partidas no se guardan.
 
 ## Estructura
 
@@ -99,6 +110,7 @@ Todos los dibujos están en [`assets/sprites/`](assets/sprites) y sus recortes, 
 | [`nubes.png`](assets/sprites/nubes.png), [`mar.png`](assets/sprites/mar.png) | Nubes y mar, que cambian de color con la hora |
 | [`ui.png`](assets/sprites/ui.png), [`cursor.png`](assets/sprites/cursor.png) | Títulos, paneles, botones, medallas, cursor y flechas |
 | [`enlaces.png`](assets/sprites/enlaces.png) | Botones del menú que llevan a este repositorio |
+| [`desarrollador.png`](assets/sprites/desarrollador.png) | Botones e iconos del modo desarrollador |
 | [`fuente-score.png`](assets/sprites/fuente-score.png), [`fuente-texto.png`](assets/sprites/fuente-texto.png) | Las dos fuentes |
 
 El cielo, las estrellas, la lluvia, la nieve, los rayos y las luces se dibujan por código, porque cambian en cada momento.

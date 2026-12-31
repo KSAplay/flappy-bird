@@ -3,6 +3,7 @@ import { Bird } from './bird.js';
 import { Collectibles } from './collectibles.js';
 import { getSpeed } from './difficulty.js';
 import { PipeField } from './pipe-field.js';
+import { drawBirdShadow } from './shadows.js';
 import { Sparkles } from './sparkles.js';
 
 /** Posición más baja del pájaro: apoyado en el suelo. */
@@ -54,6 +55,8 @@ export class World {
     inWorld(() => this.pipes.draw(graphics, edges.top, edges.left, edges.right));
     background.drawGround(graphics);
     inWorld(() => {
+      this.pipes.drawShadows(graphics, background.lighting);
+      drawBirdShadow(graphics, background.lighting, this.bird);
       this.collectibles.draw(graphics, edges.right);
       this.bird.draw(graphics);
       this.sparkles.draw(graphics);

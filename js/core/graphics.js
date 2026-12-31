@@ -53,6 +53,14 @@ export class Graphics {
     this.context.fillRect(this.snap(x), this.snap(y), width, height);
   }
 
+  /** Círculo sin suavizado, formado por filas de píxeles lógicos. */
+  disc(color, centerX, centerY, radius) {
+    for (let row = -radius; row <= radius; row++) {
+      const half = Math.round(Math.sqrt(radius * radius + radius - row * row));
+      this.rect(color, centerX - half, centerY + row, half * 2 + 1, 1);
+    }
+  }
+
   /** Ejecuta `draw` con el origen desplazado. */
   translated(x, y, draw) {
     this.context.save();

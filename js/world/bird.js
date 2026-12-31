@@ -1,5 +1,5 @@
 import { BIRD } from '../config.js';
-import { BIRD_FRAMES } from '../data/sprites.js';
+import { WORLD_BIRD_FRAMES } from '../data/sprites.js';
 
 /** Vaivén del pájaro mientras espera: amplitud en píxeles y vueltas por segundo. */
 const HOVER_AMPLITUDE = 3;
@@ -48,7 +48,7 @@ export class Bird {
 
   draw(graphics) {
     const angle = Math.min(this.angle, BIRD.MAX_VISIBLE_ANGLE);
-    const sprite = BIRD_FRAMES[this.color][this.#getFrame(angle)];
+    const sprite = WORLD_BIRD_FRAMES[this.color][this.#getFrame(angle)];
     if (angle === 0) {
       graphics.sprite(sprite, this.x - BIRD.WIDTH / 2, this.y - BIRD.HEIGHT / 2);
     } else {

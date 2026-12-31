@@ -1,5 +1,5 @@
 import { BIRD, COLLECTIBLES, PIPES } from '../config.js';
-import { BIRD_FRAMES, COIN_FRAMES, INKS } from '../data/sprites.js';
+import { BIRD_FRAMES, COIN_FRAMES, WORLD_INKS } from '../data/sprites.js';
 import { circlesTouch } from './collisions.js';
 
 /** Lado de la celda de monedas y tintas en su hoja de sprites. */
@@ -48,7 +48,7 @@ export class Collectibles {
     const coinFrame = Math.floor(this.time / COLLECTIBLES.COIN_FRAME_TIME) % COIN_FRAMES.length;
     for (const item of this.items) {
       if (item.x - CELL_SIZE > rightEdge) continue;
-      const sprite = item.type === 'ink' ? INKS[item.color] : COIN_FRAMES[coinFrame];
+      const sprite = item.type === 'ink' ? WORLD_INKS[item.color] : COIN_FRAMES[coinFrame];
       graphics.sprite(sprite, item.x - CELL_SIZE / 2, item.y - CELL_SIZE / 2);
     }
   }

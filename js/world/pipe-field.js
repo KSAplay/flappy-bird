@@ -1,8 +1,11 @@
 import { BIRD, DESIGN, PIPES } from '../config.js';
-import { PIPE_SPRITES } from '../data/sprites.js';
+import { WORLD_PIPE_SPRITES } from '../data/sprites.js';
 import { circleTouchesRect } from './collisions.js';
 import { getSpacing } from './difficulty.js';
+import { drawPipeShadow } from './shadows.js';
 
+/** El cuerpo de la tubería es un píxel más estrecho por lado que su boca. */
+const BODY_INSET = 1;
 /** Las parejas se crean un poco antes de que asomen por la derecha. */
 const SPAWN_MARGIN = 20;
 
@@ -13,7 +16,7 @@ const SPAWN_MARGIN = 20;
 export class PipeField {
   /** `onSpawn(pareja)` avisa de cada pareja creada, para colocar objetos en su hueco. */
   constructor(color, onSpawn) {
-    this.sprites = PIPE_SPRITES[color];
+    this.sprites = WORLD_PIPE_SPRITES[color];
     this.onSpawn = onSpawn;
     this.pairs = [];
     /** Parejas creadas desde el principio de la partida. */
@@ -68,6 +71,12 @@ export class PipeField {
       const gapTop = Math.round(pair.center - PIPES.GAP / 2);
       this.#drawTopPipe(graphics, pair.x, topEdge, gapTop);
       this.#drawBottomPipe(graphics, pair.x, gapTop + PIPES.GAP);
+    }
+  }
+
+  drawShadows(graphics, light) {
+    for (const { x } of this.pairs) {
+      drawPipeShadow(graphics, light, x + BODY_INSET, PIPES.WIDTH - BODY_INSET * 2);
     }
   }
 

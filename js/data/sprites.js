@@ -100,31 +100,42 @@ export const FLAT_TAGS = Object.freeze([ui(180, 199, 16, 7), ui(198, 199, 28, 7)
 
 const sequence = (count, create) => Object.freeze(Array.from({ length: count }, (_, i) => create(i)));
 
+/*
+ * Pájaros, tuberías, suelo y tintas tienen dos versiones con los mismos recortes: la original,
+ * para la interfaz, y la del paisaje (hojas «world…»), que cambia con la luz en world/lighting.js.
+ */
+
 /** BIRD_FRAMES[color][fotograma]: ala arriba, en medio y abajo. */
-export const BIRD_FRAMES = sequence(9, (color) =>
-  sequence(3, (frame) => rect('birds', 1 + 20 * color, 2 + 16 * frame, 17, 12)),
-);
+const createBirdFrames = (sheet) =>
+  sequence(9, (color) => sequence(3, (frame) => rect(sheet, 1 + 20 * color, 2 + 16 * frame, 17, 12)));
+
+export const BIRD_FRAMES = createBirdFrames('birds');
+export const WORLD_BIRD_FRAMES = createBirdFrames('worldBirds');
 
 export const COIN_FRAMES = sequence(6, (i) => rect('items', 16 * i, 0, 16, 16));
 export const COIN_SPARKLE_FRAMES = sequence(7, (i) => rect('items', 16 * i, 16, 16, 16));
 export const WHITE_SPARKLE_FRAMES = sequence(5, (i) => rect('items', 16 * i, 32, 16, 16));
 /** Una tinta por color, en el mismo orden que BIRD_FRAMES. */
-export const INKS = sequence(9, (i) => rect('items', 16 * i, 48, 16, 16));
+export const WORLD_INKS = sequence(9, (i) => rect('worldItems', 16 * i, 48, 16, 16));
 
 /**
  * Tuberías por color. `body` es una sola fila de píxeles que se estira:
  * así la tubería puede tener cualquier largo sin deformarse.
  */
-export const PIPE_SPRITES = sequence(4, (color) => {
-  const x = 1 + 56 * color;
-  return Object.freeze({
-    /** Boca de la tubería de abajo (mira hacia arriba). */
-    capUp: rect('pipes', x, 1, 26, 12),
-    /** Boca de la tubería de arriba (mira hacia abajo). */
-    capDown: rect('pipes', x + 28, 124, 26, 12),
-    body: rect('pipes', x, 60, 26, 1),
+const createPipeSprites = (sheet) =>
+  sequence(4, (color) => {
+    const x = 1 + 56 * color;
+    return Object.freeze({
+      /** Boca de la tubería de abajo (mira hacia arriba). */
+      capUp: rect(sheet, x, 1, 26, 12),
+      /** Boca de la tubería de arriba (mira hacia abajo). */
+      capDown: rect(sheet, x + 28, 124, 26, 12),
+      body: rect(sheet, x, 60, 26, 1),
+    });
   });
-});
+
+export const PIPE_SPRITES = createPipeSprites('pipes');
+export const WORLD_PIPE_SPRITES = createPipeSprites('worldPipes');
 
 export const CLOUDS = Object.freeze([
   rect('clouds', 1, 1, 114, 37),

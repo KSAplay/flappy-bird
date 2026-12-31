@@ -9,6 +9,7 @@ const PALETTES = DAY_PALETTES.map((palette) => ({
   seaGlow: palette.seaGlow,
   bushes: palette.bushes.map(parseHex),
   clouds: palette.clouds.map(parseHex),
+  light: parseHex(palette.light),
 }));
 
 /** Reloj del ciclo de día. Mezcla las dos paletas más cercanas a la hora actual. */
@@ -35,6 +36,7 @@ export class DayCycle {
       sky: mixList('sky'),
       bushes: mixList('bushes'),
       clouds: mixList('clouds'),
+      light: mixColors(from.light, to.light, amount),
       sea: SEA_LAYERS.map(({ add }) => sea.map((channel, i) => channel + add[i] * glow)),
     };
   }

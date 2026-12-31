@@ -21,6 +21,7 @@ export const SHEETS = Object.freeze({
   cursor: 'assets/sprites/cursor.png',
   links: 'assets/sprites/enlaces.png',
   developer: 'assets/sprites/desarrollador.png',
+  counterFont: 'assets/sprites/fuente-marcador.png',
   scoreFont: 'assets/sprites/fuente-score.png',
   textFont: 'assets/sprites/fuente-texto.png',
 });

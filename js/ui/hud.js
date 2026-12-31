@@ -2,25 +2,30 @@ import { COLORS, POWER_UP_COLORS } from '../data/colors.js';
 import { COIN_FRAMES, POWER_UP_SPRITES } from '../data/sprites.js';
 
 const MARGIN = 8;
-const SCORE_Y = 8;
+const SCORE_Y = 7;
+/** Espacio mínimo entre la puntuación y las monedas. */
+const SCORE_GAP = 3;
 const COINS_Y = 9;
 /** La moneda va centrada en una celda de 16 px, de los que ocupa 13. */
 const COIN_CELL_MARGIN = 1;
 const COIN_SIZE = 13;
 const COIN_GAP = 2;
 /** Power-ups activos, en fila debajo de la puntuación, y barra con el tiempo que le queda a cada uno. */
-const POWER_UP_Y = 25;
+const POWER_UP_Y = 28;
 const POWER_UP_GAP = 4;
 const BAR = Object.freeze({ gap: 2, width: 19, height: 4 });
 /** Fotograma en el que la moneda se ve de frente. */
 const FRONT_COIN = COIN_FRAMES[3];
 
-/** Puntuación centrada en la parte de arriba. */
-export function drawScore(graphics, font, score, view) {
-  font.draw(graphics, String(score), view.left + 72.5, view.safeTop + SCORE_Y, { align: 'center' });
+/** Puntuación centrada en la parte de arriba. Si no cabe antes de `rightLimit`, se aparta a la izquierda. */
+export function drawScore(graphics, font, score, view, rightLimit = Infinity) {
+  const text = String(score);
+  const halfWidth = font.measure(text) / 2;
+  const centerX = Math.min(view.left + 72.5, rightLimit - SCORE_GAP - halfWidth);
+  font.draw(graphics, text, centerX, view.safeTop + SCORE_Y, { align: 'center' });
 }
 
-/** Monedas del jugador, pegadas al borde derecho. */
+/** Monedas del jugador, pegadas al borde derecho. Devuelve dónde empiezan. */
 export function drawCoins(graphics, font, coins, view, shake = 0) {
   const text = String(coins);
   const right = Math.floor(view.width) - MARGIN + shake;
@@ -28,6 +33,7 @@ export function drawCoins(graphics, font, coins, view, shake = 0) {
   const coinX = right - font.measure(text) - COIN_GAP - COIN_SIZE;
   graphics.sprite(FRONT_COIN, coinX - COIN_CELL_MARGIN, top - 1 - COIN_CELL_MARGIN);
   font.draw(graphics, text, right, top, { align: 'right' });
+  return coinX;
 }
 
 /** Power-ups que lleva el pájaro, en el orden en que los recogió. */

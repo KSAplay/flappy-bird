@@ -1,5 +1,3 @@
-/** Separación entre letras, en píxeles. */
-const LETTER_SPACING = 1;
 /** Acento agudo combinado, tal como lo separa normalize('NFD'). */
 const ACUTE_ACCENT = '\u0301';
 
@@ -16,18 +14,20 @@ export class BitmapFont {
    * @param {number} options.cellHeight
    * @param {number} options.baselineOffset Filas vacías encima de las mayúsculas en cada celda.
    * @param {number} options.spaceWidth
+   * @param {number} [options.letterSpacing] Píxeles entre letras; con un valor negativo se enciman.
    */
-  constructor(image, { rows, cellWidth, cellHeight, baselineOffset, spaceWidth }) {
+  constructor(image, { rows, cellWidth, cellHeight, baselineOffset, spaceWidth, letterSpacing = 1 }) {
     this.image = image;
     this.cellHeight = cellHeight;
     this.baselineOffset = baselineOffset;
     this.spaceWidth = spaceWidth;
+    this.letterSpacing = letterSpacing;
     this.tinted = new Map();
     this.glyphs = measureGlyphs(image, rows, cellWidth, cellHeight);
   }
 
   measure(text) {
-    let width = -LETTER_SPACING;
+    let width = -this.letterSpacing;
     for (const character of text.normalize('NFC')) width += this.#getAdvance(character);
     return Math.max(width, 0);
   }
@@ -75,7 +75,7 @@ export class BitmapFont {
 
   #getAdvance(character) {
     const glyph = this.glyphs.get(this.#resolve(character).base);
-    return (glyph?.w ?? this.spaceWidth) + LETTER_SPACING;
+    return (glyph?.w ?? this.spaceWidth) + this.letterSpacing;
   }
 
   /** Las vocales con tilde no están en la hoja: se componen con la letra y el acento. */

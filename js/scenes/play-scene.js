@@ -132,10 +132,13 @@ export class PlayScene extends Scene {
     if (this.flash > 0) {
       graphics.faded(this.flash, () => graphics.rect(COLORS.WHITE, 0, 0, view.width, view.height));
     }
-    if (world.state !== 'ready') drawCoins(graphics, game.fonts.score, game.save.coins + this.testCoins, view);
+    const showsCoins = world.state !== 'ready';
+    const coinsLeft = showsCoins
+      ? drawCoins(graphics, game.fonts.score, game.save.coins + this.testCoins, view)
+      : undefined;
     if (this.isFinished) return;
 
-    drawScore(graphics, game.fonts.score, world.score, view);
+    drawScore(graphics, game.fonts.counter, world.score, view, coinsLeft);
     drawPowerUps(graphics, world.powerUps, view);
     if (world.state !== 'ready' && world.state !== 'playing') return;
     this.drawButtons(graphics);

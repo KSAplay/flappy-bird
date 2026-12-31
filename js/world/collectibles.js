@@ -18,6 +18,9 @@ const GROUP_SHAPES = Object.freeze({
   diagonal: () => 0,
 });
 
+/** Power-ups que no sirven de nada sin monedas: tras ellos salen casi seguidas. */
+const COIN_POWER_UPS = Object.freeze(['magnet', 'double']);
+
 /** Vaivén de los power-ups: píxeles y veces por segundo. */
 const BOB_HEIGHT = 2;
 const BOB_RATE = 0.9;
@@ -35,28 +38,28 @@ export class Collectibles {
     this.pipesUntilPowerUp = randomInteger(...POWER_UPS.PIPES_BETWEEN);
     /** Última pareja que lleva un power-up: a su lado no hay monedas. */
     this.powerUpPair = null;
-    /** Tuberías que faltan para que se acaben los grupos seguidos que acompañan a un imán. */
-    this.pipesWithMagnet = 0;
+    /** Tuberías que faltan para que se acaben los grupos seguidos tras un power-up de monedas. */
+    this.boostedPipes = 0;
   }
 
   /** Se llama con cada pareja de tuberías creada y con la anterior, que falta en la primera. */
   onPipeSpawn(pair, previous) {
     this.pipesUntilCoins -= 1;
     this.pipesUntilPowerUp -= 1;
-    this.pipesWithMagnet -= 1;
+    this.boostedPipes -= 1;
     if (this.pipesUntilPowerUp <= 0) this.#placePowerUp(pair);
     if (this.pipesUntilCoins > 0 || !previous) return;
     if (this.powerUpPair === pair || this.powerUpPair === previous) return;
 
-    const hasMagnet = this.pipesWithMagnet > 0;
+    const isBoosted = this.boostedPipes > 0;
     let coins = createCoinGroup(previous, pair);
     // Con las tuberías muy juntas no cabe un grupo: se intenta en el siguiente espacio,
-    // salvo tras un imán, que siempre tiene que encontrar monedas.
-    if (coins.length === 0 && hasMagnet) coins = createCoinTrail(previous, pair);
+    // salvo tras un power-up de monedas, que siempre tiene que encontrarlas.
+    if (coins.length === 0 && isBoosted) coins = createCoinTrail(previous, pair);
     if (coins.length === 0) return;
     this.items.push(...coins);
-    const { PIPES_PER_GROUP, PIPES_PER_GROUP_WITH_MAGNET } = COLLECTIBLES;
-    this.pipesUntilCoins = randomInteger(...(hasMagnet ? PIPES_PER_GROUP_WITH_MAGNET : PIPES_PER_GROUP));
+    const { PIPES_PER_GROUP, PIPES_PER_GROUP_BOOSTED } = COLLECTIBLES;
+    this.pipesUntilCoins = randomInteger(...(isBoosted ? PIPES_PER_GROUP_BOOSTED : PIPES_PER_GROUP));
   }
 
   /**
@@ -94,9 +97,9 @@ export class Collectibles {
     this.pipesUntilPowerUp = randomInteger(...POWER_UPS.PIPES_BETWEEN);
     const type = pickRandom(Object.keys(POWER_UP_SPRITES));
     this.items.push({ type, x: pair.x + PIPES.WIDTH / 2, y: pair.center });
-    if (type !== 'magnet') return;
-    this.pipesWithMagnet = COLLECTIBLES.PIPES_WITH_MAGNET;
-    // El primer grupo va en cuanto se deja atrás el imán.
+    if (!COIN_POWER_UPS.includes(type)) return;
+    this.boostedPipes = COLLECTIBLES.PIPES_BOOSTED;
+    // El primer grupo va en cuanto se deja atrás el power-up.
     this.pipesUntilCoins = 2;
   }
 

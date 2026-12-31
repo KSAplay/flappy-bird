@@ -169,10 +169,10 @@ export class PlayScene extends Scene {
     return {
       onFlap: () => audio.play('flap'),
       onScore: (score) => audio.play('score', score),
-      onCoin: () => {
-        if (this.isTest) this.testCoins += 1;
-        else save.addCoin();
-        audio.play('coin');
+      onCoin: (value) => {
+        if (this.isTest) this.testCoins += value;
+        else save.addCoins(value);
+        audio.play('coin', value);
       },
       onPowerUp: () => audio.play('powerUp'),
       onPowerUpEnd: () => audio.play('powerDown'),

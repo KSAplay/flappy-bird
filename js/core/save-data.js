@@ -29,8 +29,8 @@ export class SaveData {
     return this.ranking[0]?.score ?? 0;
   }
 
-  addCoin() {
-    this.coins += 1;
+  addCoins(count) {
+    this.coins += count;
     this.save();
   }
 

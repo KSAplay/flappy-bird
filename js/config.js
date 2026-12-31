@@ -75,9 +75,9 @@ export const DIFFICULTY = Object.freeze({
 export const COLLECTIBLES = Object.freeze({
   /** Tuberías entre un grupo de monedas y el siguiente, como mínimo y como máximo. */
   PIPES_PER_GROUP: [2, 4],
-  /** Igual, pero en las tuberías que siguen a un imán: así siempre hay monedas que atraer. */
-  PIPES_PER_GROUP_WITH_MAGNET: [1, 2],
-  PIPES_WITH_MAGNET: 9,
+  /** Igual, pero en las tuberías que siguen a un power-up de monedas: así siempre las hay mientras dura. */
+  PIPES_PER_GROUP_BOOSTED: [1, 2],
+  PIPES_BOOSTED: 9,
   /** Monedas de cada grupo. Si no caben todas salen menos, y con menos del mínimo no sale. */
   GROUP_SIZE: [3, 5],
   MIN_GROUP_SIZE: 2,
@@ -96,7 +96,7 @@ export const POWER_UPS = Object.freeze({
   PIPES_BETWEEN: [10, 22],
   RADIUS: 7,
   /** Segundos que dura cada uno. El escudo termina antes si se usa en un choque. */
-  DURATIONS: Object.freeze({ shield: 20, giant: 8, glide: 8, magnet: 12 }),
+  DURATIONS: Object.freeze({ shield: 20, giant: 8, glide: 8, magnet: 12, turbo: 10, double: 15 }),
   /** Segundos de protección al terminar, y antelación con la que se avisa del final. */
   GRACE_TIME: 1,
   WARNING_TIME: 1.2,
@@ -114,6 +114,13 @@ export const POWER_UPS = Object.freeze({
   MAGNET_RANGE: 70,
   MAGNET_LEAD_TIME: 0.25,
   MAGNET_SPEED: 180,
+  /**
+   * Turbo: por cuánto multiplica la velocidad y la separación entre tuberías, velocidad que no
+   * supera por sí solo y segundos que tarda en acelerar y en frenar.
+   */
+  TURBO: Object.freeze({ SPEED: 1.5, SPACING: 0.8, MAX_SPEED: 420, RAMP_TIME: 0.6 }),
+  /** Lo que vale cada moneda con el doble de monedas. */
+  DOUBLE_VALUE: 2,
 });
 
 /** Sombrilla del pájaro: se abre sola con lluvia o nieve y lo protege. */

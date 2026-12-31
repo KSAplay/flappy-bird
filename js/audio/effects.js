@@ -137,10 +137,14 @@ export const EFFECTS = Object.freeze({
     }
   },
 
-  /** Moneda: tintineo de dos notas breves, más agudo que el punto para distinguirlos. */
-  coin(context, output, time) {
+  /**
+   * Moneda: tintineo de dos notas breves, más agudo que el punto para distinguirlos. Si vale por
+   * dos (`value`), lleva una tercera.
+   */
+  coin(context, output, time, value) {
     playTone(context, output, time, { wave: 'triangle', from: 988, duration: 0.07, volume: 0.11 });
     playTone(context, output, time + 0.06, { wave: 'triangle', from: 1319, duration: 0.18, volume: 0.11 });
+    if (value > 1) playTone(context, output, time + 0.12, { wave: 'triangle', from: 1760, duration: 0.2, volume: 0.1 });
   },
 
   /** Power-up recogido: arpegio que sube deprisa. */

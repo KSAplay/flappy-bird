@@ -10,6 +10,7 @@ import { PowerUpEffects } from './power-up-effects.js';
 import { isBlinkedOff, PowerUps } from './power-ups.js';
 import { drawBirdShadow } from './shadows.js';
 import { Sparkles } from './sparkles.js';
+import { applyTurbo } from './turbo.js';
 import { PipeWater } from './weather/pipe-water.js';
 
 /** El agua y la nieve que caen desaparecen en la hierba. */
@@ -19,7 +20,7 @@ const PROTECTED_ALPHA = 0.45;
 
 /**
  * Una partida: reúne pájaro, tuberías, objetos y power-ups, y avisa de lo que ocurre con `events`:
- * onFlap, onScore(puntos), onCoin, onPowerUp(tipo), onPowerUpEnd, onShieldBreak, onSmash,
+ * onFlap, onScore(puntos), onCoin(valor), onPowerUp(tipo), onPowerUpEnd, onShieldBreak, onSmash,
  * onHit('pipe' | 'ground') y onLand.
  *
  * Trabaja en coordenadas del diseño, donde la columna central va de 0 a 144 y el suelo
@@ -47,17 +48,19 @@ export class World {
     /** Máquina que juega en el modo desarrollador, o null si juega una persona. */
     this.autopilot = null;
     this.score = 0;
-    /** Velocidad sin contar el viento; sigue a la que toca por puntuación. */
+    /** Velocidad sin contar el viento ni el turbo; sigue a la que toca por puntuación. */
     this.pace = DIFFICULTY.START_SPEED;
+    /** Fuerza del turbo, de 0 a 1: acelera y frena poco a poco. */
+    this.turbo = 0;
     /** 'ready', 'playing', 'falling' (ha chocado y cae) o 'landed'. */
     this.state = 'ready';
     this.weather.forecast.calmHurricane();
   }
 
-  /** Velocidad del suelo, con el viento incluido. Se detiene al chocar. */
+  /** Velocidad del suelo, con el viento y el turbo incluidos. Se detiene al chocar. */
   get speed() {
     if (this.state !== 'ready' && this.state !== 'playing') return 0;
-    return this.weather.applyWind({ speed: this.pace, spacing: 0 }).speed;
+    return applyTurbo(this.turbo, this.weather.applyWind({ speed: this.pace, spacing: 0 })).speed;
   }
 
   /** Aletea, salvo planeando: entonces el pájaro vuela solo. */
@@ -99,12 +102,16 @@ export class World {
     this.weather.drawInFront(graphics);
   }
 
-  /** Distancia hasta la próxima tubería y velocidad con la que se recorrerá, según el viento que hará entonces. */
+  /**
+   * Distancia hasta la próxima tubería y velocidad con la que se recorrerá, según el viento
+   * que hará entonces y si quedará turbo.
+   */
   #planPipe(number, x) {
-    const { difficulty, weather } = this;
+    const { difficulty, powerUps, weather } = this;
     const seconds = (x - this.bird.x) / this.speed;
     const motion = { speed: difficulty.getSpeed(number), spacing: difficulty.getSpacing(number) };
-    const { speed, spacing } = weather.applyWind(motion, seconds);
+    const turbo = powerUps.getTimeLeft('turbo') > seconds ? 1 : 0;
+    const { speed, spacing } = applyTurbo(turbo, weather.applyWind(motion, seconds));
     // Entero, para que todas las tuberías se muevan a la vez de píxel en píxel.
     return { speed, spacing: Math.round(spacing) };
   }
@@ -122,6 +129,7 @@ export class World {
   #play(dt, edges) {
     const { bird, pipes, powerUps, difficulty } = this;
     this.pace = approach(this.pace, difficulty.getSpeed(this.score), difficulty.acceleration * dt);
+    this.turbo = approach(this.turbo, powerUps.has('turbo') ? 1 : 0, dt / POWER_UPS.TURBO.RAMP_TIME);
     if (this.autopilot?.wantsToFlap(dt, this)) this.flap();
     this.#moveBird(dt, edges);
 
@@ -223,7 +231,7 @@ export class World {
   #collect({ type, x, y }) {
     if (type === 'coin') {
       this.sparkles.add('coin', x, y);
-      this.events.onCoin();
+      this.events.onCoin(this.powerUps.has('double') ? POWER_UPS.DOUBLE_VALUE : 1);
       return;
     }
     this.sparkles.add('white', x, y);

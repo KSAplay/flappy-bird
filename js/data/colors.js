@@ -26,4 +26,6 @@ export const POWER_UP_COLORS = Object.freeze({
   giant: '#58c24a',
   glide: '#ff8fb3',
   magnet: '#ffc93a',
+  turbo: '#ff7a2e',
+  double: '#a970ff',
 });

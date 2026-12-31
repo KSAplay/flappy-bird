@@ -15,7 +15,7 @@ export class PowerUps {
     this.grace = 0;
   }
 
-  /** Nombres de los que lleva: 'shield', 'giant', 'glide' o 'magnet'. */
+  /** Nombres de los que lleva: 'shield', 'giant', 'glide', 'magnet', 'turbo' o 'double'. */
   get active() {
     return this.timeLeft.keys();
   }
@@ -34,14 +34,19 @@ export class PowerUps {
     return this.grace > 0 && !INVULNERABLE_TYPES.some((type) => this.has(type));
   }
 
+  /** Segundos que le quedan, o 0 si no lo lleva. */
+  getTimeLeft(type) {
+    return this.timeLeft.get(type) ?? 0;
+  }
+
   /** Parte del tiempo que le queda, de 0 a 1. */
   getShare(type) {
-    return this.timeLeft.get(type) / POWER_UPS.DURATIONS[type];
+    return this.getTimeLeft(type) / POWER_UPS.DURATIONS[type];
   }
 
   /** En los últimos momentos parpadea: indica si toca ocultarlo. */
   isBlinkedOff(type) {
-    const seconds = this.timeLeft.get(type);
+    const seconds = this.getTimeLeft(type);
     return seconds < POWER_UPS.WARNING_TIME && isBlinkedOff(seconds);
   }
 

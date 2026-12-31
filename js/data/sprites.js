@@ -164,6 +164,8 @@ export const POWER_UP_SPRITES = Object.freeze({
   giant: rect('items', 16, 48, 15, 15),
   glide: rect('items', 32, 48, 15, 15),
   magnet: rect('items', 48, 48, 15, 15),
+  turbo: rect('items', 64, 48, 15, 15),
+  double: rect('items', 80, 48, 15, 15),
 });
 
 /**

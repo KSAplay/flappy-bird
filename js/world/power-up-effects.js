@@ -1,3 +1,4 @@
+import { pickRandom, randomBetween } from '../core/math.js';
 import { COLORS, POWER_UP_COLORS } from '../data/colors.js';
 
 /** Radio de la burbuja del escudo con el pájaro a su tamaño normal. */
@@ -6,25 +7,32 @@ const BUBBLE_RADIUS = 13;
 const WAVE_RADIUS = 30;
 const WAVE_RATE = 1.4;
 const WAVE_OFFSETS = Object.freeze([0, 0.5]);
-/** Segundos entre dos estelas al planear. */
-const TRAIL_TIME = 0.05;
+/** Partículas que deja el pájaro con cada power-up, y segundos entre una y otra. */
+const TRAILS = Object.freeze({
+  glide: { interval: 0.05, create: createBreeze },
+  turbo: { interval: 0.025, create: createFlame },
+  double: { interval: 0.12, create: createGlint },
+});
+const FLAME_COLORS = Object.freeze([POWER_UP_COLORS.turbo, '#ffd34a', COLORS.WHITE]);
 
 /** Lo que se ve alrededor del pájaro mientras lleva power-ups. */
 export class PowerUpEffects {
   constructor(particles) {
     this.particles = particles;
     this.time = 0;
-    this.trailTime = 0;
+    /** Segundos desde la última partícula de cada estela. */
+    this.trailTimes = Object.fromEntries(Object.keys(TRAILS).map((type) => [type, 0]));
   }
 
   update(dt, powerUps, bird) {
     this.time += dt;
-    if (!powerUps.has('glide')) return;
-    this.trailTime += dt;
-    if (this.trailTime < TRAIL_TIME) return;
-    this.trailTime = 0;
-    const y = bird.y + (Math.random() - 0.5) * 8;
-    this.particles.emit({ x: bird.x - 8, y, vx: -20, life: 0.4, color: COLORS.WHITE, width: 5 });
+    for (const [type, { interval, create }] of Object.entries(TRAILS)) {
+      if (!powerUps.has(type)) continue;
+      this.trailTimes[type] += dt;
+      if (this.trailTimes[type] < interval) continue;
+      this.trailTimes[type] = 0;
+      this.particles.emit(create(bird));
+    }
   }
 
   draw(graphics, powerUps, bird) {
@@ -52,4 +60,33 @@ export class PowerUpEffects {
       graphics.faded(0.6 * progress, () => graphics.ring(color, Math.round(bird.x), Math.round(bird.y), radius));
     }
   }
+}
+
+/** Raya de aire al planear. */
+function createBreeze({ x, y }) {
+  return { x: x - 8, y: y + randomBetween(-4, 4), vx: -20, life: 0.4, color: COLORS.WHITE, width: 5 };
+}
+
+/** Llama del turbo, que sale por la cola. */
+function createFlame({ x, y, size }) {
+  return {
+    x: x - 9 * size,
+    y: y + randomBetween(-3, 3) * size,
+    vx: -randomBetween(40, 90),
+    life: randomBetween(0.15, 0.35),
+    color: pickRandom(FLAME_COLORS),
+    width: 3,
+    height: 2,
+  };
+}
+
+/** Brillo dorado que sube, con el doble de monedas. */
+function createGlint({ x, y, size }) {
+  return {
+    x: x + randomBetween(-10, 10) * size,
+    y: y + randomBetween(-2, 8) * size,
+    vy: -24,
+    life: 0.5,
+    color: POWER_UP_COLORS.magnet,
+  };
 }

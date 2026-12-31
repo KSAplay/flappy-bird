@@ -20,9 +20,7 @@ export class World {
     this.bird = new Bird(birdColor);
     this.collectibles = new Collectibles();
     this.sparkles = new Sparkles();
-    this.pipes = new PipeField(pipeColor, (previous, next) => {
-      this.collectibles.spawnBetween(previous, next, this.bird.color);
-    });
+    this.pipes = new PipeField(pipeColor, (pair) => this.collectibles.spawnInGap(pair, this.bird.color));
     this.score = 0;
     /** 'ready', 'playing', 'falling' (ha chocado y cae) o 'landed'. */
     this.state = 'ready';

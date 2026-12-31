@@ -7,7 +7,7 @@ import { circleTouchesRect } from './collisions.js';
  * en coordenadas del diseño: así la partida es idéntica en cualquier pantalla.
  */
 export class PipeField {
-  /** `onSpawn(anterior, nueva)` avisa de cada pareja creada, para colocar monedas entre ellas. */
+  /** `onSpawn(pareja)` avisa de cada pareja creada, para colocar objetos en su hueco. */
   constructor(color, onSpawn) {
     this.sprites = PIPE_SPRITES[color];
     this.onSpawn = onSpawn;
@@ -38,7 +38,7 @@ export class PipeField {
       const previous = this.pairs.at(-1);
       const pair = { x: this.#getNextX(), center: chooseCenter(previous?.center), passed: false };
       this.pairs.push(pair);
-      if (previous) this.onSpawn(previous, pair);
+      this.onSpawn(pair);
     }
   }
 

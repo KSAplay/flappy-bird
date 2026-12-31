@@ -50,12 +50,12 @@ export const PIPES = Object.freeze({
 });
 
 export const COLLECTIBLES = Object.freeze({
-  /** Probabilidad de que un espacio entre tuberías tenga un grupo de monedas. */
-  GROUP_CHANCE: 1 / 3,
-  /** Probabilidad de que el grupo termine en una tinta en lugar de una moneda. */
-  INK_CHANCE: 0.3,
-  /** Distancia entre objetos del mismo grupo. */
-  STEP: 14.5,
+  /** Probabilidad de que una tubería libre empiece una racha: sale 1 moneda cada 5 tuberías. */
+  COIN_CHANCE: 1 / 6,
+  /** Probabilidad de que lleve una tinta: sale 1 cada 50 tuberías. */
+  INK_CHANCE: 0.025,
+  /** Largos posibles de una racha, en tuberías seguidas; los repetidos salen más. */
+  STREAK_LENGTHS: [1, 1, 1, 1, 1, 1, 2, 2, 2, 3],
   COIN_RADIUS: 6.5,
   INK_RADIUS: 4.5,
   COIN_FRAME_TIME: 0.09,

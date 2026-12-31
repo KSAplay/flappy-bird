@@ -69,7 +69,7 @@ export const DIFFICULTY = Object.freeze({
 
 export const COLLECTIBLES = Object.freeze({
   /** Tuberías entre un grupo de monedas y el siguiente, como mínimo y como máximo. */
-  PIPES_PER_GROUP: [4, 9],
+  PIPES_PER_GROUP: [2, 4],
   /** Igual, pero en las tuberías que siguen a un imán: así siempre hay monedas que atraer. */
   PIPES_PER_GROUP_WITH_MAGNET: [1, 2],
   PIPES_WITH_MAGNET: 9,

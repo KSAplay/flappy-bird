@@ -1,6 +1,5 @@
-import { mixColors, multiplyColors, parseHex, toCss } from '../core/color.js';
-import { BIRD_OUTLINE_TONES, GROUND_OUTLINE_TONES, PIPE_OUTLINE_TONES } from '../data/outline-tones.js';
-import { COLORS } from '../data/colors.js';
+import { mixColors, multiplyColors } from '../core/color.js';
+import { BIRD_OUTLINE_TONES, PIPE_OUTLINE_TONES } from '../data/outline-tones.js';
 import { getLightSource } from './celestial.js';
 import { LitSheet } from './lit-sheet.js';
 
@@ -15,15 +14,13 @@ const WET_DARKNESS = 0.16;
 
 const WHITE = [255, 255, 255];
 
-const SAND = parseHex(COLORS.SAND);
-
 /** Columna opuesta en tuberias.png: cada sprite mide 26 px, separados 2 y con 1 de margen. */
 function mirrorPipeX(x) {
   const column = (x - 1) % 28;
   return x + 25 - 2 * column;
 }
 
-/** Luz de la escena: tiñe tuberías, suelo y pájaro según la hora. */
+/** Luz de la escena: tiñe tuberías y pájaro según la hora, y también el suelo de terrain.js. */
 export class Lighting {
   /** Añade a `images` las hojas iluminadas, con el prefijo «world». */
   constructor(images) {
@@ -39,7 +36,6 @@ export class Lighting {
         mirrorX: mirrorPipeX,
         getsWet: true,
       }),
-      worldGround: new LitSheet(images.ground, { outlineTones: GROUND_OUTLINE_TONES, getsWet: true }),
     };
     for (const [name, sheet] of Object.entries(this.sheets)) images[name] = sheet.canvas;
   }
@@ -58,7 +54,6 @@ export class Lighting {
     this.side = source.side * strength;
     /** Fuerza de la luz directa, de 0 a 1: decide cuánto se marcan las sombras. */
     this.strength = strength;
-    this.sandColor = toCss(this.applyWet(SAND));
     for (const sheet of Object.values(this.sheets)) sheet.setLight(this);
   }
 

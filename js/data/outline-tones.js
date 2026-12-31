@@ -21,5 +21,3 @@ export const BIRD_OUTLINE_TONES = Object.freeze([
 
 /** Un tono por color de tubería, en el orden de PIPE_SPRITES. */
 export const PIPE_OUTLINE_TONES = Object.freeze(['#558022', '#812325', '#c25a0e', '#0f6fbd']);
-
-export const GROUND_OUTLINE_TONES = Object.freeze(['#558022']);

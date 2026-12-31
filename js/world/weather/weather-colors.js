@@ -1,4 +1,4 @@
-import { getLuminance, mixColors, parseHex } from '../../core/color.js';
+import { getLuminance, mixColors, multiplyColors, parseHex } from '../../core/color.js';
 
 /** Gris azulado de un cielo cubierto y de sus nubes, respecto al brillo que tendrían despejados. */
 const OVERCAST_TINT = [0.7, 0.75, 0.84];
@@ -40,5 +40,7 @@ export function applyWeather(colors, levels, snowCover) {
     bushes: colors.bushes.map((color, i) => mixColors(grade(color, 'bushes'), snowColor, BUSH_SNOW[i] * snowCover)),
     light: colors.light.map((channel, i) => channel * (1 + (OVERCAST_LIGHT[i] - 1) * levels.clouds)),
     mist,
+    /** Tono de una flor o un tronco con la luz y el clima de este momento. */
+    shadePlant: (color) => grade(multiplyColors(color, colors.light), 'bushes'),
   };
 }

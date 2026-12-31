@@ -1,0 +1,134 @@
+/**
+ * Recortes de las hojas de sprites, en píxeles de la imagen original.
+ * Si se reexporta una hoja desde Affinity, hay que revisar aquí sus coordenadas.
+ */
+
+/** Ruta de cada hoja, relativa a index.html. */
+export const SHEETS = Object.freeze({
+  birds: 'assets/sprites/pajaros.png',
+  pipes: 'assets/sprites/tuberias.png',
+  items: 'assets/sprites/objetos.png',
+  ui: 'assets/sprites/ui.png',
+  clouds: 'assets/sprites/nubes.png',
+  sea: 'assets/sprites/mar.png',
+  bushes: 'assets/sprites/arbustos.png',
+  ground: 'assets/sprites/superficie.png',
+  scoreFont: 'assets/sprites/fuente-score.png',
+  textFont: 'assets/sprites/fuente-texto.png',
+});
+
+const rect = (sheet, x, y, w, h) => Object.freeze({ sheet, x, y, w, h });
+const ui = (x, y, w, h) => rect('ui', x, y, w, h);
+
+/** Tres estados de un botón: normal, con el puntero encima y pulsado. */
+const states = (normal, hover, pressed) => Object.freeze({ normal, hover, pressed });
+
+export const SPRITES = Object.freeze({
+  // Títulos en inglés
+  titleFlappy: ui(1, 1, 56, 22),
+  titleBird: ui(59, 1, 38, 19),
+  titleGame: ui(99, 1, 48, 19),
+  titleOver: ui(150, 1, 43, 19),
+  titleGet: ui(195, 1, 33, 19),
+  titleReady: ui(231, 1, 51, 22),
+  titlePaused: ui(214, 157, 61, 19),
+  titleSettings: ui(209, 229, 78, 22),
+  titleShop: ui(209, 252, 43, 22),
+  titleScoreboard: ui(1, 279, 101, 19),
+
+  // Títulos en español
+  titleClasificacion: ui(104, 279, 109, 24),
+  titlePausa: ui(215, 279, 51, 19),
+  titleFin: ui(1, 304, 28, 19),
+  titleDel: ui(30, 304, 27, 19),
+  titleJuego: ui(58, 304, 51, 22),
+  titlePreparate: ui(111, 304, 91, 27),
+  titleAjustes: ui(204, 304, 71, 22),
+  titleTienda: ui(1, 332, 57, 19),
+
+  // Paneles
+  panelRanking: ui(1, 25, 113, 103),
+  panelScore: ui(116, 25, 113, 54),
+  tabActive: ui(180, 210, 25, 16),
+  tabInactive: ui(207, 210, 25, 15),
+
+  // Medallas y adornos
+  medalBronze: ui(231, 25, 22, 22),
+  medalSilver: ui(255, 25, 22, 22),
+  medalGold: ui(231, 49, 22, 22),
+  medalWhite: ui(255, 49, 22, 22),
+  medalCyan: ui(231, 73, 22, 22),
+  copyright: ui(116, 81, 87, 7),
+  miniPipe: ui(234, 212, 11, 10),
+  miniCoin: ui(247, 214, 5, 5),
+
+  // Instrucciones de «Prepárate», una por dispositivo
+  tutorialTouch: ui(1, 177, 38, 50),
+  tutorialMouse: ui(60, 177, 42, 50),
+  tutorialKeyboard: ui(119, 177, 52, 50),
+});
+
+/** Botones con icono. */
+export const ICON_BUTTONS = Object.freeze({
+  pause: states(ui(116, 91, 13, 15), ui(131, 91, 13, 14), ui(146, 91, 13, 13)),
+  resume: states(ui(164, 91, 13, 15), ui(179, 91, 13, 14), ui(194, 91, 13, 13)),
+  play: states(ui(1, 130, 44, 25), ui(47, 130, 44, 25), ui(93, 130, 44, 25)),
+  ranking: states(ui(139, 130, 44, 25), ui(185, 130, 44, 25), ui(231, 130, 44, 25)),
+  shop: states(ui(1, 157, 69, 18), ui(72, 157, 69, 18), ui(143, 157, 69, 18)),
+});
+
+/** Botones naranjas para texto, de menor a mayor ancho. */
+export const TEXT_BUTTONS = Object.freeze([
+  states(ui(1, 229, 24, 15), ui(1, 246, 24, 14), ui(1, 262, 24, 13)),
+  states(ui(27, 229, 40, 15), ui(27, 246, 40, 14), ui(27, 262, 40, 13)),
+  states(ui(69, 229, 56, 15), ui(69, 246, 56, 14), ui(69, 262, 56, 13)),
+  states(ui(127, 229, 80, 15), ui(127, 246, 80, 14), ui(127, 262, 80, 13)),
+]);
+
+/** Etiquetas rojas con flecha (instrucciones) y lisas («nuevo»), de menor a mayor ancho. */
+export const ARROW_TAGS = Object.freeze([
+  ui(180, 177, 22, 9),
+  ui(204, 177, 26, 9),
+  ui(232, 177, 32, 9),
+  ui(180, 188, 40, 9),
+  ui(222, 188, 48, 9),
+]);
+export const FLAT_TAGS = Object.freeze([ui(180, 199, 16, 7), ui(198, 199, 28, 7), ui(228, 199, 40, 7)]);
+
+const sequence = (count, create) => Object.freeze(Array.from({ length: count }, (_, i) => create(i)));
+
+/** BIRD_FRAMES[color][fotograma]: ala arriba, en medio y abajo. */
+export const BIRD_FRAMES = sequence(9, (color) =>
+  sequence(3, (frame) => rect('birds', 1 + 20 * color, 2 + 16 * frame, 17, 12)),
+);
+
+export const COIN_FRAMES = sequence(6, (i) => rect('items', 16 * i, 0, 16, 16));
+export const COIN_SPARKLE_FRAMES = sequence(7, (i) => rect('items', 16 * i, 16, 16, 16));
+export const WHITE_SPARKLE_FRAMES = sequence(5, (i) => rect('items', 16 * i, 32, 16, 16));
+/** Una tinta por color, en el mismo orden que BIRD_FRAMES. */
+export const INKS = sequence(9, (i) => rect('items', 16 * i, 48, 16, 16));
+
+/**
+ * Tuberías por color. `body` es una sola fila de píxeles que se estira:
+ * así la tubería puede tener cualquier largo sin deformarse.
+ */
+export const PIPE_SPRITES = sequence(4, (color) => {
+  const x = 1 + 56 * color;
+  return Object.freeze({
+    /** Boca de la tubería de abajo (mira hacia arriba). */
+    capUp: rect('pipes', x, 1, 26, 12),
+    /** Boca de la tubería de arriba (mira hacia abajo). */
+    capDown: rect('pipes', x + 28, 124, 26, 12),
+    body: rect('pipes', x, 60, 26, 1),
+  });
+});
+
+export const CLOUDS = Object.freeze([
+  rect('clouds', 1, 1, 114, 37),
+  rect('clouds', 117, 1, 92, 36),
+  rect('clouds', 1, 40, 74, 36),
+  rect('clouds', 77, 40, 54, 31),
+  rect('clouds', 133, 40, 32, 16),
+  rect('clouds', 133, 60, 26, 8),
+  rect('clouds', 1, 78, 101, 26),
+]);

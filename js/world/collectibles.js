@@ -1,4 +1,5 @@
 import { BIRD, COLLECTIBLES, PIPES } from '../config.js';
+import { pickRandom } from '../core/math.js';
 import { BIRD_FRAMES, COIN_FRAMES, WORLD_INKS } from '../data/sprites.js';
 import { circlesTouch } from './collisions.js';
 
@@ -77,8 +78,4 @@ export class Collectibles {
 function chooseOtherColor(current) {
   const offset = 1 + Math.floor(Math.random() * (BIRD_FRAMES.length - 1));
   return (current + offset) % BIRD_FRAMES.length;
-}
-
-function pickRandom(list) {
-  return list[Math.floor(Math.random() * list.length)];
 }

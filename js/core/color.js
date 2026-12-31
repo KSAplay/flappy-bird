@@ -1,3 +1,5 @@
+import { clamp } from './math.js';
+
 /** Utilidades de color. Los colores internos son [rojo, verde, azul], de 0 a 255. */
 
 export function parseHex(hex) {
@@ -34,5 +36,5 @@ export function unpackColor(pixel) {
 }
 
 function clampChannel(value) {
-  return Math.min(Math.max(Math.round(value), 0), 255);
+  return clamp(Math.round(value), 0, 255);
 }

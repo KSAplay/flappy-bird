@@ -1,5 +1,6 @@
 import { mixColors, multiplyColors, parseHex, getLuminance, toCss } from '../core/color.js';
 import { BIRD_OUTLINE_TONES, GROUND_OUTLINE_TONES, PIPE_OUTLINE_TONES } from '../data/outline-tones.js';
+import { clamp } from '../core/math.js';
 import { COLORS } from '../data/colors.js';
 import { getLightSource } from './celestial.js';
 import { LitSheet } from './lit-sheet.js';
@@ -91,6 +92,6 @@ export class Lighting {
     const outline = mixColors(own, this.landscapeOutline, OUTLINE_BLEND);
     if (getLuminance(tone) > RIM.maxTone) return outline;
     const darkness = (RIM.lightSky - this.skyLuminance) / (RIM.lightSky - RIM.darkSky);
-    return mixColors(outline, RIM.color, RIM.amount * Math.min(Math.max(darkness, 0), 1));
+    return mixColors(outline, RIM.color, RIM.amount * clamp(darkness, 0, 1));
   }
 }

@@ -1,3 +1,5 @@
+import { clamp } from './math.js';
+
 /**
  * Dibujo de sprites en coordenadas lógicas. Ajusta cada posición al píxel físico
  * más cercano para que el pixel art quede nítido y el movimiento, suave.
@@ -72,7 +74,7 @@ export class Graphics {
   /** Ejecuta `draw` con una opacidad de 0 a 1. */
   faded(alpha, draw) {
     this.context.save();
-    this.context.globalAlpha *= Math.min(Math.max(alpha, 0), 1);
+    this.context.globalAlpha *= clamp(alpha, 0, 1);
     draw();
     this.context.restore();
   }

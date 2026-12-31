@@ -1,3 +1,5 @@
+import { wrap } from '../core/math.js';
+
 /**
  * Mar animado a partir de mar.png. Cada fila de píxeles avanza a su propia velocidad:
  * lenta en el horizonte y más rápida cuanto más cerca, para dar sensación de profundidad.
@@ -96,9 +98,4 @@ function createGlints() {
 function getRowSpeed(row) {
   const depth = Math.min(row / LAST_GLINT_ROW, 1);
   return FAR_SPEED + (NEAR_SPEED - FAR_SPEED) * depth;
-}
-
-/** Resto siempre positivo. */
-function wrap(value, period) {
-  return ((value % period) + period) % period;
 }

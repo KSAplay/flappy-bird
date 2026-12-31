@@ -1,4 +1,5 @@
 import { DESIGN, MEDALS } from '../config.js';
+import { clamp } from '../core/math.js';
 import { FLAT_TAGS, SPRITES } from '../data/sprites.js';
 import { COLORS } from '../data/colors.js';
 import { createButtonRow } from '../ui/button.js';
@@ -129,7 +130,7 @@ export class GameOverScene extends Scene {
     const { fonts, texts } = this.game;
     const label = { color: COLORS.LABEL, shadow: COLORS.SAND_LIGHT, align: 'center' };
     const isRevealed = this.time >= COUNT_END;
-    const counted = Math.min(Math.max((this.time - PANEL_END) / (COUNT_END - PANEL_END), 0), 1);
+    const counted = clamp((this.time - PANEL_END) / (COUNT_END - PANEL_END), 0, 1);
     const best = isRevealed ? Math.max(this.previousBest, this.score) : this.previousBest;
 
     graphics.sprite(SPRITES.panelScore, PANEL.x, PANEL.y);

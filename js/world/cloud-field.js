@@ -10,7 +10,7 @@ const GROUND_MARGIN = 88;
 
 /** Nubes que cruzan el cielo sin repetir forma hasta usarlas todas. */
 export class CloudField {
-  /** Una nube por cada `spacing` píxeles de ancho; `depth` (0 a 1) es la parte del cielo que ocupan. */
+  /** Una nube por cada `spacing` píxeles; `depth` (0 a 1) es la parte del cielo que ocupan. */
   constructor({ spacing = 70, depth = 1 } = {}) {
     this.spacing = spacing;
     this.depth = depth;

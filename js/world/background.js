@@ -4,6 +4,7 @@ import { Celestial } from './celestial.js';
 import { CloudField } from './cloud-field.js';
 import { DayCycle } from './day-cycle.js';
 import { Lighting } from './lighting.js';
+import { NightLights } from './night-lights.js';
 import { indexByPalette, RecoloredSheet } from './recolored-sheet.js';
 import { Sea } from './sea.js';
 import { Sky } from './sky.js';
@@ -36,6 +37,7 @@ export class Background {
     // A partir de aquí, esos nombres apuntan a las versiones recoloreadas.
     for (const [name, sheet] of Object.entries(this.sheets)) images[name] = sheet.canvas;
     this.lighting = new Lighting(images);
+    this.nightLights = new NightLights();
     this.weather = new Weather(images, weatherOptions);
 
     this.terrain = new Terrain(images);
@@ -50,6 +52,7 @@ export class Background {
     this.clouds.resize(view.width, this.groundY);
     this.stormClouds.resize(view.width, this.groundY);
     this.weather.resize(view, this.groundY, horizonY);
+    this.nightLights.resize(view.width, view.height);
     this.#refreshColors();
   }
 
@@ -77,6 +80,7 @@ export class Background {
   /** Dibuja todo menos el suelo, que va por delante de las tuberías. */
   drawScenery(graphics) {
     const { width } = this.view;
+    this.nightLights.clear();
     this.sky.draw(graphics, width);
     this.celestial.draw(graphics, this.dayCycle.hour, this.weather.clarity);
     this.weather.lightning.drawBolt(graphics);
@@ -104,6 +108,7 @@ export class Background {
     this.sea.setColors(colors.sea);
     for (const [name, sheet] of Object.entries(this.sheets)) sheet.setColors(colors[name]);
     lighting.refresh(colors, this.dayCycle.hour, { clarity: weather.clarity, wetness: weather.surfaces.wetness });
+    this.nightLights.level = lighting.nightLevel;
     this.terrain.setColors(colors, lighting);
     weather.refresh(colors, lighting);
   }

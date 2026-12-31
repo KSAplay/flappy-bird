@@ -78,6 +78,8 @@ export class World {
       this.particles.draw(graphics);
       this.sparkles.draw(graphics);
     });
+    this.pipes.addLights(background.nightLights, edges, view);
+    background.nightLights.draw(graphics);
     this.weather.drawInFront(graphics);
   }
 

@@ -1,4 +1,5 @@
-import { mixColors, multiplyColors } from '../core/color.js';
+import { getLuminance, mixColors, multiplyColors } from '../core/color.js';
+import { clamp } from '../core/math.js';
 import { BIRD_OUTLINE_TONES, PIPE_OUTLINE_TONES } from '../data/outline-tones.js';
 import { getLightSource } from './celestial.js';
 import { LitSheet } from './lit-sheet.js';
@@ -11,6 +12,9 @@ const BIRD_EXPOSURE = 0.65;
 
 /** Lo que oscurece el agua una superficie. */
 const WET_DARKNESS = 0.16;
+
+/** Brillo del ambiente (0 a 255) con el que se encienden las luces, y con el que lucen del todo. */
+const LIGHTS_ON = Object.freeze({ from: 208, full: 158 });
 
 const WHITE = [255, 255, 255];
 
@@ -54,6 +58,8 @@ export class Lighting {
     this.side = source.side * strength;
     /** Fuerza de la luz directa, de 0 a 1: decide cuánto se marcan las sombras. */
     this.strength = strength;
+    /** Cuánto lucen las luces artificiales, de 0 a 1. */
+    this.nightLevel = clamp((LIGHTS_ON.from - getLuminance(this.ambient)) / (LIGHTS_ON.from - LIGHTS_ON.full), 0, 1);
     for (const sheet of Object.values(this.sheets)) sheet.setLight(this);
   }
 

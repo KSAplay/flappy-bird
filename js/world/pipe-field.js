@@ -8,6 +8,8 @@ import { drawPipeShadow } from './shadows.js';
 const BODY_INSET = 1;
 /** Las parejas se crean un poco antes de que asomen por la derecha. */
 const SPAWN_MARGIN = 20;
+/** Los haces de luz son más anchos que su tubería: se dibujan aunque ella no se vea. */
+const LIGHT_MARGIN = 40;
 /** Parte del salto máximo que se permite aunque las parejas estén pegadas. */
 const MIN_STEP_SHARE = 0.3;
 
@@ -85,6 +87,16 @@ export class PipeField {
       this.#drawBottomPipe(graphics, pair.x, gapTop + PIPES.GAP);
       graphics.sprite(surfaces.pipeSprite, pair.x, gapTop + PIPES.GAP + surfaces.pipeOffset);
     }
+  }
+
+  /** Enciende un haz en la boca de cada tubería de arriba. `left` y `top` pasan a coordenadas de la vista. */
+  addLights(lights, edges, { left, top }) {
+    if (lights.level <= 0) return;
+    this.pairs.forEach(({ x, center }, i) => {
+      if (x > edges.right + LIGHT_MARGIN || x + PIPES.WIDTH < edges.left - LIGHT_MARGIN) return;
+      const room = Math.min(x - (this.pairs[i - 1]?.x ?? -Infinity), (this.pairs[i + 1]?.x ?? Infinity) - x);
+      lights.addCone(x + PIPES.WIDTH / 2 + left, Math.round(center - PIPES.GAP / 2) + top, room);
+    });
   }
 
   drawShadows(graphics, light) {

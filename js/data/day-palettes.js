@@ -15,7 +15,7 @@ export const DAY_PALETTES = Object.freeze([
     seaGlow: 0.42,
     bushes: ['#131a24', '#192d28', '#142c29', '#122629'],
     clouds: ['#321958', '#4a2c76'],
-    light: '#7b86dc',
+    light: '#8f9bee',
   },
   {
     // 1 · Primer amanecer
@@ -96,7 +96,7 @@ export const DAY_PALETTES = Object.freeze([
     seaGlow: 0.5,
     bushes: ['#2c1420', '#62510e', '#42470c', '#30330e'],
     clouds: ['#532165', '#743b85'],
-    light: '#a67eb4',
+    light: '#c192c2',
   },
   {
     // 10 · Primera noche
@@ -105,7 +105,7 @@ export const DAY_PALETTES = Object.freeze([
     seaGlow: 0.42,
     bushes: ['#1e0a14', '#483b0e', '#27370a', '#22270e'],
     clouds: ['#321a58', '#4a2c76'],
-    light: '#7f82d6',
+    light: '#9397e7',
   },
   {
     // 11 · Noche cerrada
@@ -114,7 +114,7 @@ export const DAY_PALETTES = Object.freeze([
     seaGlow: 0.42,
     bushes: ['#1a0a18', '#3a310d', '#1e2b0a', '#19220d'],
     clouds: ['#321a58', '#4a2c76'],
-    light: '#757fda',
+    light: '#8893eb',
   },
 ]);
 

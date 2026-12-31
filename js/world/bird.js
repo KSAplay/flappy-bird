@@ -14,10 +14,10 @@ const GLIDE_ANGLE = 18;
 
 /** El pájaro. `x` e `y` marcan su centro en coordenadas del diseño. */
 export class Bird {
-  /** `outfit` son los accesorios que lleva, como los da SaveData. */
-  constructor({ color, outfit, x = BIRD.START_X, y = BIRD.START_Y }) {
+  /** `outfit` son los accesorios que lleva, como los da SaveData, e `isShowcase`, si los está enseñando. */
+  constructor({ color, outfit, isShowcase, x = BIRD.START_X, y = BIRD.START_Y }) {
     this.color = color;
-    this.outfit = new BirdOutfit(outfit);
+    this.outfit = new BirdOutfit(outfit, { isShowcase });
     this.x = x;
     this.y = y;
     this.startY = y;

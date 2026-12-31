@@ -40,9 +40,13 @@ function drawAccessorySnow(graphics, name, amount) {
  * y la linterna del casco se enciende al oscurecer.
  */
 export class BirdOutfit {
-  /** `items` son los nombres de cada tipo, o null: { head, eyes, neck, umbrella }. */
-  constructor(items = {}) {
+  /**
+   * `items` son los nombres de cada tipo, o null: { head, eyes, neck, umbrella }.
+   * En un escaparate (`isShowcase`), la sombrilla está siempre abierta y la linterna, encendida.
+   */
+  constructor(items = {}, { isShowcase = false } = {}) {
     this.items = items;
+    this.isShowcase = isShowcase;
     /** Cuánto está abierta la sombrilla, de 0 a 1. */
     this.umbrellaOpening = 0;
     this.wind = 0;
@@ -57,12 +61,18 @@ export class BirdOutfit {
     return { water: 1 - this.umbrellaOpening, wind: 1 - this.umbrellaOpening * UMBRELLA.WIND_SHELTER };
   }
 
+  /** Cambia los accesorios. Una sombrilla recién puesta empieza cerrada. */
+  wear(items) {
+    if (!this.items.umbrella) this.umbrellaOpening = 0;
+    this.items = items;
+  }
+
   /** `background` es una instancia de Background: da el clima y la oscuridad. */
   update(dt, { weather, nightLights }) {
-    this.lampLevel = nightLights.level;
+    this.lampLevel = this.isShowcase ? 1 : nightLights.level;
     if (!this.items.umbrella) return;
     const { rain, snow } = weather.levels;
-    const isNeeded = Math.max(rain, snow) > UMBRELLA.MIN_LEVEL;
+    const isNeeded = this.isShowcase || Math.max(rain, snow) > UMBRELLA.MIN_LEVEL;
     this.umbrellaOpening = approach(this.umbrellaOpening, isNeeded ? 1 : 0, dt / UMBRELLA.OPENING_TIME);
     this.wind = weather.wind;
     this.umbrellaSnow = weather.surfaces.snow;
@@ -70,7 +80,7 @@ export class BirdOutfit {
 
   /** Va detrás del pájaro y casi derecha, aunque él se incline. `angle` es el giro del pájaro. */
   drawUmbrella(graphics, bird, angle) {
-    if (this.umbrellaOpening <= 0) return;
+    if (!this.items.umbrella || this.umbrellaOpening <= 0) return;
     const degrees = clamp(-angle * UMBRELLA_TILT, -25, 25) + this.wind * UMBRELLA_WIND_TILT;
     graphics.transformed(bird.x, bird.y, { degrees, scale: bird.size * this.umbrellaOpening }, () => {
       drawAccessory(graphics, this.items.umbrella, WORLD_ACCESSORY_SPRITES);

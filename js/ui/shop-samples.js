@@ -1,3 +1,4 @@
+import { cropSprite } from '../core/pixels.js';
 import { SCENERY_SPRITES as sprites } from '../data/scenery.js';
 import { CATALOG } from '../data/shop-catalog.js';
 import { BIRD_FRAMES, BUSH_STRIPS, GROUND_STRIPS, TREE_SAMPLES } from '../data/sprites.js';
@@ -20,6 +21,12 @@ const EXTRA_SAMPLES = Object.freeze({
   balloon: [{ sprite: sprites.balloon, x: 5, y: 5 }],
 });
 
+/** Trozo de cada tira de arbustos en el que se ve una mata entera, en el orden de BUSH_STRIPS. */
+const BUSH_SAMPLE = Object.freeze({ width: 30, starts: [0, 234, 0, 173, 296, 288] });
+const BUSH_SAMPLES = BUSH_STRIPS.map((strip, i) => {
+  return cropSprite(strip, { x: BUSH_SAMPLE.starts[i], y: 0, w: BUSH_SAMPLE.width, h: strip.h });
+});
+
 /**
  * Muestra de un artículo de decoración dentro de `area` ({ x, y, w, h }).
  * `birdColor` es el pájaro que se prueba los accesorios.
@@ -33,15 +40,15 @@ export function drawSample(graphics, collection, index, area, birdColor) {
   } else if (collection === 'trees') {
     drawPlants(graphics, TREE_SAMPLES[index], area);
   } else if (collection === 'hedges') {
-    drawPlants(graphics, BUSH_STRIPS[index], area);
+    drawPlants(graphics, BUSH_SAMPLES[index], area);
   } else {
     drawFitting(graphics, name, area, { birdColor, isUmbrella: collection === 'umbrella' });
   }
 }
 
-/** Principio de un dibujo de vegetación, apoyado en el borde de abajo. */
+/** Dibujo de vegetación, tan ancho como la muestra, apoyado en el borde de abajo. */
 function drawPlants(graphics, sprite, area) {
-  graphics.sprite({ ...sprite, w: area.w }, area.x, area.y + area.h - sprite.h);
+  graphics.sprite(sprite, area.x, area.y + area.h - sprite.h);
 }
 
 /** El pájaro con el accesorio puesto. */

@@ -7,21 +7,24 @@ import { drawCoins } from '../ui/hud.js';
 import { drawPanel } from '../ui/panel.js';
 import { ArrowButton, BirdCell, DecorCell, PipeCell, Tab } from '../ui/shop-widgets.js';
 import { drawTitle } from '../ui/title.js';
+import { Bird } from '../world/bird.js';
 import { Scene } from './scene.js';
 
-const TITLE_Y = 22;
-const PANEL = { x: 16, y: 62, w: 113, h: 111 };
-const TABS = { x: 22, y: 47, step: 26 };
+const TITLE_Y = 20;
+/** Centro del pájaro que enseña lo que lleva puesto. */
+const PREVIEW = { x: 72.5, y: 61 };
+const TABS = { x: 22, y: 76, step: 26 };
+const PANEL = { x: 16, y: 91, w: 113, h: 111 };
 
 /** Rejilla de cada colección: origen, tamaño de casilla, distancia entre ellas y columnas. */
 const GRIDS = Object.freeze({
-  birds: { Cell: BirdCell, x: 22, y: 68, w: 32, h: 30, stepX: 34, stepY: 33, columns: 3 },
-  pipes: { Cell: PipeCell, x: 22, y: 68, w: 49, h: 46, stepX: 51, stepY: 49, columns: 2 },
+  birds: { Cell: BirdCell, x: 22, y: 97, w: 32, h: 30, stepX: 34, stepY: 33, columns: 3 },
+  pipes: { Cell: PipeCell, x: 22, y: 97, w: 49, h: 46, stepX: 51, stepY: 49, columns: 2 },
 });
-const DECOR_GRID = Object.freeze({ Cell: DecorCell, x: 22, y: 78, w: 32, h: 43, stepX: 34, stepY: 45, columns: 3 });
+const DECOR_GRID = Object.freeze({ Cell: DecorCell, x: 22, y: 107, w: 32, h: 43, stepX: 34, stepY: 45, columns: 3 });
 
 /** Cabecera con el nombre de la categoría y una flecha a cada lado. */
-const HEADER = Object.freeze({ textY: 69, arrowY: 67, arrowWidth: 16, arrowHeight: 9 });
+const HEADER = Object.freeze({ textY: 98, arrowY: 96, arrowWidth: 16, arrowHeight: 9 });
 
 /** Tiempo y amplitud con que tiemblan las monedas cuando no alcanzan. */
 const SHAKE_TIME = 0.35;
@@ -35,6 +38,8 @@ export class ShopScene extends Scene {
     /** Colección abierta en cada pestaña. */
     this.pages = Object.fromEntries(SHOP_TABS.map(({ name }) => [name, 0]));
     this.shakeTime = 0;
+    const { birds, outfit } = game.save;
+    this.preview = new Bird({ color: birds.selected, outfit, isShowcase: true, ...PREVIEW });
   }
 
   /** Colección que se está viendo. */
@@ -59,13 +64,16 @@ export class ShopScene extends Scene {
   update(dt) {
     super.update(dt);
     this.shakeTime = Math.max(0, this.shakeTime - dt);
+    this.preview.hover(dt);
+    this.preview.outfit.update(dt, this.game.background);
   }
 
   draw(graphics) {
     const { fonts, save, texts, view } = this.game;
-    this.drawBackground(graphics);
+    this.drawBackground(graphics, (lights) => this.preview.addLight(lights, view.left, view.middle));
     this.drawInMiddle(graphics, () => {
       drawTitle(graphics, texts.titles.shop, TITLE_Y);
+      this.preview.draw(graphics);
       drawPanel(graphics, PANEL.x, PANEL.y, PANEL.w, PANEL.h);
       if (!this.#hasPages()) return;
       const style = { color: COLORS.OUTLINE, align: 'center' };
@@ -161,6 +169,8 @@ export class ShopScene extends Scene {
       const isNewExtra = collection === 'extras' && save.isSelected(collection, index);
       background.setDecor(save.decor, isNewExtra ? CATALOG.extras.items[index].name : null);
     }
+    this.preview.color = save.birds.selected;
+    this.preview.outfit.wear(save.outfit);
     this.refresh();
   }
 

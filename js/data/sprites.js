@@ -19,12 +19,14 @@ export const SHEETS = Object.freeze({
   accessories: 'assets/sprites/accesorios.png',
   scenery: 'assets/sprites/adornos.png',
   cursor: 'assets/sprites/cursor.png',
+  links: 'assets/sprites/enlaces.png',
   scoreFont: 'assets/sprites/fuente-score.png',
   textFont: 'assets/sprites/fuente-texto.png',
 });
 
 const rect = (sheet, x, y, w, h) => Object.freeze({ sheet, x, y, w, h });
 const ui = (x, y, w, h) => rect('ui', x, y, w, h);
+const link = (x, y, w, h) => rect('links', x, y, w, h);
 
 /** Recortes de una hoja con los dibujos en fila, uno cada `step` píxeles. `drawings` es { nombre: { w, h } }. */
 export function createRow(sheet, step, drawings) {
@@ -90,7 +92,11 @@ export const ICON_BUTTONS = Object.freeze({
   play: states(ui(1, 130, 44, 25), ui(47, 130, 44, 25), ui(93, 130, 44, 25)),
   ranking: states(ui(139, 130, 44, 25), ui(185, 130, 44, 25), ui(231, 130, 44, 25)),
   shop: states(ui(1, 157, 69, 18), ui(72, 157, 69, 18), ui(143, 157, 69, 18)),
+  github: states(link(0, 0, 25, 21), link(27, 0, 25, 21), link(54, 0, 25, 21)),
 });
+
+/** Botón con una estrella a la izquierda y sitio para el texto a su derecha. */
+export const STAR_BUTTON = states(link(0, 23, 80, 21), link(82, 23, 80, 21), link(164, 23, 80, 21));
 
 /** Botones naranjas para texto, de menor a mayor ancho. */
 export const TEXT_BUTTONS = Object.freeze([

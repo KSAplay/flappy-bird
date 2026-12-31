@@ -3,6 +3,9 @@
  * los tiempos en segundos y las velocidades en píxeles lógicos por segundo.
  */
 
+/** Página del proyecto, a la que llevan los botones de las esquinas del menú. */
+export const REPOSITORY_URL = 'https://github.com/KSAplay/flappy-bird';
+
 /** Pantalla base sobre la que están diseñadas todas las posiciones. */
 export const DESIGN = Object.freeze({
   WIDTH: 144,

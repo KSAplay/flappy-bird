@@ -1,10 +1,13 @@
-import { ICON_BUTTONS, TEXT_BUTTONS } from '../data/sprites.js';
+import { ICON_BUTTONS, STAR_BUTTON, TEXT_BUTTONS } from '../data/sprites.js';
 import { COLORS } from '../data/colors.js';
 import { HitArea } from './hit-area.js';
 
 /** Margen del texto a cada lado del botón y distancia desde arriba. */
 const TEXT_PADDING = 4;
 const TEXT_OFFSET_Y = 4;
+/** Botón de la estrella: centro del hueco para el texto y su altura, que acompaña al dibujo en cada estado. */
+const STAR_TEXT_CENTER = 48;
+const STAR_TEXT_OFFSET_Y = Object.freeze({ hover: 7, normal: 8, pressed: 9 });
 
 /** Botón con tres estados: en reposo, elevado con el puntero encima y hundido al pulsarlo. */
 export class Button extends HitArea {
@@ -31,10 +34,28 @@ export class Button extends HitArea {
     const y = this.y + this.h - sprite.h - lift;
     graphics.sprite(sprite, this.x, y);
 
-    if (!this.label) return;
+    if (this.label) this.drawLabel(graphics, font, y, state);
+  }
+
+  /** `y` es la parte de arriba del sprite. */
+  drawLabel(graphics, font, y) {
     font.draw(graphics, this.label, this.x + this.w / 2, y + TEXT_OFFSET_Y, {
       color: COLORS.WHITE,
       shadow: COLORS.BUTTON_SHADOW,
+      align: 'center',
+    });
+  }
+}
+
+/** Botón blanco con una estrella delante del texto. */
+export class StarButton extends Button {
+  constructor(options) {
+    super({ ...options, states: STAR_BUTTON });
+  }
+
+  drawLabel(graphics, font, y, state) {
+    font.draw(graphics, this.label, this.x + STAR_TEXT_CENTER, y + STAR_TEXT_OFFSET_Y[state], {
+      color: COLORS.OUTLINE,
       align: 'center',
     });
   }

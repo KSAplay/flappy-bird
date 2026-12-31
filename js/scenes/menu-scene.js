@@ -1,12 +1,15 @@
-import { DESIGN, DIFFICULTY } from '../config.js';
-import { SPRITES } from '../data/sprites.js';
-import { createButtonRow, createIconButton } from '../ui/button.js';
+import { DESIGN, DIFFICULTY, REPOSITORY_URL } from '../config.js';
+import { openLink } from '../core/open-link.js';
+import { SPRITES, STAR_BUTTON } from '../data/sprites.js';
+import { createButtonRow, createIconButton, StarButton } from '../ui/button.js';
 import { drawTitle } from '../ui/title.js';
 import { Bird } from '../world/bird.js';
 import { Scene } from './scene.js';
 import { SettingsScene } from './settings-scene.js';
 
 const BIRD_POSITION = { x: 72.5, y: 73 };
+/** Separación entre los enlaces a GitHub y los bordes de la pantalla. */
+const CORNER_MARGIN = 8;
 
 /** Pantalla de inicio. */
 export class MenuScene extends Scene {
@@ -28,6 +31,20 @@ export class MenuScene extends Scene {
         [{ text: game.texts.settings, onPress: () => game.scenes.push(new SettingsScene(game)) }],
         this.atGround(DESIGN.WIDTH / 2, 233),
       ),
+      ...this.#createLinks(),
+    ];
+  }
+
+  /** Enlaces al repositorio: el logo a la izquierda y la estrella a la derecha. */
+  #createLinks() {
+    const { view, texts } = this.game;
+    const y = view.safeTop + CORNER_MARGIN;
+    const right = Math.floor(view.width) - CORNER_MARGIN;
+    const openRepository = () => openLink(REPOSITORY_URL);
+    return [
+      createIconButton('github', { x: CORNER_MARGIN, y }, openRepository),
+      // GitHub no permite dar la estrella desde un enlace: se da en la página del repositorio.
+      new StarButton({ x: right - STAR_BUTTON.normal.w, y, label: texts.giveStar, onPress: openRepository }),
     ];
   }
 

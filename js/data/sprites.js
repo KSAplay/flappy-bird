@@ -20,8 +20,11 @@ export const SHEETS = Object.freeze({
 const rect = (sheet, x, y, w, h) => Object.freeze({ sheet, x, y, w, h });
 const ui = (x, y, w, h) => rect('ui', x, y, w, h);
 
-/** Tres estados de un botón: normal, con el puntero encima y pulsado. */
-const states = (normal, hover, pressed) => Object.freeze({ normal, hover, pressed });
+/**
+ * Estados de un botón, en el orden de la hoja: elevado, en reposo y hundido.
+ * Se eleva con el puntero encima y se hunde al pulsarlo.
+ */
+const states = (hover, normal, pressed) => Object.freeze({ normal, hover, pressed });
 
 export const SPRITES = Object.freeze({
   // Títulos en inglés

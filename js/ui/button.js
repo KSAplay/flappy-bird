@@ -6,27 +6,29 @@ import { HitArea } from './hit-area.js';
 const TEXT_PADDING = 4;
 const TEXT_OFFSET_Y = 4;
 
-/** Botón con tres estados: normal, con el puntero encima y pulsado. */
+/** Botón con tres estados: en reposo, elevado con el puntero encima y hundido al pulsarlo. */
 export class Button extends HitArea {
   /**
    * @param {object} options
    * @param {{ normal, hover, pressed }} options.states Sprite de cada estado.
    * @param {string} [options.label]
-   * @param {boolean} [options.isDimmed] Aspecto oscuro de los interruptores apagados.
    */
-  constructor({ states, x, y, label = '', isDimmed = false, onPress }) {
-    super({ x, y, w: states.normal.w, h: states.normal.h, onPress });
+  constructor({ states, x, y, label = '', onPress }) {
+    // Ocupa el alto del sprite elevado, que es el mayor.
+    super({ x, y, w: states.hover.w, h: states.hover.h, onPress });
     this.states = states;
     this.label = label;
-    this.isDimmed = isDimmed;
   }
 
   draw(graphics, font, { isHovered, isPressed }) {
-    const isRaised = !isHovered && !isPressed;
-    const state = isPressed ? 'pressed' : isHovered || this.isDimmed ? 'hover' : 'normal';
+    this.drawState(graphics, font, isPressed ? 'pressed' : isHovered ? 'hover' : 'normal');
+  }
+
+  /** `lift` son los píxeles que se separa de su sitio. */
+  drawState(graphics, font, state, lift = 0) {
     const sprite = this.states[state];
-    // Los sprites hundidos son más bajos: se apoyan en la base para que el botón baje.
-    const y = isRaised ? this.y : this.y + this.h - sprite.h;
+    // Cada sprite tiene un alto: se apoyan en la misma base para que el botón suba y baje.
+    const y = this.y + this.h - sprite.h - lift;
     graphics.sprite(sprite, this.x, y);
 
     if (!this.label) return;
@@ -35,6 +37,19 @@ export class Button extends HitArea {
       shadow: COLORS.BUTTON_SHADOW,
       align: 'center',
     });
+  }
+}
+
+/** Interruptor: encendido se queda elevado y apagado, bajo y oscuro. */
+export class ToggleButton extends Button {
+  constructor({ isOn, ...options }) {
+    super(options);
+    this.isOn = isOn;
+  }
+
+  draw(graphics, font, { isHovered, isPressed }) {
+    if (isPressed) this.drawState(graphics, font, 'pressed');
+    else this.drawState(graphics, font, this.isOn ? 'hover' : 'normal', isHovered ? 1 : 0);
   }
 }
 

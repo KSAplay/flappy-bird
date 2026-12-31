@@ -1,6 +1,6 @@
 import { COLORS } from '../data/colors.js';
 import { LANGUAGES } from '../data/texts.js';
-import { Button, chooseTextButton } from '../ui/button.js';
+import { Button, chooseTextButton, ToggleButton } from '../ui/button.js';
 import { drawPanel } from '../ui/panel.js';
 import { drawTitle } from '../ui/title.js';
 import { Scene } from './scene.js';
@@ -20,17 +20,13 @@ const canVibrate = 'vibrate' in navigator;
 export class SettingsScene extends Scene {
   createButtons() {
     const { texts, settings } = this.game;
-    const rows = [
-      this.#createToggle('music', settings.music),
-      this.#createToggle('effects', settings.effects),
-      this.#createToggle('vibration', canVibrate && settings.vibration),
-      { label: texts.languageName, onPress: () => this.#changeLanguage() },
-    ];
     const states = chooseTextButton(BUTTON_TEXT_WIDTH);
+    const inRow = (i) => ({ states, ...this.atMiddle(FIRST_BUTTON.x, FIRST_BUTTON.y + ROW_HEIGHT * i) });
     return [
-      ...rows.map(
-        (row, i) => new Button({ ...row, states, ...this.atMiddle(FIRST_BUTTON.x, FIRST_BUTTON.y + ROW_HEIGHT * i) }),
-      ),
+      this.#createToggle('music', settings.music, inRow(0)),
+      this.#createToggle('effects', settings.effects, inRow(1)),
+      this.#createToggle('vibration', canVibrate && settings.vibration, inRow(2)),
+      new Button({ ...inRow(3), label: texts.languageName, onPress: () => this.#changeLanguage() }),
       this.createBackButton(() => this.game.scenes.pop()),
     ];
   }
@@ -56,17 +52,18 @@ export class SettingsScene extends Scene {
     this.drawButtons(graphics);
   }
 
-  #createToggle(name, isOn) {
+  #createToggle(name, isOn, placement) {
     const { save, texts, audio } = this.game;
-    return {
+    return new ToggleButton({
+      ...placement,
       label: isOn ? texts.on : texts.off,
-      isDimmed: !isOn,
+      isOn,
       onPress: () => {
         save.changeSetting(name, !isOn);
         if (name === 'vibration') audio.vibrate(40);
         this.refresh();
       },
-    };
+    });
   }
 
   #changeLanguage() {

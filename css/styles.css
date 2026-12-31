@@ -16,25 +16,46 @@
 html,
 body {
   height: 100%;
-  overflow: hidden;
   overscroll-behavior: none;
   background: #66dbff;
 }
 
-/* El lienzo ocupa toda la ventana; js/core/viewport.js decide la escala en píxeles físicos. */
+/* Debajo del juego hay texto. La barra de desplazamiento le quitaría ancho al paisaje. */
+html {
+  scrollbar-width: none;
+}
+
+/* La pone js/ui/page-info.js en todas las pantallas menos el menú. */
+.is-locked,
+.is-locked body {
+  overflow: hidden;
+}
+
+/* El juego y sus avisos ocupan toda la ventana, sin contar la barra de direcciones del móvil. */
+#stage {
+  position: relative;
+  height: 100%;
+  height: 100svh;
+}
+
+/* js/core/viewport.js decide la escala en píxeles físicos. */
 #game {
-  position: fixed;
+  position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
-  /* Sin zoom, desplazamiento ni selección al tocar. */
-  touch-action: none;
+  /* En el menú, el dedo solo puede bajar la página. No hay zoom ni selección al tocar. */
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.is-locked #game {
+  touch-action: none;
 }
 
 /* js/ui/cursor.js dibuja su propio cursor dentro del lienzo. */
@@ -45,7 +66,7 @@ body {
 
 /* js/ui/name-input.js lo coloca encima de la casilla dibujada. */
 #name-form {
-  position: fixed;
+  position: absolute;
 }
 
 #name-form input {
@@ -63,7 +84,7 @@ body {
 
 /* Pantalla de carga: el pájaro aletea sobre una barra que no para de moverse. */
 #loading {
-  position: fixed;
+  position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
@@ -117,7 +138,7 @@ body {
 }
 
 .notice {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 1;
   display: flex;
@@ -163,6 +184,16 @@ body {
   100% {
     transform: rotate(0);
   }
+}
+
+/* Texto de debajo del juego, con los paneles de guide.css sobre tierra. */
+#info {
+  padding-top: 40px;
+  background: #543847;
+}
+
+#info main {
+  padding-bottom: 1px;
 }
 
 @media (prefers-reduced-motion: reduce) {

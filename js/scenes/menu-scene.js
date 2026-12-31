@@ -17,6 +17,8 @@ const CORNER_MARGIN = 8;
 
 /** Pantalla de inicio. */
 export class MenuScene extends Scene {
+  showsPageInfo = true;
+
   enter() {
     super.enter();
     this.game.audio.playGameMusic();

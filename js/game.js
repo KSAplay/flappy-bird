@@ -11,12 +11,13 @@ import { ROUTES } from './scenes/routes.js';
 import { Cursor } from './ui/cursor.js';
 import { createFonts } from './ui/fonts.js';
 import { NameInput } from './ui/name-input.js';
+import { PageInfo } from './ui/page-info.js';
 import { RotateNotice } from './ui/rotate-notice.js';
 import { Background } from './world/background.js';
 
 /** Reúne los servicios que comparten las escenas y mueve el juego. */
 export class Game {
-  constructor({ canvas, nameForm, rotateNotice, loading }, images) {
+  constructor({ canvas, nameForm, rotateNotice, loading, info }, images) {
     this.loading = loading;
     this.save = new SaveData();
     this.settings = this.save.settings;
@@ -31,7 +32,8 @@ export class Game {
       onThunder: () => this.audio.play('thunder'),
     });
 
-    this.scenes = new SceneManager();
+    this.pageInfo = new PageInfo(info);
+    this.scenes = new SceneManager((scene) => this.pageInfo.setReachable(scene.showsPageInfo));
     this.viewport = new Viewport(canvas, () => this.#onResize());
     this.input = new Input(canvas, this.viewport, this.scenes);
     this.cursor = new Cursor(this.viewport);

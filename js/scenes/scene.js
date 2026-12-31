@@ -13,6 +13,8 @@ export class Scene {
   isOpaque = true;
   /** Una escena congelada detiene el mundo, y también su sonido de ambiente. */
   isFrozen = false;
+  /** Desde qué escenas se puede bajar al texto que hay debajo del juego (ui/page-info.js). */
+  showsPageInfo = false;
 
   constructor(game) {
     this.game = game;

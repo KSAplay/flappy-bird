@@ -56,6 +56,7 @@
     <link rel="icon" href="assets/icons/favicon-16.png" sizes="16x16" type="image/png" />
     <link rel="apple-touch-icon" href="assets/icons/icono-180.png" />
     <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="css/guide.css" />
     <link rel="stylesheet" href="css/styles.css" />
 
     <!--
@@ -92,51 +93,99 @@
     <script type="module" src="js/main.js" onerror="showLoadError()"></script>
   </head>
   <body>
-    <!--
-      El juego se dibuja como imagen, así que ni los lectores de pantalla ni los buscadores saben qué hay en él.
-      Este texto se lo explica. Los enlaces no reciben el foco para que el tabulador no estorbe al jugar.
-    -->
-    <canvas id="game">
-      <h1>Flappy Bird online gratis en pixel art</h1>
-      <p>
-        Toca la pantalla, haz clic o pulsa la barra espaciadora para que el pájaro aletee y pase entre las tuberías. Se
-        juega en el navegador, en el móvil o en el ordenador, sin descargar nada.
-      </p>
-      <p>
-        Esta versión de aficionado añade un ciclo de día y noche, lluvia, tormentas, nieve, niebla, huracanes, power-ups,
-        medallas y una tienda con pájaros, sombreros, sombrillas y paisajes.
-      </p>
-      <p>
-        <a href="como-jugar/" tabindex="-1">Cómo jugar a Flappy Bird</a>
-        <a href="how-to-play/" hreflang="en" lang="en" tabindex="-1">How to play Flappy Bird</a>
-      </p>
-    </canvas>
+    <div id="stage">
+      <canvas id="game" role="img" aria-label="Flappy Bird"></canvas>
 
-    <!-- Se ve hasta que el juego dibuja su primera imagen. -->
-    <div id="loading" role="status">
-      <span class="loading-bird"></span>
-      <span class="loading-bar"></span>
-    </div>
-
-    <!-- Campo invisible sobre el lienzo para escribir el nombre de la clasificación. -->
-    <form id="name-form" hidden>
-      <input name="name" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" />
-    </form>
-
-    <div id="rotate-notice" class="notice" hidden>
-      <span class="phone" aria-hidden="true"></span>
-      <p></p>
-    </div>
-
-    <div id="load-error" class="notice" role="alert" hidden>
-      <p></p>
-      <button type="button" onclick="location.reload()"></button>
-    </div>
-    <noscript>
-      <div class="notice">
-        <p>Este juego necesita JavaScript. Actívalo en el navegador y recarga la página.</p>
+      <!-- Se ve hasta que el juego dibuja su primera imagen. -->
+      <div id="loading" role="status">
+        <span class="loading-bird"></span>
+        <span class="loading-bar"></span>
       </div>
-    </noscript>
+
+      <!-- Campo invisible sobre el lienzo para escribir el nombre de la clasificación. -->
+      <form id="name-form" hidden>
+        <input name="name" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" />
+      </form>
+
+      <div id="rotate-notice" class="notice" hidden>
+        <span class="phone" aria-hidden="true"></span>
+        <p></p>
+      </div>
+
+      <div id="load-error" class="notice" role="alert" hidden>
+        <p></p>
+        <button type="button" onclick="location.reload()"></button>
+      </div>
+      <noscript>
+        <div class="notice">
+          <p>Este juego necesita JavaScript. Actívalo en el navegador y recarga la página.</p>
+        </div>
+      </noscript>
+    </div>
+
+    <!--
+      Texto visible debajo del juego. Los buscadores no pueden leer el lienzo, y una página sin texto les parece
+      vacía. js/ui/page-info.js deja bajar hasta él solo desde el menú.
+    -->
+    <div id="info" lang="es">
+      <main>
+        <section class="panel">
+          <h1>Flappy Bird online gratis en pixel art</h1>
+          <p>
+            Toca la pantalla, haz clic o pulsa la barra espaciadora para que el pájaro aletee, y cruza todas las tuberías
+            que puedas. Se juega en el navegador, en el móvil o en el ordenador, sin descargar nada ni registrarse.
+          </p>
+          <p>Es el juego de siempre, con un mundo que cambia mientras vuelas:</p>
+          <ul>
+            <li><strong>Día y noche:</strong> el sol y la luna cruzan el cielo, y al oscurecer se encienden las farolas.</li>
+            <li><strong>Clima:</strong> lluvia, tormentas, nieve, niebla y vientos que pueden acabar en huracán.</li>
+            <li><strong>Power-ups:</strong> escudo, gigante, planear, imán, turbo y monedas dobles.</li>
+            <li><strong>Tienda:</strong> 9 pájaros, sombreros, gafas, sombrillas y paisajes que se pagan con monedas del juego.</li>
+            <li><strong>Medallas:</strong> desde la de bronce, con 5 puntos, hasta la celeste, con 100.</li>
+          </ul>
+          <div class="captures">
+            <figure>
+              <img src="docs/capturas/dia.png" width="432" height="768" loading="lazy" alt="Partida de Flappy Bird de día" />
+              <figcaption>De día</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="docs/capturas/noche.png"
+                width="432"
+                height="768"
+                loading="lazy"
+                alt="Partida de noche, con una farola y un casco con linterna"
+              />
+              <figcaption>De noche</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="docs/capturas/gigante.png"
+                width="432"
+                height="768"
+                loading="lazy"
+                alt="El pájaro gigante rompiendo una tubería"
+              />
+              <figcaption>Con power-ups</figcaption>
+            </figure>
+          </div>
+          <p><a class="play" href="#stage">Volver al juego</a></p>
+        </section>
+
+        <section class="panel">
+          <h2>¿Quieres pasar más tuberías?</h2>
+          <p>
+            La <a href="como-jugar/">guía de Flappy Bird</a> explica los controles, qué hace cada power-up, cómo afecta el
+            viento y algunos trucos. También está en inglés:
+            <a href="how-to-play/" hreflang="en" lang="en">How to play Flappy Bird</a>.
+          </p>
+          <p>
+            Es un proyecto de aficionado de KSA Studios, inspirado en el juego de Dong Nguyen y sin relación con él. El
+            código está en <a href="https://github.com/KSAplay/flappy-bird">GitHub</a>.
+          </p>
+        </section>
+      </main>
+    </div>
 
     <script>
       document.getElementById('loading').ariaLabel = loadMessages.loading;

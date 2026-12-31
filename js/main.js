@@ -11,6 +11,7 @@ async function main() {
       nameForm: document.getElementById('name-form'),
       rotateNotice: document.getElementById('rotate-notice'),
       loading: document.getElementById('loading'),
+      info: document.getElementById('info'),
     },
     images,
   );

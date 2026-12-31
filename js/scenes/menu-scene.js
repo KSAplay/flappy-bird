@@ -1,8 +1,8 @@
 import { DESIGN, DIFFICULTY, REPOSITORY_URL } from '../config.js';
 import { openLink } from '../core/open-link.js';
 import { COLORS } from '../data/colors.js';
-import { DEVELOPER_TAG, SPRITES, STAR_BUTTON } from '../data/sprites.js';
-import { createButtonRow, createIconButton, StarButton } from '../ui/button.js';
+import { DEVELOPER_TAG, ICON_BUTTONS, SPRITES } from '../data/sprites.js';
+import { createButtonRow, createIconButton } from '../ui/button.js';
 import { drawTitle } from '../ui/title.js';
 import { Bird } from '../world/bird.js';
 import { Scene } from './scene.js';
@@ -12,8 +12,9 @@ const BIRD_POSITION = { x: 72.5, y: 73 };
 /** Aviso de que el modo desarrollador está activado, entre el pájaro y los botones. */
 const DEVELOPER_TAG_Y = 95;
 const DEVELOPER_TEXT_OFFSET_Y = 4;
-/** Separación entre los enlaces a GitHub y los bordes de la pantalla. */
-const CORNER_MARGIN = 8;
+/** Enlaces a GitHub: separación con «Ajustes» y lo que bajan de más, para quedar centrados con él. */
+const LINK_GAP = 6;
+const LINK_DROP = 2;
 
 /** Pantalla de inicio. */
 export class MenuScene extends Scene {
@@ -28,29 +29,31 @@ export class MenuScene extends Scene {
 
   createButtons() {
     const { game } = this;
+    const [settings] = createButtonRow(
+      game.fonts.text,
+      [{ text: game.texts.settings, onPress: () => game.scenes.push(new SettingsScene(game)) }],
+      this.atGround(DESIGN.WIDTH / 2, 233),
+    );
+    const [github, star] = this.#createLinks(settings);
     return [
       createIconButton('play', this.atMiddle(23, 115), () => game.goTo('play')),
       createIconButton('ranking', this.atMiddle(77, 115), () => game.goTo('ranking')),
       createIconButton('shop', this.atMiddle(39, 148), () => game.goTo('shop')),
-      ...createButtonRow(
-        game.fonts.text,
-        [{ text: game.texts.settings, onPress: () => game.scenes.push(new SettingsScene(game)) }],
-        this.atGround(DESIGN.WIDTH / 2, 233),
-      ),
-      ...this.#createLinks(),
+      github,
+      settings,
+      star,
     ];
   }
 
-  /** Enlaces al repositorio: el logo a la izquierda y la estrella a la derecha. */
-  #createLinks() {
-    const { view, texts } = this.game;
-    const y = view.safeTop + CORNER_MARGIN;
-    const right = Math.floor(view.width) - CORNER_MARGIN;
+  /** Enlaces al repositorio, a los lados de «Ajustes»: el logo a la izquierda y la estrella a la derecha. */
+  #createLinks(settings) {
+    const { w, h } = ICON_BUTTONS.github.hover;
+    const y = settings.y + settings.h + LINK_DROP - h;
     const openRepository = () => openLink(REPOSITORY_URL);
     return [
-      createIconButton('github', { x: CORNER_MARGIN, y }, openRepository),
+      createIconButton('github', { x: settings.x - LINK_GAP - w, y }, openRepository),
       // GitHub no permite dar la estrella desde un enlace: se da en la página del repositorio.
-      new StarButton({ x: right - STAR_BUTTON.normal.w, y, label: texts.giveStar, onPress: openRepository }),
+      createIconButton('star', { x: settings.x + settings.w + LINK_GAP, y }, openRepository),
     ];
   }
 

@@ -132,6 +132,9 @@ export const DEVELOPER_ICONS = Object.freeze(
   Object.fromEntries(DEVELOPER_ICON_NAMES.map((name, i) => [name, developer(i * 12, 64, 11, 8)])),
 );
 
+/** Aviso del menú de que el modo desarrollador está activado. */
+export const DEVELOPER_TAG = developer(0, 74, 108, 13);
+
 /** Etiquetas rojas con flecha (instrucciones) y lisas («nuevo»), de menor a mayor ancho. */
 export const ARROW_TAGS = Object.freeze([
   ui(180, 177, 22, 9),

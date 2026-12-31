@@ -1,6 +1,7 @@
 import { DESIGN, DIFFICULTY, REPOSITORY_URL } from '../config.js';
 import { openLink } from '../core/open-link.js';
-import { SPRITES, STAR_BUTTON } from '../data/sprites.js';
+import { COLORS } from '../data/colors.js';
+import { DEVELOPER_TAG, SPRITES, STAR_BUTTON } from '../data/sprites.js';
 import { createButtonRow, createIconButton, StarButton } from '../ui/button.js';
 import { drawTitle } from '../ui/title.js';
 import { Bird } from '../world/bird.js';
@@ -8,6 +9,9 @@ import { Scene } from './scene.js';
 import { SettingsScene } from './settings-scene.js';
 
 const BIRD_POSITION = { x: 72.5, y: 73 };
+/** Aviso de que el modo desarrollador está activado, entre el pájaro y los botones. */
+const DEVELOPER_TAG_Y = 95;
+const DEVELOPER_TEXT_OFFSET_Y = 4;
 /** Separación entre los enlaces a GitHub y los bordes de la pantalla. */
 const CORNER_MARGIN = 8;
 
@@ -61,8 +65,19 @@ export class MenuScene extends Scene {
     this.drawInMiddle(graphics, () => {
       drawTitle(graphics, this.game.texts.titles.home, 35);
       this.bird.draw(graphics);
+      if (this.game.settings.developer) this.#drawDeveloperTag(graphics);
     });
     this.drawOnGround(graphics, () => graphics.sprite(SPRITES.copyright, 28, 220));
     this.drawButtons(graphics);
+  }
+
+  #drawDeveloperTag(graphics) {
+    const { fonts, texts } = this.game;
+    const label = texts.developerMode.replace('\n', ' ');
+    graphics.sprite(DEVELOPER_TAG, (DESIGN.WIDTH - DEVELOPER_TAG.w) / 2, DEVELOPER_TAG_Y);
+    fonts.text.draw(graphics, label, DESIGN.WIDTH / 2, DEVELOPER_TAG_Y + DEVELOPER_TEXT_OFFSET_Y, {
+      color: COLORS.WHITE,
+      align: 'center',
+    });
   }
 }

@@ -46,7 +46,7 @@ export class PlayScene extends Scene {
     this.developer = null;
     /** Una partida que ha estado en modo desarrollador no guarda ni monedas ni puntuación. */
     this.isTest = false;
-    /** Monedas recogidas que no se guardan. */
+    /** Monedas recogidas en modo desarrollador: empiezan en cero y no se guardan. */
     this.testCoins = 0;
     this.gapHint = new GapHint();
     this.flash = 0;
@@ -133,7 +133,7 @@ export class PlayScene extends Scene {
     }
     const showsCoins = world.state !== 'ready';
     const coinsLeft = showsCoins
-      ? drawCoins(graphics, game.fonts.score, game.save.coins + this.testCoins, view)
+      ? drawCoins(graphics, game.fonts.score, this.developer ? this.testCoins : game.save.coins, view)
       : undefined;
     if (this.isFinished) return;
 

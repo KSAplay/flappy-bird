@@ -43,7 +43,8 @@ export class PipeField {
 
   /** Crea parejas hasta pasar el borde derecho visible. */
   fill(rightEdge) {
-    while (this.#getNextX() < rightEdge + SPAWN_MARGIN) {
+    // La primera se crea siempre: en pantallas estrechas empieza lejos del borde.
+    while (this.count === 0 || this.#getNextX() < rightEdge + SPAWN_MARGIN) {
       const previous = this.pairs.at(-1);
       const pair = { x: this.#getNextX(), center: chooseCenter(previous?.center), passed: false };
       this.pairs.push(pair);

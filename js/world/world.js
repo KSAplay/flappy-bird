@@ -31,7 +31,10 @@ export class World {
     this.particles = new Particles(PARTICLE_FLOOR);
     this.pipeWater = new PipeWater(this.particles);
     this.difficulty = new Difficulty();
-    this.pipes = new PipeField(pipeColor, this.difficulty, (...pairs) => this.collectibles.onPipeSpawn(...pairs));
+    this.pipes = new PipeField(pipeColor, {
+      getSpacing: (number, x) => this.#getSpacing(number, x),
+      onSpawn: (...pairs) => this.collectibles.onPipeSpawn(...pairs),
+    });
     this.score = 0;
     /** Velocidad sin contar el viento; sigue a la que toca por puntuación. */
     this.pace = DIFFICULTY.START_SPEED;
@@ -76,6 +79,13 @@ export class World {
       this.sparkles.draw(graphics);
     });
     this.weather.drawInFront(graphics);
+  }
+
+  /** Separación con el viento que hará cuando el pájaro llegue a esa altura del camino. */
+  #getSpacing(number, x) {
+    const seconds = (x - this.bird.x) / this.speed;
+    // Entero, para que todas las tuberías se muevan a la vez de píxel en píxel.
+    return Math.round(this.difficulty.getSpacing(number) * this.weather.getSpacingFactor(seconds));
   }
 
   #play(dt, edges) {

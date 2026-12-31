@@ -44,6 +44,10 @@ export const PIPES = Object.freeze({
   MIN_CENTER: 54,
   MAX_CENTER: 150,
   MAX_STEP: 70,
+  /** Espacio libre entre dos parejas con el que se permite el salto máximo; con menos, se reduce. */
+  FULL_STEP_SPACE: 47,
+  /** Distancia por delante del pájaro hasta la que siempre hay parejas creadas. */
+  LOOKAHEAD: 300,
 });
 
 /**
@@ -107,17 +111,23 @@ export const WEATHER = Object.freeze({
 });
 
 /**
- * Viento constante mientras dura un clima. A favor, el pájaro va más adelantado y las tuberías
- * llegan más rápido; en contra, al revés.
+ * Viento constante mientras dura un clima. Su nivel va de -1 (en contra) a 1 (a favor):
+ * el normal se queda en NORMAL_LEVEL y el fuerte llega hasta el final.
+ *
+ * SPEED y SPACING multiplican la velocidad y la separación entre tuberías. A favor llegan
+ * deprisa y separadas; en contra, despacio y muy juntas.
  */
 export const WIND = Object.freeze({
-  /** Desplazamiento del pájaro y cambio de velocidad con el viento al máximo. */
+  NORMAL_LEVEL: 0.5,
+  TAIL: Object.freeze({ NORMAL: { SPEED: 1.2, SPACING: 1.15 }, STRONG: { SPEED: 1.7, SPACING: 1.6 } }),
+  HEAD: Object.freeze({ NORMAL: { SPEED: 0.85, SPACING: 0.85 }, STRONG: { SPEED: 0.65, SPACING: 0.65 } }),
+  /** Desplazamiento del pájaro con el viento al máximo, y rapidez con la que cede. */
   MAX_PUSH: 14,
-  SPEED_CHANGE: 0.25,
-  /** Rapidez con la que el pájaro cede al viento. */
   RESPONSE: 4.5,
-  /** Parte mínima de su fuerza con la que sopla cada vez. */
-  MIN_SHARE: 0.75,
+  /** Se avisa del próximo hueco si, desde que asoma, tarda menos de estos segundos en llegar. */
+  HINT_REACTION_TIME: 1,
+  /** Antelación del aviso, en segundos, respecto a la tubería. */
+  HINT_LEAD_TIME: 1.1,
 });
 
 export const RANKING = Object.freeze({

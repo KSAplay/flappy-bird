@@ -21,11 +21,11 @@ export class Difficulty {
   }
 
   /**
-   * Distancia entre una pareja de tuberías y la siguiente. Depende de su número y no de la
+   * Distancia entre una pareja de tuberías y la siguiente, sin contar el viento. Depende de su número y no de la
    * puntuación del momento, porque en pantallas anchas se crean mucho antes de llegar a ellas.
    */
   getSpacing(pipeNumber) {
-    return Math.round(this.#grow(DIFFICULTY.START_SPACING, 'MAX_SPACING', pipeNumber));
+    return this.#grow(DIFFICULTY.START_SPACING, 'MAX_SPACING', pipeNumber);
   }
 
   /** Crece deprisa al principio y se suaviza al acercarse al máximo. */

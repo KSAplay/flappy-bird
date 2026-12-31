@@ -25,6 +25,11 @@ export class Forecast {
     this.wind = approach(this.wind, this.targetWind, dt / WEATHER.TRANSITION);
   }
 
+  /** Viento que hará dentro de unos segundos si no cambia el clima. */
+  getWindIn(seconds) {
+    return approach(this.wind, this.targetWind, seconds / WEATHER.TRANSITION);
+  }
+
   change(type) {
     this.type = type;
     this.targetWind = chooseWind(type);
@@ -32,12 +37,12 @@ export class Forecast {
   }
 }
 
-/** Decide si soplará viento, hacia dónde y con cuánta fuerza. */
+/** Decide si soplará viento, hacia dónde y si será normal o fuerte. */
 function chooseWind(type) {
-  const { chance, strength } = WEATHER_TYPES[type].wind;
+  const { chance, strongChance } = WEATHER_TYPES[type].wind;
   if (Math.random() >= chance) return 0;
   const side = Math.random() < 0.5 ? -1 : 1;
-  return side * strength * randomBetween(WIND.MIN_SHARE, 1);
+  return side * (Math.random() < strongChance ? 1 : WIND.NORMAL_LEVEL);
 }
 
 /** Elige otro clima según su frecuencia. */

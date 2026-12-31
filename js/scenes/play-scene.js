@@ -1,6 +1,7 @@
 import { ARROW_TAGS, SPRITES } from '../data/sprites.js';
 import { COLORS } from '../data/colors.js';
 import { createIconButton } from '../ui/button.js';
+import { GapHint } from '../ui/gap-hint.js';
 import { drawCoins, drawScore } from '../ui/hud.js';
 import { drawTitle } from '../ui/title.js';
 import { World } from '../world/world.js';
@@ -39,6 +40,7 @@ export class PlayScene extends Scene {
       weather: game.background.weather,
       events: this.#createEvents(),
     });
+    this.gapHint = new GapHint();
     this.flash = 0;
     this.tutorialAlpha = 1;
     this.landedTime = 0;
@@ -79,6 +81,12 @@ export class PlayScene extends Scene {
     for (let i = 0; i < steps; i++) this.world.update(dt / steps, this.game.view);
 
     this.game.background.update(dt, this.world.speed);
+    this.gapHint.update(dt, {
+      pipes: this.world.pipes,
+      birdX: this.world.bird.x,
+      rightEdge: this.#rightEdge,
+      speed: this.world.state === 'playing' ? this.world.speed : 0,
+    });
     this.flash = Math.max(0, this.flash - dt / FLASH_TIME);
     if (this.world.state !== 'ready') {
       this.tutorialAlpha = Math.max(0, this.tutorialAlpha - dt / TUTORIAL_FADE_TIME);
@@ -92,6 +100,7 @@ export class PlayScene extends Scene {
     game.background.drawScenery(graphics);
     world.draw(graphics, game.background, view);
 
+    this.drawOnGround(graphics, () => this.gapHint.draw(graphics, this.#rightEdge));
     // En pausa se ocultan las instrucciones para que no se mezclen con su menú.
     const showsTutorial = this.tutorialAlpha > 0 && game.scenes.current === this;
     if (showsTutorial) graphics.faded(this.tutorialAlpha, () => this.#drawTutorial(graphics));
@@ -103,6 +112,12 @@ export class PlayScene extends Scene {
 
     drawScore(graphics, game.fonts.score, world.score, view);
     if (world.state === 'ready' || world.state === 'playing') this.drawButtons(graphics);
+  }
+
+  /** Borde derecho de la pantalla en coordenadas del diseño. */
+  get #rightEdge() {
+    const { left, width } = this.game.view;
+    return width - left;
   }
 
   #flap() {

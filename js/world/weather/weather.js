@@ -1,4 +1,3 @@
-import { WIND } from '../../config.js';
 import { mixColors, parseHex, toCss } from '../../core/color.js';
 import { createBirdSnowSheet } from '../bird-coating.js';
 import { Fog } from './fog.js';
@@ -7,6 +6,7 @@ import { Lightning } from './lightning.js';
 import { Precipitation } from './precipitation.js';
 import { Surfaces } from './surfaces.js';
 import { applyWeather } from './weather-colors.js';
+import { getWindEffect } from './wind.js';
 import { WindLines } from './wind-lines.js';
 
 const RAIN = parseHex('#e2f2ff');
@@ -45,7 +45,12 @@ export class Weather {
 
   /** Por cuánto multiplica el viento la velocidad de la partida. */
   get speedFactor() {
-    return 1 + this.wind * WIND.SPEED_CHANGE;
+    return getWindEffect(this.wind).speed;
+  }
+
+  /** Por cuánto multiplica la separación de las tuberías que se alcanzarán dentro de `seconds`. */
+  getSpacingFactor(seconds) {
+    return getWindEffect(this.forecast.getWindIn(seconds)).spacing;
   }
 
   /** Lo despejado que está el cielo, de 0 a 1: decide si se ven el sol, la luna y sus sombras. */
@@ -112,6 +117,7 @@ export class Weather {
   /** Lo que pasa por delante de la partida. */
   drawInFront(graphics) {
     this.precipitation.draw(graphics, true);
+    this.precipitation.drawBlizzard(graphics);
     this.windLines.draw(graphics);
   }
 }

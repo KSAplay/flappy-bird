@@ -1,4 +1,5 @@
 import { BIRD, DESIGN, PIPES } from '../config.js';
+import { clamp, randomBetween } from '../core/math.js';
 import { WORLD_PIPE_SPRITES } from '../data/sprites.js';
 import { circleTouchesRect } from './collisions.js';
 import { drawPipeShadow } from './shadows.js';
@@ -7,16 +8,21 @@ import { drawPipeShadow } from './shadows.js';
 const BODY_INSET = 1;
 /** Las parejas se crean un poco antes de que asomen por la derecha. */
 const SPAWN_MARGIN = 20;
+/** Parte del salto máximo que se permite aunque las parejas estén pegadas. */
+const MIN_STEP_SHARE = 0.3;
 
 /**
  * Parejas de tuberías. Cada una guarda la `x` de su borde izquierdo y el centro de su hueco,
  * en coordenadas del diseño: así las colisiones no dependen de la pantalla.
  */
 export class PipeField {
-  /** `difficulty` decide la separación; `onSpawn(pareja, anterior)` avisa de cada pareja creada. */
-  constructor(color, difficulty, onSpawn) {
+  /**
+   * `getSpacing(número, x)` da la distancia desde la pareja que está en `x` hasta la siguiente,
+   * y `onSpawn(pareja, anterior)` avisa de cada pareja creada.
+   */
+  constructor(color, { getSpacing, onSpawn }) {
     this.sprites = WORLD_PIPE_SPRITES[color];
-    this.difficulty = difficulty;
+    this.getSpacing = getSpacing;
     this.onSpawn = onSpawn;
     this.pairs = [];
     /** Parejas creadas desde el principio de la partida. */
@@ -41,12 +47,13 @@ export class PipeField {
     return passed;
   }
 
-  /** Crea parejas hasta pasar el borde derecho visible. */
+  /** Crea parejas hasta pasar el borde derecho visible, o algo más allá en pantallas estrechas. */
   fill(rightEdge) {
-    // La primera se crea siempre: en pantallas estrechas empieza lejos del borde.
-    while (this.count === 0 || this.#getNextX() < rightEdge + SPAWN_MARGIN) {
+    const end = Math.max(rightEdge + SPAWN_MARGIN, BIRD.START_X + PIPES.LOOKAHEAD);
+    while ((this.pairs.at(-1)?.x ?? -Infinity) < end) {
       const previous = this.pairs.at(-1);
-      const pair = { x: this.#getNextX(), center: chooseCenter(previous?.center), passed: false };
+      const x = previous ? previous.x + this.getSpacing(this.count, previous.x) : BIRD.START_X + PIPES.FIRST_DISTANCE;
+      const pair = { x, center: chooseCenter(previous, x), passed: false };
       this.pairs.push(pair);
       this.count += 1;
       this.onSpawn(pair, previous);
@@ -97,16 +104,18 @@ export class PipeField {
     graphics.sprite(this.sprites.capUp, x, start);
     graphics.sprite(this.sprites.body, x, bodyY, PIPES.WIDTH, DESIGN.GROUND_Y - bodyY);
   }
-
-  #getNextX() {
-    const last = this.pairs.at(-1);
-    return last ? last.x + this.difficulty.getSpacing(this.count) : BIRD.START_X + PIPES.FIRST_DISTANCE;
-  }
 }
 
-/** Elige la altura del siguiente hueco sin alejarse demasiado del anterior. */
-function chooseCenter(previous) {
-  const min = Math.max(PIPES.MIN_CENTER, (previous ?? -Infinity) - PIPES.MAX_STEP);
-  const max = Math.min(PIPES.MAX_CENTER, (previous ?? Infinity) + PIPES.MAX_STEP);
-  return Math.round(min + Math.random() * (max - min));
+/**
+ * Elige la altura del hueco de una pareja situada en `x` sin alejarse demasiado del anterior:
+ * cuanto menos espacio hay entre las dos, menor es el salto.
+ */
+function chooseCenter(previous, x) {
+  const { MIN_CENTER, MAX_CENTER, MAX_STEP, FULL_STEP_SPACE, WIDTH } = PIPES;
+  if (!previous) return Math.round(randomBetween(MIN_CENTER, MAX_CENTER));
+  const space = x - previous.x - WIDTH - BIRD.RADIUS * 2;
+  const step = MAX_STEP * clamp(space / FULL_STEP_SPACE, MIN_STEP_SHARE, 1);
+  const min = Math.max(MIN_CENTER, previous.center - step);
+  const max = Math.min(MAX_CENTER, previous.center + step);
+  return Math.round(randomBetween(min, max));
 }

@@ -1,6 +1,5 @@
-import { mixColors, multiplyColors, parseHex, getLuminance, toCss } from '../core/color.js';
+import { mixColors, multiplyColors, parseHex, toCss } from '../core/color.js';
 import { BIRD_OUTLINE_TONES, GROUND_OUTLINE_TONES, PIPE_OUTLINE_TONES } from '../data/outline-tones.js';
-import { clamp } from '../core/math.js';
 import { COLORS } from '../data/colors.js';
 import { getLightSource } from './celestial.js';
 import { LitSheet } from './lit-sheet.js';
@@ -8,11 +7,6 @@ import { LitSheet } from './lit-sheet.js';
 /** Brillo del borde respecto al tono del que sale, y cuánto toma del contorno del paisaje. */
 const OUTLINE_DARKNESS = 0.42;
 const OUTLINE_BLEND = 0.35;
-/**
- * Un sprite casi negro se perdería en el cielo de la noche: su borde pasa poco a poco a ser
- * un filo de luz. Los brillos van de 0 a 255.
- */
-const RIM = Object.freeze({ color: parseHex('#aeb8f0'), amount: 0.55, maxTone: 55, darkSky: 40, lightSky: 110 });
 /** Parte del tinte que reciben el pájaro y las tintas: algo menos, para que siempre destaquen. */
 const BIRD_EXPOSURE = 0.65;
 
@@ -67,7 +61,6 @@ export class Lighting {
     this.ambient = colors.light;
     this.wetLight = 1 - wetness * WET_DARKNESS;
     this.landscapeOutline = colors.bushes[0];
-    this.skyLuminance = getLuminance(colors.sky[Math.floor(colors.sky.length / 2)]);
     /** De dónde llega la luz: 1 desde la izquierda, -1 desde la derecha. */
     this.side = source.side * strength;
     /** Fuerza de la luz directa, de 0 a 1: decide cuánto se marcan las sombras. */
@@ -89,9 +82,6 @@ export class Lighting {
   /** Borde de un sprite cuyo tono oscuro es `tone`. */
   getOutline(tone) {
     const own = this.apply(tone).map((channel) => channel * OUTLINE_DARKNESS);
-    const outline = mixColors(own, this.landscapeOutline, OUTLINE_BLEND);
-    if (getLuminance(tone) > RIM.maxTone) return outline;
-    const darkness = (RIM.lightSky - this.skyLuminance) / (RIM.lightSky - RIM.darkSky);
-    return mixColors(outline, RIM.color, RIM.amount * clamp(darkness, 0, 1));
+    return mixColors(own, this.landscapeOutline, OUTLINE_BLEND);
   }
 }

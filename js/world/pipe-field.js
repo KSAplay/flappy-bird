@@ -10,7 +10,7 @@ const SPAWN_MARGIN = 20;
 
 /**
  * Parejas de tuberías. Cada una guarda la `x` de su borde izquierdo y el centro de su hueco,
- * en coordenadas del diseño: así la partida es idéntica en cualquier pantalla.
+ * en coordenadas del diseño: así las colisiones no dependen de la pantalla.
  */
 export class PipeField {
   /** `difficulty` decide la separación; `onSpawn(pareja)` avisa de cada pareja creada, para colocar objetos en su hueco. */

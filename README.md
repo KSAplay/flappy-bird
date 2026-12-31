@@ -111,7 +111,8 @@ Todos los dibujos están en [`assets/sprites/`](assets/sprites) y sus recortes, 
 | [`ui.png`](assets/sprites/ui.png), [`cursor.png`](assets/sprites/cursor.png) | Títulos, paneles, botones, medallas, cursor y flechas |
 | [`enlaces.png`](assets/sprites/enlaces.png) | Botones del menú que llevan a este repositorio |
 | [`desarrollador.png`](assets/sprites/desarrollador.png) | Botones e iconos del modo desarrollador |
-| [`fuente-score.png`](assets/sprites/fuente-score.png), [`fuente-texto.png`](assets/sprites/fuente-texto.png) | Las dos fuentes |
+| [`fuente-marcador.png`](assets/sprites/fuente-marcador.png) | Los números grandes de la puntuación durante la partida |
+| [`fuente-score.png`](assets/sprites/fuente-score.png), [`fuente-texto.png`](assets/sprites/fuente-texto.png) | Los números de las monedas y los resultados, y la letra de los textos |
 
 El cielo, las estrellas, la lluvia, la nieve, los rayos y las luces se dibujan por código, porque cambian en cada momento.
 

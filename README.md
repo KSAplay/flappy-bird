@@ -12,13 +12,13 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
 | **Tormenta** | **Ventisca** | **Niebla** | **Power-ups** |
 | ![Partida con tormenta y sombrilla](docs/capturas/tormenta.png) | ![Partida con ventisca](docs/capturas/ventisca.png) | ![Partida con niebla](docs/capturas/niebla.png) | ![El pájaro con los power-ups escudo, imán y gigante a la vez](docs/capturas/gigante.png) |
 | **Pájaros** | **Decoración del pájaro** | **Árboles** | **Adornos** |
-| ![Tienda de pájaros](docs/capturas/tienda.png) | ![Tienda de sombreros](docs/capturas/tienda-pajaro.png) | ![Tienda de árboles](docs/capturas/tienda-arboles.png) | ![Tienda de adornos](docs/capturas/tienda-adornos.png) |
+| ![Tienda de pájaros](docs/capturas/tienda.png) | ![Tienda de sombrillas, con el pájaro de vista previa llevando capa y gafas de aviador](docs/capturas/tienda-pajaro.png) | ![Tienda de árboles](docs/capturas/tienda-arboles.png) | ![Tienda de adornos](docs/capturas/tienda-adornos.png) |
 
-![Partida de noche en un ordenador](docs/capturas/pc-noche.png)
+![Partida de noche en un ordenador, con farolas, un faro en el mar y suelo volcánico](docs/capturas/pc-noche.png)
 
 ## Características
 
-- **Ciclo de día y noche** de 2 minutos. El sol y la luna cruzan el cielo, y con ellos cambian la luz, las sombras y los bordes de cada sprite. Al oscurecer se encienden las farolas y la linterna del casco, que devuelven el color a lo que iluminan.
+- **Ciclo de día y noche** de 2 minutos. El sol y la luna cruzan el cielo, y con ellos cambian la luz, las sombras y los bordes de cada sprite. Al oscurecer se encienden el faro, las farolas y la linterna del casco; estas dos últimas devuelven el color a lo que iluminan.
 - **Clima:** lluvia, tormenta, nieve y niebla. El agua y la nieve se acumulan en las tuberías, el suelo, los árboles y los adornos, y el pájaro se las sacude al aletear. La niebla también pasa por delante y solo deja ver siluetas.
 - **Viento** normal o fuerte. Siempre sopla en las tormentas, a veces con lluvia o nieve (ventisca) y rara vez con buen tiempo. A favor, todo va más rápido y las tuberías se separan; en contra, va más lento y se juntan. Cuando las tuberías llegan demasiado rápido para verlas venir, una flecha avisa de la altura del siguiente hueco.
 - **Dificultad progresiva:** la velocidad aumenta hasta los 30 puntos, y las tuberías se separan a la vez. En un ordenador llega al 350 % de la inicial; en un móvil, donde las tuberías se ven más tarde, al 250 %.
@@ -28,8 +28,8 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
   - **Planear** (8 s): vuela solo por los huecos.
   - **Imán** (12 s): atrae las monedas, y siempre hay grupos a su alcance.
 - **Tienda** con 9 pájaros, 4 tuberías y decoraciones que se combinan entre sí:
-  - **Para el pájaro:** sombreros, gafas, pajaritas, bufandas y sombrillas. La sombrilla se abre sola con lluvia o nieve: lo mantiene seco y reduce a la mitad el empuje del viento. El casco lleva una linterna que se enciende de noche.
-  - **Para el fondo:** suelos, arbustos y árboles con su propio terreno, además de barcos, aves, un globo, bancos y farolas, que de noche forman una calle iluminada.
+  - **Para el pájaro:** 6 sombreros, 6 gafas y antifaces, 6 adornos para el cuello (pajarita, bufanda, collar de flores, capa…) y 6 sombrillas. La sombrilla se abre sola con lluvia o nieve: lo mantiene seco y reduce a la mitad el empuje del viento. El casco lleva una linterna que se enciende de noche.
+  - **Para el fondo:** 6 suelos, 6 arbustos y 6 especies de árboles con su propio terreno, además de barcos, aves, un globo, un faro, bancos y farolas, que de noche forman una calle iluminada.
   - Una vista previa enseña el pájaro volando con todo lo que lleva puesto.
 - **Medallas** a los 5, 10, 20, 50 y 100 puntos, y clasificación con las 10 mejores partidas.
 - **Sonido generado por código:** tres músicas de partida, una de derrota y todos los efectos, sin archivos de audio.
@@ -99,13 +99,13 @@ Todos los dibujos están en [`assets/sprites/`](assets/sprites) y sus recortes, 
 | Hoja | Contenido |
 |---|---|
 | [`pajaros.png`](assets/sprites/pajaros.png) | Los 9 pájaros, con 3 fotogramas cada uno |
-| [`accesorios.png`](assets/sprites/accesorios.png) | Sombreros, gafas, pajaritas, bufandas y sombrillas |
+| [`accesorios.png`](assets/sprites/accesorios.png) | Los 24 accesorios del pájaro: sombreros, gafas, adornos para el cuello y sombrillas |
 | [`tuberias.png`](assets/sprites/tuberias.png) | Las 4 tuberías |
 | [`objetos.png`](assets/sprites/objetos.png) | Monedas, destellos y power-ups |
-| [`superficie.png`](assets/sprites/superficie.png) | Los 5 suelos |
+| [`superficie.png`](assets/sprites/superficie.png) | Los 6 suelos |
 | [`arbustos.png`](assets/sprites/arbustos.png) | Los 6 arbustos |
 | [`arboles.png`](assets/sprites/arboles.png) | Las 6 especies de árboles con su terreno y sus muestras para la tienda |
-| [`adornos.png`](assets/sprites/adornos.png) | Farola, banco, barcos, gaviotas y globo |
+| [`adornos.png`](assets/sprites/adornos.png) | Farola, banco, barcos, gaviotas, globo y faro |
 | [`astros.png`](assets/sprites/astros.png) | Sol y luna |
 | [`nubes.png`](assets/sprites/nubes.png), [`mar.png`](assets/sprites/mar.png) | Nubes y mar, que cambian de color con la hora |
 | [`ui.png`](assets/sprites/ui.png), [`cursor.png`](assets/sprites/cursor.png) | Títulos, paneles, botones, medallas, cursor y flechas |

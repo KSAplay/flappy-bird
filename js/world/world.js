@@ -51,11 +51,13 @@ export class World {
     this.pace = DIFFICULTY.START_SPEED;
     /** 'ready', 'playing', 'falling' (ha chocado y cae) o 'landed'. */
     this.state = 'ready';
+    this.weather.forecast.calmHurricane();
   }
 
   /** Velocidad del suelo, con el viento incluido. Se detiene al chocar. */
   get speed() {
-    return this.state === 'ready' || this.state === 'playing' ? this.pace * this.weather.speedFactor : 0;
+    if (this.state !== 'ready' && this.state !== 'playing') return 0;
+    return this.weather.applyWind({ speed: this.pace, spacing: 0 }).speed;
   }
 
   /** Aletea, salvo planeando: entonces el pájaro vuela solo. */
@@ -99,13 +101,12 @@ export class World {
 
   /** Distancia hasta la próxima tubería y velocidad con la que se recorrerá, según el viento que hará entonces. */
   #planPipe(number, x) {
+    const { difficulty, weather } = this;
     const seconds = (x - this.bird.x) / this.speed;
-    const wind = this.weather.getWindEffectIn(seconds);
-    return {
-      // Entero, para que todas las tuberías se muevan a la vez de píxel en píxel.
-      spacing: Math.round(this.difficulty.getSpacing(number) * wind.spacing),
-      speed: this.difficulty.getSpeed(number) * wind.speed,
-    };
+    const motion = { speed: difficulty.getSpeed(number), spacing: difficulty.getSpacing(number) };
+    const { speed, spacing } = weather.applyWind(motion, seconds);
+    // Entero, para que todas las tuberías se muevan a la vez de píxel en píxel.
+    return { speed, spacing: Math.round(spacing) };
   }
 
   #onPipeSpawn(pair, previous) {

@@ -160,17 +160,30 @@ export const WEATHER = Object.freeze({
 });
 
 /**
- * Viento constante mientras dura un clima. Su nivel va de -1 (en contra) a 1 (a favor):
- * el normal se queda en NORMAL_LEVEL y el fuerte llega hasta el final.
+ * Viento constante, sin ráfagas, que puede ir subiendo de fase mientras dura un clima. Su nivel es
+ * negativo en contra y positivo a favor: el normal vale NORMAL_LEVEL; el fuerte, 1, y el huracán,
+ * que solo sopla a favor, HURRICANE_LEVEL. Lo que depende de cada clima está en data/weather-types.js.
  *
  * SPEED y SPACING multiplican la velocidad y la separación entre tuberías. A favor llegan
  * deprisa y separadas; en contra, despacio y muy juntas.
  */
 export const WIND = Object.freeze({
   NORMAL_LEVEL: 0.5,
+  HURRICANE_LEVEL: 1.5,
+  /** Probabilidad de que sople a favor. */
+  TAIL_CHANCE: 0.7,
+  /** Probabilidad de que el viento normal pase a fuerte y de que el fuerte pase a huracán. */
+  RISE_CHANCES: Object.freeze({ STRONG: 0.25, HURRICANE: 0.15 }),
+  /** Momento en que sube de fase, como parte de la duración del clima. */
+  RISE_MOMENT: [0.3, 0.8],
+  /** Segundos de cada fase cuando va camino de un huracán, y duración de este. */
+  RUSH_TIME: [6, 9],
+  HURRICANE_DURATION: [20, 30],
   TAIL: Object.freeze({ NORMAL: { SPEED: 1.2, SPACING: 1.15 }, STRONG: { SPEED: 1.7, SPACING: 1.6 } }),
   HEAD: Object.freeze({ NORMAL: { SPEED: 0.85, SPACING: 0.85 }, STRONG: { SPEED: 0.65, SPACING: 0.65 } }),
-  /** Desplazamiento del pájaro con el viento al máximo, y rapidez con la que cede. */
+  /** El huracán va siempre, como mínimo, al 400 % de la velocidad inicial. CLOUDS es lo que nubla el cielo. */
+  HURRICANE: Object.freeze({ SPEED: 2.1, SPACING: 2, MIN_SPEED: 240, MIN_SPACING: 270, CLOUDS: 0.55 }),
+  /** Desplazamiento del pájaro con viento fuerte, y rapidez con la que cede. */
   MAX_PUSH: 14,
   RESPONSE: 4.5,
   /** Se avisa del próximo hueco si, desde que asoma, tarda menos de estos segundos en llegar. */
@@ -188,6 +201,7 @@ export const DEVELOPER = Object.freeze({
     { icon: 'calm', level: 0 },
     { icon: 'tailNormal', level: WIND.NORMAL_LEVEL },
     { icon: 'tailStrong', level: 1 },
+    { icon: 'hurricane', level: WIND.HURRICANE_LEVEL },
   ]),
   /** Velocidades, en tanto por ciento de la inicial y sin contar el viento. */
   SPEEDS: Object.freeze([100, 150, 200, 250, 350]),

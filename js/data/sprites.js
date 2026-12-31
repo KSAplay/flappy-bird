@@ -116,10 +116,17 @@ export const OPTION_BUTTON = Object.freeze({
   normal: developer(42, 0, 20, 14),
   pressed: developer(63, 0, 20, 13),
 });
-export const LOSE_BUTTON = states(developer(0, 16, 34, 47), developer(35, 16, 34, 46), developer(70, 16, 34, 45));
+/** Igual, pero del ancho del botón de perder. */
+export const WIDE_OPTION_BUTTON = Object.freeze({
+  selected: developer(0, 48, 34, 15),
+  hover: developer(35, 48, 34, 15),
+  normal: developer(70, 48, 34, 14),
+  pressed: developer(105, 48, 34, 13),
+});
+export const LOSE_BUTTON = states(developer(0, 16, 34, 31), developer(35, 16, 34, 30), developer(70, 16, 34, 29));
 const DEVELOPER_ICON_NAMES = [
   'clear', 'rain', 'storm', 'snow', 'fog',
-  'headStrong', 'headNormal', 'calm', 'tailNormal', 'tailStrong',
+  'headStrong', 'headNormal', 'calm', 'tailNormal', 'tailStrong', 'hurricane',
 ];
 export const DEVELOPER_ICONS = Object.freeze(
   Object.fromEntries(DEVELOPER_ICON_NAMES.map((name, i) => [name, developer(i * 12, 64, 11, 8)])),

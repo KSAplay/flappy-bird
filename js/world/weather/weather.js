@@ -1,5 +1,6 @@
 import { mixColors, parseHex, toCss } from '../../core/color.js';
 import { BIRD_SNOW } from '../bird-coating.js';
+import { FlyingLeaves } from './flying-leaves.js';
 import { Fog } from './fog.js';
 import { Forecast } from './forecast.js';
 import { Lightning } from './lightning.js';
@@ -7,13 +8,14 @@ import { Precipitation } from './precipitation.js';
 import { createSnowSheet } from './snow-caps.js';
 import { Surfaces } from './surfaces.js';
 import { applyWeather } from './weather-colors.js';
-import { getWindEffect } from './wind.js';
+import { applyWind, getHurricane } from './wind.js';
 import { WindLines } from './wind-lines.js';
 
 const RAIN = parseHex('#e2f2ff');
 const SNOW = parseHex('#ffffff');
 const SNOW_SHADE = parseHex('#c6d6f0');
 const WATER = parseHex('#8fc4ee');
+const LEAVES = Object.freeze(['#5f9e36', '#8a5a2b', '#a8b03c'].map(parseHex));
 /** Filas que baja la nieve en los dibujos pequeños: con más, los taparía. */
 const THIN_SNOW = Object.freeze({ depths: [1, 1, 2] });
 /** Cuánto oscurece la noche la lluvia y la nieve: no del todo, para que se sigan viendo. */
@@ -31,6 +33,7 @@ export class Weather {
     this.surfaces = new Surfaces(images);
     this.precipitation = new Precipitation();
     this.windLines = new WindLines();
+    this.leaves = new FlyingLeaves();
     this.fog = new Fog();
     /** Nieve sobre el pájaro, lo que lleva puesto y los adornos del fondo. */
     this.snowSheets = [];
@@ -44,19 +47,14 @@ export class Weather {
     return this.forecast.levels;
   }
 
-  /** Viento, de -1 (en contra) a 1 (a favor). */
+  /** Viento: negativo en contra y positivo a favor. El fuerte vale 1, y el huracán, más. */
   get wind() {
     return this.forecast.wind;
   }
 
-  /** Por cuánto multiplica el viento la velocidad de la partida. */
-  get speedFactor() {
-    return getWindEffect(this.wind).speed;
-  }
-
-  /** Por cuánto multiplicará el viento la velocidad y la separación dentro de `seconds`: { speed, spacing }. */
-  getWindEffectIn(seconds) {
-    return getWindEffect(this.forecast.getWindIn(seconds));
+  /** Aplica el viento que hará dentro de `seconds` a la velocidad y a la separación: { speed, spacing }. */
+  applyWind(motion, seconds = 0) {
+    return applyWind(this.forecast.getWindIn(seconds), motion);
   }
 
   /** Lo despejado que está el cielo, de 0 a 1: decide si se ven el sol, la luna y sus sombras. */
@@ -67,7 +65,8 @@ export class Weather {
 
   /** Volumen de cada sonido de ambiente, de 0 a 1. */
   get sound() {
-    return { rain: this.levels.rain, wind: Math.abs(this.wind) };
+    const { levels, wind } = this;
+    return { rain: levels.rain, wind: Math.min(Math.abs(wind), 1), hurricane: getHurricane(wind) };
   }
 
   resize({ width, height }, groundY, horizonY) {
@@ -75,6 +74,7 @@ export class Weather {
     this.precipitation.resize(width, groundY);
     this.lightning.resize(width, horizonY);
     this.windLines.resize(width, groundY);
+    this.leaves.resize(width, groundY);
     this.fog.resize(width, height, groundY);
   }
 
@@ -86,6 +86,7 @@ export class Weather {
     this.surfaces.update(dt, levels);
     this.precipitation.update(dt, distance, levels, wind);
     this.windLines.update(dt, wind);
+    this.leaves.update(dt, getHurricane(wind));
     this.fog.update(dt, distance);
   }
 
@@ -113,6 +114,7 @@ export class Weather {
       waterGlint: mixColors(water, SNOW, 0.45),
     });
     for (const sheet of this.snowSheets) sheet.setColors(this.snowTones);
+    this.leaves.setColors(LEAVES.map((color) => toCss(lighting.apply(color, EXPOSURE))));
     this.fog.color = toCss(colors.mist);
   }
 
@@ -134,6 +136,7 @@ export class Weather {
   drawInFront(graphics) {
     this.precipitation.draw(graphics, true);
     this.precipitation.drawBlizzard(graphics);
+    this.leaves.draw(graphics);
     this.windLines.draw(graphics);
     this.fog.drawInFront(graphics, this.levels.fog);
   }

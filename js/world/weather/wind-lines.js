@@ -1,18 +1,20 @@
-import { pickRandom, randomBetween, wrap } from '../../core/math.js';
-import { getGale } from './wind.js';
+import { lerp, pickRandom, randomBetween, wrap } from '../../core/math.js';
+import { getGale, getHurricane } from './wind.js';
 
-/** Una línea por cada tantos píxeles de ancho con viento fuerte; con el normal se ve la mitad. */
-const SPACING = 15;
-const NORMAL_SHARE = 0.5;
-/** Velocidad en píxeles por segundo con el viento al máximo. */
+/** Una línea por cada tantos píxeles de ancho en un huracán, y parte que se ve con menos viento. */
+const SPACING = 6;
+const NORMAL_SHARE = 0.2;
+const STRONG_SHARE = 0.4;
+/** Velocidad en píxeles por segundo con viento fuerte. */
 const SPEED = 330;
 /** Viento a partir del cual se ven. */
 const MIN_WIND = 0.12;
 const COLOR = '#ffffff';
 /** Espacio que recorren fuera de la pantalla antes de volver a entrar. */
 const MARGIN = 60;
-/** Cuánto se alargan con viento fuerte. */
+/** Cuánto se alargan con viento fuerte y, además, en un huracán. */
 const GALE_STRETCH = 0.8;
+const HURRICANE_STRETCH = 0.9;
 /** Tramo de una línea ondulada, y altura de cada uno. */
 const WAVE_STEP = 6;
 const WAVE_HEIGHTS = [0, -1, -1, 0, 1, 1];
@@ -48,13 +50,15 @@ export class WindLines {
     const strength = Math.abs(this.wind);
     if (strength <= MIN_WIND) return;
     const gale = getGale(this.wind);
-    const count = this.lines.length * (NORMAL_SHARE + (1 - NORMAL_SHARE) * gale);
+    const hurricane = getHurricane(this.wind);
+    const count = this.lines.length * lerp(lerp(NORMAL_SHARE, STRONG_SHARE, gale), 1, hurricane);
+    const stretch = 1 + GALE_STRETCH * gale + HURRICANE_STRETCH * hurricane;
     const visibility = Math.min((strength - MIN_WIND) * 3, 1);
     for (let i = 0; i < count; i++) {
       const line = this.lines[i];
       // Aparece y se desvanece a lo largo de su vida.
       const alpha = visibility * line.alpha * Math.sin((line.age / line.life) * Math.PI);
-      graphics.faded(alpha, () => this.#drawLine(graphics, line, gale));
+      graphics.faded(alpha, () => this.#drawLine(graphics, line, gale, stretch));
     }
   }
 
@@ -71,10 +75,10 @@ export class WindLines {
     line.age = 0;
   }
 
-  #drawLine(graphics, { x, y, length, isThick, shape }, gale) {
+  #drawLine(graphics, { x, y, length, isThick, shape }, gale, stretch) {
     const side = Math.sign(this.wind);
     const left = Math.round(x) - MARGIN;
-    const width = Math.round(length * (1 + GALE_STRETCH * gale));
+    const width = Math.round(length * stretch);
     // Las líneas gruesas solo salen con viento fuerte.
     const height = isThick && gale > 0.5 ? 2 : 1;
     if (shape === 'wave') {

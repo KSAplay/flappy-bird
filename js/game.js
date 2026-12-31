@@ -1,3 +1,4 @@
+import { SILENCE } from './audio/ambience.js';
 import { AudioManager } from './audio/audio-manager.js';
 import { GameLoop } from './core/game-loop.js';
 import { Graphics } from './core/graphics.js';
@@ -12,8 +13,6 @@ import { createFonts } from './ui/fonts.js';
 import { NameInput } from './ui/name-input.js';
 import { RotateNotice } from './ui/rotate-notice.js';
 import { Background } from './world/background.js';
-
-const SILENCE = Object.freeze({ rain: 0, wind: 0 });
 
 /** Reúne los servicios que comparten las escenas y mueve el juego. */
 export class Game {

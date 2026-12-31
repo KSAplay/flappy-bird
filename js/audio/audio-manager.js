@@ -1,5 +1,5 @@
 import { GAME_OVER_SONG, GAME_SONGS } from '../data/songs.js';
-import { Ambience } from './ambience.js';
+import { Ambience, SILENCE } from './ambience.js';
 import { EFFECTS } from './effects.js';
 import { Music } from './music.js';
 
@@ -48,10 +48,10 @@ export class AudioManager {
     if (this.settings.vibration) navigator.vibrate?.(milliseconds);
   }
 
-  /** `ambience` indica cuánto suenan la lluvia y el viento, de 0 a 1. */
+  /** `ambience` indica cuánto suenan la lluvia, el viento y el huracán, de 0 a 1. */
   update(ambience) {
     if (this.context?.state !== 'running') return;
-    this.ambience.setLevels(this.settings.effects ? ambience : { rain: 0, wind: 0 });
+    this.ambience.setLevels(this.settings.effects ? ambience : SILENCE);
     const volume = this.settings.music ? MUSIC_VOLUME : 0;
     this.musicGain.gain.setTargetAtTime(volume, this.context.currentTime, MUSIC_FADE);
     if (this.settings.music) this.music.update();

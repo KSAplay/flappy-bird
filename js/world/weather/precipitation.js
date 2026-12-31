@@ -1,6 +1,6 @@
 import { lerp, randomBetween, wrap } from '../../core/math.js';
 import { Particles } from '../particles.js';
-import { getGale } from './wind.js';
+import { getGale, getHurricane } from './wind.js';
 
 /**
  * Lluvia y nieve, en dos planos: lejos, por detrás de las tuberías, y cerca, por delante.
@@ -8,6 +8,8 @@ import { getGale } from './wind.js';
  */
 const RAIN = Object.freeze({ area: 230, minSpeed: 210, maxSpeed: 270, windSpeed: 80 });
 const SNOW = Object.freeze({ area: 140, minSpeed: 20, maxSpeed: 42, windSpeed: 190, sway: 7 });
+/** Cuánto más arrastra la lluvia un huracán, además de soplar más fuerte. */
+const HURRICANE_DRIFT = 1.5;
 /** Parte de los copos que cae sin ventisca fuerte; con ella salen todos. */
 const CALM_FLAKES = 0.5;
 /** Con más viento que este los copos se estiran, y se tiende un velo blanco. */
@@ -50,6 +52,8 @@ export class Precipitation {
     this.blizzard = snow * getGale(wind);
     this.activeFlakes = Math.round(this.flakes.length * snow * lerp(CALM_FLAKES, 1, this.blizzard));
     this.wind = wind;
+    /** Velocidad horizontal de la lluvia, en píxeles por segundo. */
+    this.rainDrift = wind * RAIN.windSpeed * (1 + HURRICANE_DRIFT * getHurricane(wind));
     for (let i = 0; i < this.activeDrops; i++) this.#moveDrop(this.drops[i], dt, distance);
     for (let i = 0; i < this.activeFlakes; i++) this.#moveFlake(this.flakes[i], dt, distance);
     this.splashes.update(dt, distance);
@@ -88,7 +92,7 @@ export class Precipitation {
   #moveDrop(drop, dt, distance) {
     const depth = drop.isNear ? 1 : FAR_SCALE;
     drop.y += drop.speed * dt;
-    drop.x = wrap(drop.x + (this.wind * RAIN.windSpeed * dt - distance * 0.4) * depth, this.width);
+    drop.x = wrap(drop.x + (this.rainDrift * dt - distance * 0.4) * depth, this.width);
     if (drop.y < this.groundY) return;
     if (drop.isNear && Math.random() < SPLASH_CHANCE) this.#splash(drop.x);
     drop.y -= this.groundY + Math.random() * 20;
@@ -123,7 +127,7 @@ export class Precipitation {
     const pieces = isNear ? 3 : 2;
     for (let i = isNear ? 0 : 1; i < this.activeDrops; i += 2) {
       const { x, y, speed } = this.drops[i];
-      const slant = (this.wind * RAIN.windSpeed) / speed;
+      const slant = this.rainDrift / speed;
       const top = Math.round(y);
       for (let piece = 0; piece < pieces; piece++) {
         const offset = piece * DROP_PIECE;

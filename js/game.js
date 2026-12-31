@@ -17,7 +17,8 @@ const SILENCE = Object.freeze({ rain: 0, wind: 0 });
 
 /** Reúne los servicios que comparten las escenas y mueve el juego. */
 export class Game {
-  constructor({ canvas, nameForm, rotateNotice }, images) {
+  constructor({ canvas, nameForm, rotateNotice, loading }, images) {
+    this.loading = loading;
     this.save = new SaveData();
     this.settings = this.save.settings;
     this.audio = new AudioManager(this.settings);
@@ -78,6 +79,9 @@ export class Game {
       this.background.setDecor(this.save.decor);
       this.scenes.push(new ROUTES.menu(this));
       this.loop.start();
+      // Se pinta ya para que el paisaje sustituya a la pantalla de carga sin un parpadeo.
+      this.#draw();
+      this.loading.hidden = true;
     }
   }
 

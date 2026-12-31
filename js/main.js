@@ -10,6 +10,7 @@ async function main() {
       canvas: document.getElementById('game'),
       nameForm: document.getElementById('name-form'),
       rotateNotice: document.getElementById('rotate-notice'),
+      loading: document.getElementById('loading'),
     },
     images,
   );
@@ -17,7 +18,6 @@ async function main() {
 
 main().catch((error) => {
   console.error(error);
-  const message = document.getElementById('message');
-  message.textContent = 'No se pudo cargar el juego. Recarga la página para intentarlo de nuevo.';
-  message.hidden = false;
+  // Está en index.html, para que también avise si no se puede cargar este archivo.
+  window.showLoadError();
 });

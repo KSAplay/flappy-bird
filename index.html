@@ -16,10 +16,48 @@
     <link rel="apple-touch-icon" href="assets/icons/icono-180.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="css/styles.css" />
-    <script type="module" src="js/main.js"></script>
+
+    <!--
+      Va aquí y no en un archivo para que funcione aunque no se pueda descargar nada más. Basta con que falte un
+      módulo, por la conexión o por un bloqueador de anuncios, para que no arranque el juego.
+    -->
+    <script>
+      const LOAD_MESSAGES = {
+        es: {
+          loading: 'Cargando…',
+          error:
+            'No se pudo cargar el juego. Revisa tu conexión y, si usas un bloqueador de anuncios, desactívalo en esta página.',
+          retry: 'Reintentar',
+          file: 'Para jugar en local, ejecuta «npm start» y abre http://localhost:3000',
+        },
+        en: {
+          loading: 'Loading…',
+          error: 'The game could not be loaded. Check your connection and, if you use an ad blocker, turn it off for this page.',
+          retry: 'Try again',
+          file: 'To play locally, run “npm start” and open http://localhost:3000',
+        },
+      };
+      const loadMessages = navigator.language.startsWith('es') ? LOAD_MESSAGES.es : LOAD_MESSAGES.en;
+
+      function showLoadError() {
+        // Los módulos tampoco cargan al abrir el archivo con doble clic: se explica cómo hacerlo.
+        const isLocalFile = location.protocol === 'file:';
+        document.getElementById('loading').hidden = true;
+        document.getElementById('load-error').hidden = false;
+        document.querySelector('#load-error p').textContent = isLocalFile ? loadMessages.file : loadMessages.error;
+        document.querySelector('#load-error button').textContent = loadMessages.retry;
+      }
+    </script>
+    <script type="module" src="js/main.js" onerror="showLoadError()"></script>
   </head>
   <body>
     <canvas id="game" role="img" aria-label="Flappy Bird"></canvas>
+
+    <!-- Se ve hasta que el juego dibuja su primera imagen. -->
+    <div id="loading" role="status">
+      <span class="loading-bird"></span>
+      <span class="loading-bar"></span>
+    </div>
 
     <!-- Campo invisible sobre el lienzo para escribir el nombre de la clasificación. -->
     <form id="name-form" hidden>
@@ -31,16 +69,14 @@
       <p></p>
     </div>
 
-    <p id="message" class="notice" hidden></p>
+    <div id="load-error" class="notice" role="alert" hidden>
+      <p></p>
+      <button type="button" onclick="location.reload()"></button>
+    </div>
     <noscript><p class="notice">Este juego necesita JavaScript.</p></noscript>
 
-    <!-- Los módulos no cargan al abrir el archivo con doble clic: se avisa en lugar de dejar la página vacía. -->
     <script>
-      if (location.protocol === 'file:') {
-        const message = document.getElementById('message');
-        message.textContent = 'Para jugar en local, ejecuta «npm start» y abre http://localhost:3000';
-        message.hidden = false;
-      }
+      document.getElementById('loading').ariaLabel = loadMessages.loading;
     </script>
   </body>
 </html>

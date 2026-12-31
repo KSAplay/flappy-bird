@@ -2,7 +2,7 @@
 
 Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaScript puro. Al vuelo de siempre le suma un ciclo de día y noche, clima, viento, power-ups, monedas y una tienda con decoraciones.
 
-**[Jugar en el navegador](https://ksaplay.github.io/flappy-bird/)**
+**[Jugar en el navegador](https://ksaplay.github.io/flappy-bird/)** · [Cómo jugar](https://ksaplay.github.io/flappy-bird/como-jugar/) · [How to play](https://ksaplay.github.io/flappy-bird/how-to-play/)
 
 ![Cuatro momentos del juego en franjas, con el título encima: de día entre cerezos, al atardecer en la playa, de noche con linterna y farola, y en una ventisca entre pinos](docs/capturas/portada.png)
 
@@ -84,7 +84,10 @@ En estas partidas las monedas empiezan en 0, y ni ellas ni la puntuación se gua
 
 ```text
 ├── index.html          Página y lienzo
-├── css/                Estilos mínimos
+├── como-jugar/         Guía del juego en español
+├── how-to-play/        La misma guía en inglés
+├── sitemap.xml         Páginas que deben conocer los buscadores
+├── css/                Estilos del juego y de la guía
 ├── js/
 │   ├── main.js         Arranque
 │   ├── game.js         Une los servicios y las pantallas
@@ -97,7 +100,7 @@ En estas partidas las monedas empiezan en 0, y ni ellas ni la puntuación se gua
 │   ├── ui/             Botones, paneles, fuentes, marcador y cursor
 │   └── scenes/         Una clase por pantalla
 ├── assets/             Sprites e iconos
-├── docs/capturas/      Imágenes de este documento
+├── docs/capturas/      Imágenes de este documento y de la guía
 └── tools/              Servidor de desarrollo
 ```
 

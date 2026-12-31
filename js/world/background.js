@@ -54,7 +54,7 @@ export class Background {
     this.celestial.resize(view.width, horizonY);
     this.clouds.resize(view.width, this.groundY);
     this.stormClouds.resize(view.width, this.groundY);
-    this.weather.resize(view.width, this.groundY, horizonY);
+    this.weather.resize(view, this.groundY, horizonY);
     this.#refreshColors();
   }
 

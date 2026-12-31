@@ -64,12 +64,12 @@ export class Weather {
     return { rain: this.levels.rain, wind: Math.abs(this.wind) };
   }
 
-  resize(width, groundY, horizonY) {
+  resize({ width, height }, groundY, horizonY) {
     this.horizonY = horizonY;
     this.precipitation.resize(width, groundY);
     this.lightning.resize(width, horizonY);
     this.windLines.resize(width, groundY);
-    this.fog.resize(width, groundY);
+    this.fog.resize(width, height, groundY);
   }
 
   /** `distance` es lo que ha avanzado el suelo. */
@@ -109,7 +109,7 @@ export class Weather {
 
   /** Lo que queda detrás de las tuberías. */
   drawBehind(graphics) {
-    this.fog.draw(graphics, this.levels.fog);
+    this.fog.drawBehind(graphics, this.levels.fog);
     this.precipitation.draw(graphics, false);
     this.lightning.drawFlash(graphics, this.precipitation.groundY);
   }
@@ -119,5 +119,6 @@ export class Weather {
     this.precipitation.draw(graphics, true);
     this.precipitation.drawBlizzard(graphics);
     this.windLines.draw(graphics);
+    this.fog.drawInFront(graphics, this.levels.fog);
   }
 }

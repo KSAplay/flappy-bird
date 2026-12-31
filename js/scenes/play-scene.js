@@ -122,8 +122,7 @@ export class PlayScene extends Scene {
   draw(graphics) {
     const { game, world } = this;
     const { view } = game;
-    game.background.drawScenery(graphics);
-    world.draw(graphics, view);
+    this.#drawWorld(graphics);
 
     this.drawOnGround(graphics, () => this.gapHint.draw(graphics, this.#rightEdge));
     // En pausa se ocultan las instrucciones para que no se mezclen con su menú.
@@ -199,7 +198,18 @@ export class PlayScene extends Scene {
     this.landedTime += dt;
     if (this.isFinished || this.landedTime < GAME_OVER_DELAY) return;
     this.isFinished = true;
-    this.game.scenes.push(new GameOverScene(this.game, this.world.score, { isTest: this.isTest }));
+    this.game.scenes.push(
+      new GameOverScene(this.game, this.world.score, {
+        isTest: this.isTest,
+        drawWorld: (graphics) => this.#drawWorld(graphics),
+      }),
+    );
+  }
+
+  /** La partida sin nada de la interfaz. */
+  #drawWorld(graphics) {
+    this.game.background.drawScenery(graphics);
+    this.world.draw(graphics, this.game.view);
   }
 
   #drawTutorial(graphics) {

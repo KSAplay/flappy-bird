@@ -1,8 +1,10 @@
 import { DESIGN, MEDALS } from '../config.js';
+import { exportImage } from '../core/image-export.js';
 import { clamp } from '../core/math.js';
-import { FLAT_TAGS, SPRITES } from '../data/sprites.js';
-import { COLORS } from '../data/colors.js';
-import { createButtonRow } from '../ui/button.js';
+import { SPRITES } from '../data/sprites.js';
+import { Button, chooseTextButton, createButtonRow } from '../ui/button.js';
+import { drawResultPanel, MEDAL_POSITION } from '../ui/result-panel.js';
+import { createScoreCard } from '../ui/score-card.js';
 import { drawTitle } from '../ui/title.js';
 import { Sparkles } from '../world/sparkles.js';
 import { NameScene } from './name-scene.js';
@@ -10,16 +12,10 @@ import { Scene } from './scene.js';
 
 const TITLE_Y = 39;
 const PANEL = { x: 16, y: 101 };
-const MEDAL = { x: 61, y: 121 };
-const NEW_TAG = { x: 58, y: 141 };
-const BUTTONS_Y = 219;
-/** Centro de cada columna del panel y altura de sus textos. */
-const SCORE_X = 39.5;
-const BEST_X = 106.5;
-const MEDAL_X = 73;
-const LABEL_Y = 118;
-const MEDAL_LABEL_Y = 112;
-const NUMBER_Y = 127;
+const BUTTONS_Y = 215;
+const SHARE_BUTTON_Y = 236;
+/** Segundos que se ve en el botón de compartir si la imagen se ha copiado. */
+const SHARE_STATUS_TIME = 2.5;
 
 /** Momentos de la animación, en segundos desde que se abre. */
 const PANEL_START = 0.25;
@@ -32,10 +28,18 @@ const SPARKLE_INTERVAL = 0.55;
 export class GameOverScene extends Scene {
   isOpaque = false;
 
-  /** Con `isTest`, la puntuación no cuenta: ni récord ni clasificación. */
-  constructor(game, score, { isTest }) {
+  /**
+   * Con `isTest`, la puntuación no cuenta: ni récord, ni clasificación, ni se puede compartir.
+   * `drawWorld(graphics)` dibuja la partida terminada.
+   */
+  constructor(game, score, { isTest, drawWorld }) {
     super(game);
     const { save } = game;
+    this.drawWorld = drawWorld;
+    this.canShare = !isTest;
+    /** Texto del botón de compartir, por su nombre en texts.share, y segundos hasta que vuelve al normal. */
+    this.shareStatus = 'ready';
+    this.shareStatusTime = 0;
     this.score = score;
     this.previousBest = save.best;
     this.isRecord = !isTest && score > save.best;
@@ -58,7 +62,7 @@ export class GameOverScene extends Scene {
     if (this.time < BUTTONS_START) return [];
     const { game } = this;
     const { texts } = game;
-    return createButtonRow(
+    const buttons = createButtonRow(
       game.fonts.text,
       [
         { text: texts.home, onPress: () => game.goTo('menu') },
@@ -66,6 +70,20 @@ export class GameOverScene extends Scene {
       ],
       this.atGround(DESIGN.WIDTH / 2, BUTTONS_Y),
     );
+    return this.canShare ? [...buttons, this.#createShareButton()] : buttons;
+  }
+
+  /** Tiene siempre el mismo ancho, aunque cambie su texto. */
+  #createShareButton() {
+    const { fonts, texts } = this.game;
+    const widths = Object.values(texts.share).map((text) => fonts.text.measure(text));
+    const states = chooseTextButton(Math.max(...widths));
+    return new Button({
+      ...this.atGround((DESIGN.WIDTH - states.normal.w) / 2, SHARE_BUTTON_Y),
+      states,
+      label: texts.share[this.shareStatus],
+      onPress: () => this.#share(),
+    });
   }
 
   /** La tecla de confirmar repite partida, que es lo más habitual. */
@@ -86,6 +104,7 @@ export class GameOverScene extends Scene {
     if (reached(COUNT_END)) this.#revealResult();
     if (reached(BUTTONS_START)) this.#finishAnimation();
     this.#updateSparkles(dt);
+    this.#updateShareStatus(dt);
   }
 
   draw(graphics) {
@@ -99,7 +118,8 @@ export class GameOverScene extends Scene {
       // El panel sube desde fuera de la pantalla y frena al llegar.
       const remaining = (1 - Math.min(progress, 1)) ** 3;
       const { left, middle, height } = this.game.view;
-      graphics.translated(left, middle + remaining * height, () => this.#drawPanel(graphics));
+      const y = PANEL.y + middle + remaining * height;
+      graphics.translated(left + PANEL.x, y, () => this.#drawPanel(graphics));
     }
     // Mientras se escribe el nombre, los botones no responden: se ocultan.
     if (this.game.scenes.current === this) this.drawButtons(graphics);
@@ -118,6 +138,33 @@ export class GameOverScene extends Scene {
     }
   }
 
+  /** Copia una imagen vertical con el resultado y la dirección del juego. */
+  async #share() {
+    const card = createScoreCard(this.game, this.#getResult(), this.drawWorld);
+    try {
+      this.shareStatus = await exportImage(card, `flappy-bird-${this.score}.png`);
+    } catch (error) {
+      console.error(error);
+      this.shareStatus = 'failed';
+    }
+    this.shareStatusTime = SHARE_STATUS_TIME;
+    this.refresh();
+  }
+
+  #updateShareStatus(dt) {
+    if (this.shareStatusTime === 0) return;
+    this.shareStatusTime = Math.max(0, this.shareStatusTime - dt);
+    if (this.shareStatusTime > 0) return;
+    this.shareStatus = 'ready';
+    this.refresh();
+  }
+
+  /** Lo que enseña el panel cuando acaba la animación. */
+  #getResult() {
+    const { score, medal, isRecord } = this;
+    return { score, medal, isRecord, best: isRecord ? score : this.previousBest };
+  }
+
   #updateSparkles(dt) {
     this.sparkles.update(dt);
     if (!this.medal || this.time < COUNT_END) return;
@@ -125,35 +172,17 @@ export class GameOverScene extends Scene {
     if (this.sparkleTimer < SPARKLE_INTERVAL) return;
     this.sparkleTimer = 0;
     const { w } = SPRITES[this.medal.sprite];
-    this.sparkles.add('white', MEDAL.x + 3 + Math.random() * (w - 6), MEDAL.y + 3 + Math.random() * (w - 6));
+    const { x, y } = MEDAL_POSITION;
+    this.sparkles.add('white', x + 3 + Math.random() * (w - 6), y + 3 + Math.random() * (w - 6));
   }
 
   #drawPanel(graphics) {
-    const { fonts, texts } = this.game;
-    const label = { color: COLORS.LABEL, shadow: COLORS.SAND_LIGHT, align: 'center' };
-    const isRevealed = this.time >= COUNT_END;
     const counted = clamp((this.time - PANEL_END) / (COUNT_END - PANEL_END), 0, 1);
-    const best = isRevealed && this.isRecord ? this.score : this.previousBest;
-
-    graphics.sprite(SPRITES.panelScore, PANEL.x, PANEL.y);
-    fonts.text.draw(graphics, texts.score, SCORE_X, LABEL_Y, label);
-    fonts.text.draw(graphics, texts.medal, MEDAL_X, MEDAL_LABEL_Y, label);
-    fonts.text.draw(graphics, texts.best, BEST_X, LABEL_Y, label);
-    fonts.score.draw(graphics, String(Math.round(this.score * counted)), SCORE_X, NUMBER_Y, { align: 'center' });
-    fonts.score.draw(graphics, String(best), BEST_X, NUMBER_Y, { align: 'center' });
-
-    if (isRevealed && this.medal) {
-      graphics.sprite(SPRITES[this.medal.sprite], MEDAL.x, MEDAL.y);
-      this.sparkles.draw(graphics);
-    }
-    if (isRevealed && this.isRecord) this.#drawNewTag(graphics);
-  }
-
-  #drawNewTag(graphics) {
-    const { fonts, texts } = this.game;
-    const tag = FLAT_TAGS.find(({ w }) => w >= fonts.text.measure(texts.new) + 2);
-    const centerX = NEW_TAG.x + 14;
-    graphics.sprite(tag, centerX - tag.w / 2, NEW_TAG.y);
-    fonts.text.draw(graphics, texts.new, centerX, NEW_TAG.y + 1, { color: COLORS.WHITE, align: 'center' });
+    const isRevealed = this.time >= COUNT_END;
+    const result = isRevealed
+      ? this.#getResult()
+      : { score: Math.round(this.score * counted), best: this.previousBest };
+    drawResultPanel(graphics, this.game, result);
+    if (isRevealed && this.medal) this.sparkles.draw(graphics);
   }
 }

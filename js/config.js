@@ -5,6 +5,8 @@
 
 /** Página del proyecto, a la que llevan los botones de las esquinas del menú. */
 export const REPOSITORY_URL = 'https://github.com/KSAplay/flappy-bird';
+/** Dirección para jugar, que sale en la imagen de la puntuación. */
+export const GAME_URL = 'https://ksaplay.github.io/flappy-bird/';
 
 /** Pantalla base sobre la que están diseñadas todas las posiciones. */
 export const DESIGN = Object.freeze({

@@ -120,8 +120,13 @@ export const UMBRELLA = Object.freeze({
   WIND_SHELTER: 0.5,
 });
 
-/** Segundos sin adornos en el fondo antes de que salga otro, y espera del que se acaba de elegir. */
-export const SCENERY_TIMES = Object.freeze({ INTERVAL: [15, 30], FEATURED: 1 });
+export const SCENERY = Object.freeze({
+  /** Segundos sin adornos en el fondo antes de que salga otro, y espera del que se acaba de elegir. */
+  INTERVAL: [15, 30],
+  FEATURED_DELAY: 1,
+  /** Distancia mínima entre dos farolas de noche: en un móvil siempre hay una cerca. */
+  STREET_LAMP_DISTANCE: 130,
+});
 
 /** Medallas de menor a mayor. `sprite` es su nombre en data/sprites.js. */
 export const MEDALS = Object.freeze([

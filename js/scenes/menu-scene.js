@@ -35,11 +35,12 @@ export class MenuScene extends Scene {
     const { background } = this.game;
     background.update(dt, DIFFICULTY.START_SPEED);
     this.bird.hover(dt);
-    this.bird.outfit.update(dt, background.weather);
+    this.bird.outfit.update(dt, background);
   }
 
   draw(graphics) {
-    this.drawBackground(graphics);
+    const { left, middle } = this.game.view;
+    this.drawBackground(graphics, (lights) => this.bird.addLight(lights, left, middle));
     this.drawInMiddle(graphics, () => {
       drawTitle(graphics, this.game.texts.titles.home, 35);
       this.bird.draw(graphics);

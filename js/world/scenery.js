@@ -1,21 +1,18 @@
 import { LAMP_GLASS, SCENERY_SHEET } from '../art/scenery.js';
-import { DESIGN, SCENERY_TIMES } from '../config.js';
+import { DESIGN, SCENERY } from '../config.js';
 import { pickRandom, randomBetween } from '../core/math.js';
+import { cropSprite } from '../core/pixel-art.js';
 
 const SPRITES = SCENERY_SHEET.getSpritesFor('worldScenery');
 /** Cristal con sus colores originales, para la farola encendida. */
-const LIT_GLASS = Object.freeze({
-  ...SCENERY_SHEET.sprites.lamp,
-  ...LAMP_GLASS,
-  x: SCENERY_SHEET.sprites.lamp.x + LAMP_GLASS.x,
-});
+const LIT_GLASS = cropSprite(SCENERY_SHEET.sprites.lamp, LAMP_GLASS);
 
 /** Parte de la velocidad del suelo a la que se mueve cada plano. */
 const PARALLAX = Object.freeze({ sky: 0.07, sea: 0.11, ground: 1 });
 /** Línea de flotación de los barcos respecto al suelo. */
 const WATERLINE = 181 - DESIGN.GROUND_Y;
-/** Espacio libre a cada lado de una farola entre dos tuberías. */
-const LAMP_MARGIN = 4;
+/** Espacio libre a cada lado de una farola o un banco entre dos tuberías. */
+const GROUND_MARGIN = 4;
 /** Segundos por aleteo de las gaviotas, y su formación en uve. */
 const GULL_FLAP_TIME = 0.28;
 const FLOCK = Object.freeze([
@@ -42,6 +39,13 @@ const TYPES = Object.freeze({
       if (lightLevel <= 0) return;
       graphics.faded(lightLevel, () => graphics.sprite(LIT_GLASS, x + LAMP_GLASS.x, y + LAMP_GLASS.y));
     },
+  },
+  bench: {
+    layer: 'ground',
+    speed: 0,
+    width: SPRITES.bench.w,
+    chooseY: (groundY) => groundY - SPRITES.bench.h + 1,
+    draw: (graphics, { x, y }) => graphics.sprite(SPRITES.bench, x, y),
   },
   boats: {
     layer: 'sea',
@@ -80,6 +84,8 @@ const TYPES = Object.freeze({
 /**
  * Adornos del fondo elegidos en la tienda. Aparecen por la derecha, de uno en uno y de vez en
  * cuando: hasta que no sale de la pantalla el último, no empieza a contar el siguiente.
+ *
+ * Las farolas son una excepción: de noche forman una calle y salen a distancias regulares.
  */
 export class Scenery {
   constructor() {
@@ -89,8 +95,8 @@ export class Scenery {
     this.lightLevel = 0;
     /** Adorno que hay que enseñar cuanto antes, porque se acaba de elegir. */
     this.featured = null;
-    /** Farola que espera un espacio libre entre dos tuberías. */
-    this.isLampPending = false;
+    /** Farola o banco que espera un espacio libre entre dos tuberías, o null. */
+    this.waiting = null;
     this.#restartTimer();
   }
 
@@ -106,12 +112,12 @@ export class Scenery {
   setExtras(extras, featured = null) {
     this.extras = extras;
     this.items = this.items.filter(({ type }) => extras.includes(type));
-    this.isLampPending &&= extras.includes('lamp');
+    if (!extras.includes(this.waiting)) this.waiting = null;
     this.featured = featured;
-    if (featured) this.timeUntilNext = SCENERY_TIMES.FEATURED;
+    if (featured) this.timeUntilNext = SCENERY.FEATURED_DELAY;
   }
 
-  /** Con tuberías (`hasPipes`), las farolas esperan a que offerSpace les dé un sitio. */
+  /** Con tuberías (`hasPipes`), lo que va en el suelo espera a que offerSpace le dé un sitio. */
   update(dt, distance, hasPipes) {
     for (const item of this.items) {
       const { layer, speed } = TYPES[item.type];
@@ -119,21 +125,17 @@ export class Scenery {
       item.x -= distance * PARALLAX[layer] + speed * dt;
     }
     this.items = this.items.filter(({ type, x }) => x + TYPES[type].width > 0);
+    if (!hasPipes && distance > 0) this.#useGround(this.width);
 
-    if (this.isLampPending) {
-      if (!hasPipes && distance > 0) this.#add('lamp', this.width);
-    } else if (this.items.length === 0 || this.featured) {
-      this.timeUntilNext -= dt;
-      if (this.timeUntilNext <= 0) this.#addNext();
-    }
+    const isAlone = this.items.every(({ isStreetLamp }) => isStreetLamp);
+    if (this.waiting || !(isAlone || this.featured)) return;
+    this.timeUntilNext -= dt;
+    if (this.timeUntilNext <= 0) this.#addNext();
   }
 
-  /** Avisa de un espacio entre tuberías, de `start` a `end`, por si hay una farola esperando. */
+  /** Avisa de un espacio entre tuberías, de `start` a `end`, por si hay algo esperando. */
   offerSpace(start, end) {
-    const { width } = TYPES.lamp;
-    const isOutside = start >= this.width;
-    if (!this.isLampPending || !isOutside || end - start < width + LAMP_MARGIN * 2) return;
-    this.#add('lamp', start + Math.round((end - start - width) / 2));
+    if (start >= this.width) this.#useGround(start, end - start);
   }
 
   /** `layer` es 'sky', 'sea' o 'ground'. */
@@ -146,25 +148,53 @@ export class Scenery {
 
   addLights(lights) {
     for (const { type, x, y } of this.items) {
-      if (type === 'lamp') lights.addGlow(x + LAMP_GLASS.x + LAMP_GLASS.w / 2, y + LAMP_GLASS.y + LAMP_GLASS.h / 2);
+      if (type === 'lamp') lights.addLamp(x + LAMP_GLASS.x + LAMP_GLASS.w / 2, y + LAMP_GLASS.y + LAMP_GLASS.h / 2);
     }
   }
 
+  /** De noche salen farolas seguidas, aunque haya otros adornos. */
+  get #isStreetLit() {
+    return this.lightLevel > 0 && this.extras.includes('lamp');
+  }
+
+  /** Coloca en el suelo, desde `x`, lo que esté esperando o una farola de la calle. */
+  #useGround(x, room = Infinity) {
+    const type = this.waiting ?? (this.#needsStreetLamp(x) ? 'lamp' : null);
+    if (!type || room < TYPES[type].width + GROUND_MARGIN * 2 || !this.#isGroundFree(x)) return;
+    const shift = Number.isFinite(room) ? Math.round((room - TYPES[type].width) / 2) : 0;
+    this.#add(type, x + shift, !this.waiting);
+    this.waiting = null;
+  }
+
+  #isGroundFree(x) {
+    return this.items.every((item) => {
+      const { layer, width } = TYPES[item.type];
+      return layer !== 'ground' || item.x + width + GROUND_MARGIN <= x;
+    });
+  }
+
+  #needsStreetLamp(x) {
+    if (!this.#isStreetLit) return false;
+    const last = this.items.findLast(({ type }) => type === 'lamp');
+    return !last || x - last.x >= SCENERY.STREET_LAMP_DISTANCE;
+  }
+
   #addNext() {
-    const type = this.featured ?? pickRandom(this.extras);
+    // De noche las farolas ya salen por su cuenta.
+    const choices = this.#isStreetLit ? this.extras.filter((type) => type !== 'lamp') : this.extras;
+    const type = this.featured ?? pickRandom(choices);
     this.featured = null;
-    if (type === 'lamp') this.isLampPending = true;
+    if (type && TYPES[type].layer === 'ground') this.waiting = type;
     else if (type) this.#add(type, this.width);
     this.#restartTimer();
   }
 
-  #add(type, x) {
-    if (type === 'lamp') this.isLampPending = false;
+  #add(type, x, isStreetLamp = false) {
     const y = Math.round(TYPES[type].chooseY(this.groundY));
-    this.items.push({ type, x, y, time: 0, isVariant: Math.random() < 0.5 });
+    this.items.push({ type, x, y, time: 0, isVariant: Math.random() < 0.5, isStreetLamp });
   }
 
   #restartTimer() {
-    this.timeUntilNext = randomBetween(...SCENERY_TIMES.INTERVAL);
+    this.timeUntilNext = randomBetween(...SCENERY.INTERVAL);
   }
 }

@@ -87,6 +87,21 @@ export const ACCESSORIES = Object.freeze({
     palette: { g: '#ffd23f', l: '#fff4b0', r: '#e8443a', b: '#4aa8ff' },
     rows: ['o....o....o', 'oo..ogo..oo', 'ogo.ogo.ogo', 'oglogggoglo', 'ogggggggggo', 'ogrggbggrgo', '.ooooooooo.'],
   },
+  helmet: {
+    x: 3,
+    y: -5,
+    tone: '#a87410',
+    palette: { y: '#f5b82e', l: '#ffe58a', d: '#cf8f1c', k: '#6a6478', w: '#fffbe0', g: '#ffe27a' },
+    rows: [
+      '....ooooo.....',
+      '..oollyyyoo...',
+      '.ollyyyyyyoooo',
+      '.olyyyyyyokwwo',
+      '.oyyyyyyyokwgo',
+      'odddddddddoooo',
+      '.oooooooooo...',
+    ],
+  },
 
   // Ojos
   glasses: {
@@ -146,6 +161,9 @@ export const ACCESSORIES = Object.freeze({
     gores: ['#e8443a', '#ff9a2e', '#ffd93f', '#58c24a', '#3f8fe8', '#8a55d0'],
   }),
 });
+
+/** Cristal de la linterna dentro del dibujo del casco: de su centro sale la luz. */
+export const HELMET_GLASS = Object.freeze({ x: 11, y: 3, w: 2, h: 2 });
 
 export const ACCESSORY_SHEET = new ArtSheet('accessories', ACCESSORIES);
 

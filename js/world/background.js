@@ -69,7 +69,7 @@ export class Background {
     this.#refreshColors();
   }
 
-  /** Ofrece a las farolas el espacio entre dos tuberías, en coordenadas del diseño. */
+  /** Ofrece a las farolas y los bancos el espacio entre dos tuberías, en coordenadas del diseño. */
   offerSpace(start, end) {
     this.scenery.offerSpace(start + this.view.left, end + this.view.left);
   }

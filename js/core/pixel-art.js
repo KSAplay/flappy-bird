@@ -86,6 +86,11 @@ export class ArtSheet {
   }
 }
 
+/** Parte de un sprite: `area` ({ x, y, w, h }) va respecto a su esquina superior izquierda. */
+export function cropSprite(sprite, { x, y, w, h }) {
+  return Object.freeze({ sheet: sprite.sheet, x: sprite.x + x, y: sprite.y + y, w, h });
+}
+
 /** Números al azar que se repiten siempre igual, para que un dibujo no cambie entre partidas. */
 export function createRandom(seed) {
   let state = seed;

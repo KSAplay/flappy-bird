@@ -90,7 +90,7 @@ export class World {
       this.particles.draw(graphics);
       this.sparkles.draw(graphics);
     });
-    this.pipes.addLights(background.nightLights, edges, view);
+    bird.addLight(background.nightLights, view.left, view.top);
     background.drawLights(graphics);
     this.weather.drawInFront(graphics);
   }
@@ -198,9 +198,9 @@ export class World {
 
   /** Agua y nieve sobre el pájaro y las tuberías. */
   #updateWeatherEffects(dt, edges) {
-    const { bird, particles, pipes, weather } = this;
+    const { background, bird, particles, pipes, weather } = this;
     particles.update(dt, this.speed * dt);
-    bird.outfit.update(dt, weather);
+    bird.outfit.update(dt, background);
     bird.coating.update(dt, bird, weather, particles);
     this.pipeWater.update(dt, pipes.getWhole(edges.left, edges.right), {
       rain: weather.levels.rain,

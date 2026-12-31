@@ -11,8 +11,6 @@ const BODY_INSET = 1;
  * lo que avanzan durante la antelación con la que se avisa de su hueco.
  */
 const SPAWN_MARGIN = 20;
-/** Los haces de luz son más anchos que su tubería: se dibujan aunque ella no se vea. */
-const LIGHT_MARGIN = 40;
 /** Holgura al pasar junto a una tubería por el camino del centro. */
 const PATH_MARGIN = 3;
 /** Parte del salto máximo que se permite aunque las parejas estén pegadas. */
@@ -122,17 +120,6 @@ export class PipeField {
       this.#drawBottomPipe(graphics, pair.x, gapTop + PIPES.GAP);
       graphics.sprite(surfaces.pipeSprite, pair.x, gapTop + PIPES.GAP + surfaces.pipeOffset);
     }
-  }
-
-  /** Enciende un haz en la boca de cada tubería de arriba. `left` y `top` pasan a coordenadas de la vista. */
-  addLights(lights, edges, { left, top }) {
-    if (lights.level <= 0) return;
-    this.pairs.forEach(({ x, center, broken }, i) => {
-      if (broken.top) return;
-      if (x > edges.right + LIGHT_MARGIN || x + PIPES.WIDTH < edges.left - LIGHT_MARGIN) return;
-      const room = Math.min(x - (this.pairs[i - 1]?.x ?? -Infinity), (this.pairs[i + 1]?.x ?? Infinity) - x);
-      lights.addCone(x + PIPES.WIDTH / 2 + left, Math.round(center - PIPES.GAP / 2) + top, room);
-    });
   }
 
   drawShadows(graphics, light) {

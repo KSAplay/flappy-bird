@@ -1,6 +1,7 @@
-import { ACCESSORIES, ACCESSORY_SHEET } from '../art/accessories.js';
+import { ACCESSORIES, ACCESSORY_SHEET, HELMET_GLASS } from '../art/accessories.js';
 import { BIRD, UMBRELLA } from '../config.js';
 import { approach, clamp } from '../core/math.js';
+import { cropSprite } from '../core/pixel-art.js';
 
 const WORLD_SPRITES = ACCESSORY_SHEET.getSpritesFor('worldAccessories');
 /** Orden en que se dibujan sobre el pájaro. */
@@ -9,13 +10,24 @@ const LAYERS = Object.freeze(['neck', 'eyes', 'head']);
 const UMBRELLA_TILT = 0.3;
 const UMBRELLA_WIND_TILT = 12;
 
+/** Cristal del casco con sus colores originales, para dibujarlo encendido. */
+const LIT_GLASS = cropSprite(ACCESSORY_SHEET.sprites.helmet, HELMET_GLASS);
+/** Esquina y centro del cristal respecto al centro del pájaro. */
+const GLASS_X = ACCESSORIES.helmet.x + HELMET_GLASS.x - BIRD.WIDTH / 2;
+const GLASS_Y = ACCESSORIES.helmet.y + HELMET_GLASS.y - BIRD.HEIGHT / 2;
+const LAMP_X = GLASS_X + HELMET_GLASS.w / 2;
+const LAMP_Y = GLASS_Y + HELMET_GLASS.h / 2;
+
 /** Dibuja un accesorio en su sitio, con el origen en el centro del pájaro. */
 export function drawAccessory(graphics, name, sprites = ACCESSORY_SHEET.sprites) {
   const { x, y, alpha = 1 } = ACCESSORIES[name];
   graphics.faded(alpha, () => graphics.sprite(sprites[name], x - BIRD.WIDTH / 2, y - BIRD.HEIGHT / 2));
 }
 
-/** Accesorios que lleva puestos el pájaro. La sombrilla se abre sola cuando llueve o nieva. */
+/**
+ * Accesorios que lleva puestos el pájaro. La sombrilla se abre sola cuando llueve o nieva,
+ * y la linterna del casco se enciende al oscurecer.
+ */
 export class BirdOutfit {
   /** `items` son los nombres de cada tipo, o null: { head, eyes, neck, umbrella }. */
   constructor(items = {}) {
@@ -23,6 +35,8 @@ export class BirdOutfit {
     /** Cuánto está abierta la sombrilla, de 0 a 1. */
     this.umbrellaOpening = 0;
     this.wind = 0;
+    /** Cuánto luce la linterna, de 0 a 1. */
+    this.lampLevel = 0;
   }
 
   /** Parte de la lluvia, la nieve y el viento que llega al pájaro. */
@@ -30,8 +44,9 @@ export class BirdOutfit {
     return { water: 1 - this.umbrellaOpening, wind: 1 - this.umbrellaOpening * UMBRELLA.WIND_SHELTER };
   }
 
-  /** `weather` es una instancia de Weather. */
-  update(dt, weather) {
+  /** `background` es una instancia de Background: da el clima y la oscuridad. */
+  update(dt, { weather, nightLights }) {
+    this.lampLevel = nightLights.level;
     if (!this.items.umbrella) return;
     const { rain, snow } = weather.levels;
     const isNeeded = Math.max(rain, snow) > UMBRELLA.MIN_LEVEL;
@@ -53,5 +68,21 @@ export class BirdOutfit {
     for (const layer of LAYERS) {
       if (this.items[layer]) drawAccessory(graphics, this.items[layer], WORLD_SPRITES);
     }
+    if (this.#hasLampOn()) {
+      graphics.faded(this.lampLevel, () => graphics.sprite(LIT_GLASS, GLASS_X, GLASS_Y));
+    }
+  }
+
+  /** Añade el haz de la linterna, que sigue al pájaro y su giro. `left` y `top` pasan a la vista. */
+  addLight(lights, bird, { angle, left, top }) {
+    if (!this.#hasLampOn()) return;
+    const radians = (-angle * Math.PI) / 180;
+    const x = LAMP_X * Math.cos(radians) - LAMP_Y * Math.sin(radians);
+    const y = LAMP_X * Math.sin(radians) + LAMP_Y * Math.cos(radians);
+    lights.addBeam(bird.x + x * bird.size + left, bird.y + y * bird.size + top, -angle);
+  }
+
+  #hasLampOn() {
+    return this.items.head === 'helmet' && this.lampLevel > 0;
   }
 }

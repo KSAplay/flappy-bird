@@ -34,9 +34,10 @@ export const LAMP_GLASS = Object.freeze({ x: 2, y: 3, w: 5, h: 3 });
 export const SCENERY = Object.freeze({
   lamp: {
     tone: '#3a3a4a',
-    palette: { k: '#4a4a5c', l: '#fff6c9', y: '#ffd76a', b: '#b9783f', d: '#8f5a2c' },
-    rows: createLampRows(),
+    palette: { k: '#4a4a5c', l: '#fff6c9', y: '#ffd76a' },
+    rows: [...LAMP, ...Array(LAMP_HEIGHT - LAMP.length - LAMP_BASE.length).fill(LAMP_POST), ...LAMP_BASE],
   },
+  bench: { tone: '#7d4f2b', palette: { k: '#4a4a5c', b: '#b9783f', d: '#8f5a2c' }, rows: BENCH },
   sailboat: {
     tone: '#7d4f2b',
     palette: { w: '#ffffff', r: '#ff7a5c', b: '#b9783f', d: '#7d4f2b' },
@@ -131,11 +132,3 @@ export const SCENERY = Object.freeze({
 });
 
 export const SCENERY_SHEET = new ArtSheet('scenery', SCENERY);
-
-/** Farola a la izquierda y banco a su lado, apoyados en la misma línea. */
-function createLampRows() {
-  const post = Array(LAMP_HEIGHT - LAMP.length - LAMP_BASE.length).fill(LAMP_POST);
-  const lamp = [...LAMP, ...post, ...LAMP_BASE];
-  const empty = '.'.repeat(BENCH[0].length);
-  return lamp.map((row, y) => `${row}.${BENCH[y - (LAMP_HEIGHT - BENCH.length)] ?? empty}`);
-}

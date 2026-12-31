@@ -13,7 +13,8 @@ const BUSHES_CROP_X = 0;
 const { sprites } = SCENERY_SHEET;
 /** Dibujos que enseñan cada adorno del fondo, con su posición dentro de la muestra. */
 const EXTRA_SAMPLES = Object.freeze({
-  lamp: [{ sprite: sprites.lamp, x: 0, y: 0 }],
+  lamp: [{ sprite: sprites.lamp, x: 11, y: 1 }],
+  bench: [{ sprite: sprites.bench, x: 6, y: 16 }],
   boats: [{ sprite: sprites.sailboat, x: 3, y: 9 }],
   birds: [
     { sprite: sprites.gullUp, x: 3, y: 9 },

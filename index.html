@@ -6,8 +6,47 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
-    <title>Flappy Bird</title>
-    <meta name="description" content="El clásico Flappy Bird en pixel art, con ciclo de día y noche, clima, power-ups y tienda." />
+    <title>Flappy Bird online gratis: pixel art con clima y tienda</title>
+    <meta
+      name="description"
+      content="Juega gratis a Flappy Bird en el navegador, en móvil o PC y sin descargas. En pixel art, con día y noche, tormentas, huracanes, power-ups, monedas y tienda."
+    />
+    <link rel="canonical" href="https://ksaplay.github.io/flappy-bird/" />
+
+    <!-- Vista previa al enviar el enlace por un chat o una red. La imagen necesita la dirección completa. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Flappy Bird online gratis: pixel art con clima y tienda" />
+    <meta property="og:description" content="Vuela entre tuberías de día, de noche y en plena tormenta. Gratis y sin descargas." />
+    <meta property="og:url" content="https://ksaplay.github.io/flappy-bird/" />
+    <meta property="og:image" content="https://ksaplay.github.io/flappy-bird/docs/capturas/vista-previa.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Flappy Bird en pixel art: de día, al atardecer, de noche y con ventisca" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Ficha del juego para los buscadores (schema.org). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "Flappy Bird",
+        "url": "https://ksaplay.github.io/flappy-bird/",
+        "description": "Versión de aficionado de Flappy Bird en pixel art, con ciclo de día y noche, clima, viento, power-ups, monedas y tienda.",
+        "image": "https://ksaplay.github.io/flappy-bird/docs/capturas/vista-previa.png",
+        "inLanguage": ["es", "en"],
+        "genre": "Arcade",
+        "playMode": "https://schema.org/SinglePlayer",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Cualquiera con navegador web",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": 0, "priceCurrency": "EUR" },
+        "author": { "@type": "Organization", "name": "KSA Studios", "url": "https://github.com/KSAplay" },
+        "sameAs": "https://github.com/KSAplay/flappy-bird"
+      }
+    </script>
+
     <meta name="theme-color" content="#66dbff" />
 
     <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
@@ -51,7 +90,25 @@
     <script type="module" src="js/main.js" onerror="showLoadError()"></script>
   </head>
   <body>
-    <canvas id="game" role="img" aria-label="Flappy Bird"></canvas>
+    <!--
+      El juego se dibuja como imagen, así que ni los lectores de pantalla ni los buscadores saben qué hay en él.
+      Este texto se lo explica. Los enlaces no reciben el foco para que el tabulador no estorbe al jugar.
+    -->
+    <canvas id="game">
+      <h1>Flappy Bird online gratis en pixel art</h1>
+      <p>
+        Toca la pantalla, haz clic o pulsa la barra espaciadora para que el pájaro aletee y pase entre las tuberías. Se
+        juega en el navegador, en el móvil o en el ordenador, sin descargar nada.
+      </p>
+      <p>
+        Esta versión de aficionado añade un ciclo de día y noche, lluvia, tormentas, nieve, niebla, huracanes, power-ups,
+        medallas y una tienda con pájaros, sombreros, sombrillas y paisajes.
+      </p>
+      <p>
+        <a href="como-jugar/" tabindex="-1">Cómo jugar a Flappy Bird</a>
+        <a href="how-to-play/" hreflang="en" lang="en" tabindex="-1">How to play Flappy Bird</a>
+      </p>
+    </canvas>
 
     <!-- Se ve hasta que el juego dibuja su primera imagen. -->
     <div id="loading" role="status">
@@ -73,7 +130,11 @@
       <p></p>
       <button type="button" onclick="location.reload()"></button>
     </div>
-    <noscript><p class="notice">Este juego necesita JavaScript.</p></noscript>
+    <noscript>
+      <div class="notice">
+        <p>Este juego necesita JavaScript. Actívalo en el navegador y recarga la página.</p>
+      </div>
+    </noscript>
 
     <script>
       document.getElementById('loading').ariaLabel = loadMessages.loading;

@@ -10,6 +10,8 @@ import { PipeWater } from './weather/pipe-water.js';
 
 /** Posición más baja del pájaro: apoyado en el suelo. */
 const BIRD_FLOOR = DESIGN.GROUND_Y - BIRD.RADIUS;
+/** El agua y la nieve que caen desaparecen en la hierba. */
+const PARTICLE_FLOOR = DESIGN.GROUND_Y + 3;
 
 /**
  * Una partida: reúne pájaro, tuberías y objetos, y avisa de lo que ocurre con `events`:
@@ -25,7 +27,7 @@ export class World {
     this.bird = new Bird(birdColor);
     this.collectibles = new Collectibles();
     this.sparkles = new Sparkles();
-    this.particles = new Particles();
+    this.particles = new Particles(PARTICLE_FLOOR);
     this.pipeWater = new PipeWater(this.particles);
     this.pipes = new PipeField(pipeColor, (pair) => this.collectibles.spawnInGap(pair, this.bird.color));
     this.score = 0;

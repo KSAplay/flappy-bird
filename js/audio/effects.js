@@ -206,13 +206,13 @@ export const EFFECTS = Object.freeze({
 
   /** Trueno: chasquido seguido de un retumbo grave que se aleja. */
   thunder(context, output, time) {
-    playNoise(context, output, time, { filter: 'bandpass', from: 1400, to: 300, duration: 0.3, volume: 0.35 });
+    playNoise(context, output, time, { filter: 'bandpass', from: 1400, to: 300, duration: 0.3, volume: 0.6 });
     playNoise(context, output, time, {
       filter: 'lowpass',
       from: 420,
       to: 70,
       duration: 2.4,
-      volume: 1.1,
+      volume: 2.4,
       attack: 0.03,
       decay: 0.6,
     });
@@ -226,7 +226,7 @@ export const EFFECTS = Object.freeze({
       to: 800,
       quality: 1.6,
       duration: 1.7,
-      volume: 0.55,
+      volume: 1.1,
       attack: 0.75,
       decay: 0.3,
     });

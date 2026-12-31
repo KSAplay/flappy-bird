@@ -1,8 +1,8 @@
 import { getNoiseBuffer } from './effects.js';
 
 /** Volumen con el fenómeno al máximo. */
-const RAIN_VOLUME = 0.16;
-const WIND_VOLUME = 0.3;
+const RAIN_VOLUME = 0.12;
+const WIND_VOLUME = 0.55;
 /** Tono del viento en calma y con ráfaga, en hercios. */
 const WIND_PITCH = Object.freeze({ calm: 260, gust: 640 });
 /** Segundos que tarda cada cambio en notarse. */

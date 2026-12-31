@@ -6,14 +6,16 @@ const MAX_PARTICLES = 240;
  * Los objetos se crean una sola vez y se reutilizan.
  */
 export class Particles {
-  constructor() {
+  /** `floor` es la altura en la que desaparecen, salvo que se indique otra al crearlas. */
+  constructor(floor = Infinity) {
+    this.floor = floor;
     this.pool = [];
     /** Las primeras `count` están vivas. */
     this.count = 0;
   }
 
-  /** Posición y velocidad en píxeles, `life` en segundos. `floor` es la altura en la que mueren. */
-  emit({ x, y, vx = 0, vy = 0, gravity = 0, life, color, width = 1, height = 1, floor = Infinity }) {
+  /** Posición y velocidad en píxeles, `life` en segundos. */
+  emit({ x, y, vx = 0, vy = 0, gravity = 0, life, color, width = 1, height = 1, floor = this.floor }) {
     if (this.count >= MAX_PARTICLES) return;
     const particle = (this.pool[this.count] ??= {});
     Object.assign(particle, { x, y, vx, vy, gravity, life, color, width, height, floor });

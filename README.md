@@ -29,12 +29,12 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
 - **Viento** que avanza por fases: calma, normal, fuerte y huracán. Siempre sopla en las tormentas, a menudo con lluvia o nieve (ventisca) y a veces por sí solo con el cielo despejado. En cada fase hay una pequeña probabilidad de que suba a la siguiente, y entonces ese clima dura más. A favor, que es lo más frecuente, todo va más rápido y las tuberías se separan; en contra, va más lento y se juntan. Cuando las tuberías llegan demasiado rápido para verlas venir, una flecha avisa de la altura del siguiente hueco.
 - **Huracanes:** poco frecuentes y siempre a favor. Llegan con viento normal y fuerte antes, nublan el cielo, arrastran hojas y llevan la partida, como mínimo, al 400 % de la velocidad inicial.
 - **Dificultad progresiva:** la velocidad aumenta hasta los 30 puntos, y las tuberías se separan a la vez. En un ordenador llega al 350 % de la inicial; en un móvil, donde las tuberías se ven más tarde, al 250 %.
-- **Power-ups** que se pueden llevar a la vez; repetir uno reinicia su tiempo:
+- **Power-ups**, uno cada 7 u 8 tuberías de media. Se pueden llevar varios a la vez, y repetir uno reinicia su tiempo:
   - **Escudo** (20 s): perdona un choque.
   - **Gigante** (8 s): el pájaro dobla su tamaño y rompe las tuberías.
   - **Planear** (8 s): vuela solo por los huecos.
   - **Imán** (12 s): atrae las monedas, y siempre hay grupos a su alcance.
-  - **Turbo** (10 s): acelera y junta las tuberías, así que los puntos llegan más deprisa.
+  - **Turbo** (18 s): acelera y junta las tuberías, así que los puntos llegan más deprisa.
   - **Monedas ×2** (15 s): cada moneda vale por dos, y salen más grupos.
 - **Tienda** con 9 pájaros, 4 tuberías y decoraciones que se combinan entre sí:
   - **Para el pájaro:** 6 sombreros, 6 gafas y antifaces, 6 adornos para el cuello (pajarita, bufanda, collar de flores, capa…) y 6 sombrillas. La sombrilla se abre sola con lluvia o nieve: lo mantiene seco y reduce a la mitad el empuje del viento. El casco lleva una linterna que se enciende de noche.
@@ -70,14 +70,15 @@ Después abre <http://localhost:3000>. El juego no funciona abriendo `index.html
 
 ## Modo desarrollador
 
-Sirve para probar el juego y se activa en Ajustes. La máquina juega sola, sin perder, y desde un panel se elige qué pasa en la partida:
+Sirve para probar el juego y se activa en Ajustes; mientras lo está, el menú lo avisa con una etiqueta roja. La máquina juega sola, sin perder, y desde un panel se elige qué pasa en la partida:
 
-![Panel del modo desarrollador, con clima, velocidad y viento](docs/capturas/desarrollador.png)
+![Panel del modo desarrollador, con clima, velocidad, viento y power-ups](docs/capturas/desarrollador.png)
 
 - **Clima, velocidad y viento:** cada botón fija una opción, que se queda en verde. Al pulsarlo otra vez, vuelve a cambiar sola. El del tornado, debajo de «Perder», es el huracán.
-- **Perder:** la máquina empieza a jugar mal hasta que choca.
+- **Power-ups:** cada toque hace salir uno en una tubería de más adelante, nunca dos en la misma. El número indica cuántos hay en camino, con un máximo de 5 de cada tipo.
+- **Perder:** la máquina se queda sin power-ups y empieza a jugar mal hasta que choca.
 
-Las monedas y la puntuación de estas partidas no se guardan.
+En estas partidas las monedas empiezan en 0, y ni ellas ni la puntuación se guardan.
 
 ## Estructura
 

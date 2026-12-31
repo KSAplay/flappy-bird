@@ -1,3 +1,4 @@
+import { WIND } from '../../config.js';
 import { mixColors, parseHex, toCss } from '../../core/color.js';
 import { createBirdSnowSheet } from '../bird-coating.js';
 import { Fog } from './fog.js';
@@ -6,7 +7,6 @@ import { Lightning } from './lightning.js';
 import { Precipitation } from './precipitation.js';
 import { Surfaces } from './surfaces.js';
 import { applyWeather } from './weather-colors.js';
-import { Wind } from './wind.js';
 import { WindLines } from './wind-lines.js';
 
 const RAIN = parseHex('#e2f2ff');
@@ -21,10 +21,9 @@ const CLOUD_OPACITY = 1.6;
 
 /** Reúne los fenómenos del tiempo y los coordina. Trabaja en coordenadas de la vista. */
 export class Weather {
-  /** `options`: { reducedMotion, onThunder, onGust }. */
+  /** `options`: { reducedMotion, onThunder }. */
   constructor(images, options) {
     this.forecast = new Forecast();
-    this.wind = new Wind(options.onGust);
     this.lightning = new Lightning(options);
     this.surfaces = new Surfaces(images);
     this.precipitation = new Precipitation();
@@ -39,6 +38,16 @@ export class Weather {
     return this.forecast.levels;
   }
 
+  /** Viento, de -1 (en contra) a 1 (a favor). */
+  get wind() {
+    return this.forecast.wind;
+  }
+
+  /** Por cuánto multiplica el viento la velocidad de la partida. */
+  get speedFactor() {
+    return 1 + this.wind * WIND.SPEED_CHANGE;
+  }
+
   /** Lo despejado que está el cielo, de 0 a 1: decide si se ven el sol, la luna y sus sombras. */
   get clarity() {
     const { clouds, fog } = this.levels;
@@ -47,7 +56,7 @@ export class Weather {
 
   /** Volumen de cada sonido de ambiente, de 0 a 1. */
   get sound() {
-    return { rain: this.levels.rain, wind: Math.abs(this.wind.flow) };
+    return { rain: this.levels.rain, wind: Math.abs(this.wind) };
   }
 
   resize(width, groundY, horizonY) {
@@ -58,15 +67,14 @@ export class Weather {
     this.fog.resize(width, groundY);
   }
 
-  /** `distance` es lo que ha avanzado el suelo; las ráfagas solo soplan durante la partida. */
-  update(dt, distance, allowsGusts) {
+  /** `distance` es lo que ha avanzado el suelo. */
+  update(dt, distance) {
     this.forecast.update(dt);
-    const { levels } = this;
-    this.wind.update(dt, levels.wind, allowsGusts);
+    const { levels, wind } = this;
     this.lightning.update(dt, levels.lightning);
     this.surfaces.update(dt, levels);
-    this.precipitation.update(dt, distance, levels, this.wind.flow);
-    this.windLines.update(dt, this.wind.flow);
+    this.precipitation.update(dt, distance, levels, wind);
+    this.windLines.update(dt, wind);
     this.fog.update(dt, distance);
   }
 

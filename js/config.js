@@ -47,19 +47,22 @@ export const PIPES = Object.freeze({
 });
 
 /**
- * La partida se acelera poco a poco hasta los 50 puntos. Las tuberías se separan a la vez,
- * para que siempre quede casi el mismo tiempo entre una y otra (de 1,40 a 1,31 s).
+ * La partida se acelera hasta los 50 puntos y las tuberías se separan a la vez, para que siempre
+ * quede tiempo entre una y otra. El máximo se calcula entre NARROW y WIDE según lo que se ve
+ * por delante del pájaro: en un móvil las tuberías asoman mucho más tarde que en un ordenador.
  */
 export const DIFFICULTY = Object.freeze({
   /** Puntuación en la que deja de aumentar. */
   MAX_AT_SCORE: 50,
+  /** Mayor que 1: la velocidad sube más deprisa al principio. */
+  EASING: 1.5,
   START_SPEED: 60,
-  MAX_SPEED: 90,
   /** Distancia entre el inicio de una pareja y el de la siguiente. */
   START_SPACING: 84,
-  MAX_SPACING: 118,
+  NARROW: Object.freeze({ VISIBLE: 100, MAX_SPEED: 96, MAX_SPACING: 124 }),
+  WIDE: Object.freeze({ VISIBLE: 300, MAX_SPEED: 144, MAX_SPACING: 180 }),
   /** Cuánto cambia la velocidad por segundo, para que cada punto no dé un tirón. */
-  ACCELERATION: 1.5,
+  ACCELERATION: 4,
 });
 
 export const COLLECTIBLES = Object.freeze({
@@ -100,23 +103,18 @@ export const WEATHER = Object.freeze({
   TRANSITION: 6,
 });
 
-/** Ráfagas que empujan al pájaro hacia delante o hacia atrás; después vuelve a su sitio. */
+/**
+ * Viento constante mientras dura un clima. A favor, el pájaro va más adelantado y las tuberías
+ * llegan más rápido; en contra, al revés.
+ */
 export const WIND = Object.freeze({
-  /** Desplazamiento máximo del pájaro, con tormenta. */
+  /** Desplazamiento del pájaro y cambio de velocidad con el viento al máximo. */
   MAX_PUSH: 14,
-  /** Rapidez con la que el pájaro cede al viento y con la que vuelve. */
+  SPEED_CHANGE: 0.25,
+  /** Rapidez con la que el pájaro cede al viento. */
   RESPONSE: 4.5,
-  /** Puntos a partir de los que empuja. */
-  FIRST_SCORE: 5,
-  /** Fuerza del viento (0 a 1) a partir de la que hay ráfagas, y parte mínima que usa cada una. */
-  MIN_STRENGTH: 0.25,
-  MIN_GUST: 0.6,
-  /** Tiempo entre el aviso y el empuje. */
-  WARNING_TIME: 0.8,
-  MIN_BLOW: 1,
-  MAX_BLOW: 2,
-  MIN_CALM: 3,
-  MAX_CALM: 6.5,
+  /** Parte mínima de su fuerza con la que sopla cada vez. */
+  MIN_SHARE: 0.75,
 });
 
 export const RANKING = Object.freeze({

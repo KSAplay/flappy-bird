@@ -38,11 +38,11 @@ export class Precipitation {
     this.snowColor = snow;
   }
 
-  update(dt, distance, { rain, snow }, flow) {
+  update(dt, distance, { rain, snow }, wind) {
     this.time += dt;
     this.activeDrops = Math.round(this.drops.length * rain);
     this.activeFlakes = Math.round(this.flakes.length * snow);
-    this.flow = flow;
+    this.wind = wind;
     for (let i = 0; i < this.activeDrops; i++) this.#moveDrop(this.drops[i], dt, distance);
     for (let i = 0; i < this.activeFlakes; i++) this.#moveFlake(this.flakes[i], dt, distance);
     this.splashes.update(dt, distance);
@@ -73,7 +73,7 @@ export class Precipitation {
   #moveDrop(drop, dt, distance) {
     const depth = drop.isNear ? 1 : FAR_SCALE;
     drop.y += drop.speed * dt;
-    drop.x = wrap(drop.x + (this.flow * RAIN.windSpeed * dt - distance * 0.4) * depth, this.width);
+    drop.x = wrap(drop.x + (this.wind * RAIN.windSpeed * dt - distance * 0.4) * depth, this.width);
     if (drop.y < this.groundY) return;
     if (drop.isNear && Math.random() < SPLASH_CHANCE) this.#splash(drop.x);
     drop.y -= this.groundY + Math.random() * 20;
@@ -84,7 +84,7 @@ export class Precipitation {
     const depth = flake.isNear ? 1 : FAR_SCALE;
     const sway = Math.cos(this.time * 1.7 + flake.phase) * SNOW.sway;
     flake.y += flake.speed * dt;
-    flake.x = wrap(flake.x + ((this.flow * SNOW.windSpeed + sway) * dt - distance * 0.6) * depth, this.width);
+    flake.x = wrap(flake.x + ((this.wind * SNOW.windSpeed + sway) * dt - distance * 0.6) * depth, this.width);
     if (flake.y < this.groundY + 1) return;
     flake.y -= this.groundY + Math.random() * 10;
   }
@@ -108,7 +108,7 @@ export class Precipitation {
     const pieces = isNear ? 3 : 2;
     for (let i = isNear ? 0 : 1; i < this.activeDrops; i += 2) {
       const { x, y, speed } = this.drops[i];
-      const slant = (this.flow * RAIN.windSpeed) / speed;
+      const slant = (this.wind * RAIN.windSpeed) / speed;
       const top = Math.round(y);
       for (let piece = 0; piece < pieces; piece++) {
         const offset = piece * DROP_PIECE;

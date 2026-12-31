@@ -28,7 +28,6 @@ export class Game {
     this.background = new Background(images, {
       reducedMotion: this.reducedMotion,
       onThunder: () => this.audio.play('thunder'),
-      onGust: () => this.audio.play('gust'),
     });
 
     this.scenes = new SceneManager();

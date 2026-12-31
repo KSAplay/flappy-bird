@@ -1,7 +1,8 @@
 import { BIRD, DESIGN, DIFFICULTY, WIND } from '../config.js';
+import { approach } from '../core/math.js';
 import { Bird } from './bird.js';
 import { Collectibles } from './collectibles.js';
-import { getSpeed } from './difficulty.js';
+import { Difficulty } from './difficulty.js';
 import { Particles } from './particles.js';
 import { PipeField } from './pipe-field.js';
 import { drawBirdShadow } from './shadows.js';
@@ -29,22 +30,18 @@ export class World {
     this.sparkles = new Sparkles();
     this.particles = new Particles(PARTICLE_FLOOR);
     this.pipeWater = new PipeWater(this.particles);
-    this.pipes = new PipeField(pipeColor, (pair) => this.collectibles.spawnInGap(pair, this.bird.color));
+    this.difficulty = new Difficulty();
+    this.pipes = new PipeField(pipeColor, this.difficulty, (pair) => this.collectibles.spawnInGap(pair, this.bird.color));
     this.score = 0;
-    /** Velocidad de avance; sigue a la que toca por puntuación. */
+    /** Velocidad sin contar el viento; sigue a la que toca por puntuación. */
     this.pace = DIFFICULTY.START_SPEED;
     /** 'ready', 'playing', 'falling' (ha chocado y cae) o 'landed'. */
     this.state = 'ready';
   }
 
-  /** Velocidad del suelo: se detiene al chocar. */
+  /** Velocidad del suelo, con el viento incluido. Se detiene al chocar. */
   get speed() {
-    return this.state === 'ready' || this.state === 'playing' ? this.pace : 0;
-  }
-
-  /** Las ráfagas de viento no llegan hasta que la partida está en marcha. */
-  get allowsGusts() {
-    return this.state === 'playing' && this.score >= WIND.FIRST_SCORE;
+    return this.state === 'ready' || this.state === 'playing' ? this.pace * this.weather.speedFactor : 0;
   }
 
   flap() {
@@ -56,6 +53,7 @@ export class World {
 
   update(dt, view) {
     const edges = getVisibleEdges(view);
+    this.difficulty.setVisibleDistance(edges.right - BIRD.START_X);
     if (this.state === 'ready') this.bird.hover(dt);
     if (this.state === 'playing') this.#play(dt, edges);
     else if (this.state === 'falling') this.#fall(dt, edges);
@@ -82,10 +80,10 @@ export class World {
 
   #play(dt, edges) {
     const { bird } = this;
-    this.pace = Math.min(this.pace + DIFFICULTY.ACCELERATION * dt, getSpeed(this.score));
-    const distance = this.pace * dt;
+    this.pace = approach(this.pace, this.difficulty.getSpeed(this.score), DIFFICULTY.ACCELERATION * dt);
+    const distance = this.speed * dt;
     bird.fall(dt, edges.top + BIRD.RADIUS, BIRD_FLOOR);
-    bird.blow(dt, this.weather.wind.push * WIND.MAX_PUSH);
+    bird.blow(dt, this.weather.wind * WIND.MAX_PUSH);
 
     const passed = this.pipes.update(distance, bird.x, edges.left, edges.right);
     for (let i = 0; i < passed; i++) {

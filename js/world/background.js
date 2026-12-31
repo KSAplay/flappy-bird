@@ -59,14 +59,14 @@ export class Background {
   }
 
   /** `speed` es la velocidad del suelo; con 0 solo siguen vivos las nubes, el mar, la hora y el clima. */
-  update(dt, speed, allowsGusts = false) {
+  update(dt, speed) {
     const distance = speed * dt;
     this.groundDistance += distance;
     this.celestial.update(dt);
     this.clouds.update(dt, distance);
     this.stormClouds.update(dt, distance);
     this.sea.update(dt, distance);
-    this.weather.update(dt, distance, allowsGusts);
+    this.weather.update(dt, distance);
 
     this.dayCycle.advance(dt);
     this.refreshTimer += dt;

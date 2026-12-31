@@ -78,7 +78,7 @@ export class PlayScene extends Scene {
     const steps = Math.max(1, Math.ceil(dt / MAX_STEP_TIME - 0.001));
     for (let i = 0; i < steps; i++) this.world.update(dt / steps, this.game.view);
 
-    this.game.background.update(dt, this.world.speed, this.world.allowsGusts);
+    this.game.background.update(dt, this.world.speed);
     this.flash = Math.max(0, this.flash - dt / FLASH_TIME);
     if (this.world.state !== 'ready') {
       this.tutorialAlpha = Math.max(0, this.tutorialAlpha - dt / TUTORIAL_FADE_TIME);

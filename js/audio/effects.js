@@ -217,18 +217,4 @@ export const EFFECTS = Object.freeze({
       decay: 0.6,
     });
   },
-
-  /** Ráfaga: soplido que crece, para avisar antes de que empuje. */
-  gust(context, output, time) {
-    playNoise(context, output, time, {
-      filter: 'bandpass',
-      from: 280,
-      to: 800,
-      quality: 1.6,
-      duration: 1.7,
-      volume: 1.1,
-      attack: 0.75,
-      decay: 0.3,
-    });
-  },
 });

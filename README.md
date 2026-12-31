@@ -17,9 +17,9 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
 ## Características
 
 - **Ciclo de día y noche** de 2 minutos. El sol y la luna cruzan el cielo, y con ellos cambian la luz, las sombras y los bordes de cada sprite.
-- **Clima:** viento, lluvia, tormenta, nieve y niebla. El agua y la nieve se acumulan en las tuberías y en el suelo, y el pájaro se las sacude al aletear.
-- **Ráfagas de viento** que empujan al pájaro a favor o en contra. Siempre avisan antes con líneas y sonido.
-- **Dificultad progresiva:** la velocidad sube un 50 % hasta los 50 puntos, y las tuberías se separan en proporción.
+- **Clima:** lluvia, tormenta, nieve y niebla. El agua y la nieve se acumulan en las tuberías y en el suelo, y el pájaro se las sacude al aletear.
+- **Viento** en las tormentas, a menudo con lluvia y rara vez con buen tiempo. A favor, el pájaro se adelanta y las tuberías llegan más rápido; en contra, al revés.
+- **Dificultad progresiva:** la velocidad aumenta hasta los 50 puntos, y las tuberías se separan a la vez. En un ordenador se llega a más del doble; en un móvil, donde se ven más tarde, a un 60 % más.
 - **Tienda** con 9 pájaros y 4 tuberías, que se compran con las monedas de la partida.
 - **Tintas** poco frecuentes que cambian el color del pájaro hasta el final de la partida.
 - **Medallas** a los 5, 10, 20, 50 y 100 puntos, y clasificación con las 10 mejores partidas.

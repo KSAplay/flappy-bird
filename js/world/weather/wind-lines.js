@@ -4,17 +4,17 @@ import { randomBetween, wrap } from '../../core/math.js';
 const SPACING = 26;
 const SPEED = 260;
 /** Viento a partir del cual se ven, y opacidad con el viento al máximo. */
-const MIN_FLOW = 0.15;
+const MIN_WIND = 0.15;
 const MAX_ALPHA = 0.55;
 const COLOR = '#ffffff';
 /** Espacio que recorren fuera de la pantalla antes de volver a entrar. */
 const MARGIN = 50;
 
-/** Líneas que cruzan la pantalla con el viento. Avisan de cada ráfaga antes de que empuje. */
+/** Líneas que cruzan la pantalla e indican hacia dónde sopla el viento. */
 export class WindLines {
   constructor() {
     this.lines = [];
-    this.flow = 0;
+    this.wind = 0;
   }
 
   resize(width, groundY) {
@@ -28,16 +28,16 @@ export class WindLines {
     }));
   }
 
-  update(dt, flow) {
-    this.flow = flow;
-    for (const line of this.lines) line.x = wrap(line.x + flow * SPEED * line.speed * dt, this.period);
+  update(dt, wind) {
+    this.wind = wind;
+    for (const line of this.lines) line.x = wrap(line.x + wind * SPEED * line.speed * dt, this.period);
   }
 
   draw(graphics) {
-    const strength = Math.abs(this.flow);
-    if (strength <= MIN_FLOW) return;
-    const side = Math.sign(this.flow);
-    graphics.faded((MAX_ALPHA * (strength - MIN_FLOW)) / (1 - MIN_FLOW), () => {
+    const strength = Math.abs(this.wind);
+    if (strength <= MIN_WIND) return;
+    const side = Math.sign(this.wind);
+    graphics.faded((MAX_ALPHA * (strength - MIN_WIND)) / (1 - MIN_WIND), () => {
       for (const { x, y, length, hasCurl } of this.lines) {
         const left = Math.round(x) - MARGIN;
         graphics.rect(COLOR, left, y, length, 1);

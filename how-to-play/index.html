@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to play Flappy Bird: controls, power-ups and tips</title>
+    <meta
+      name="description"
+      content="Guide to this pixel art Flappy Bird: controls on phone and PC, medals, what each power-up does, how weather and wind affect you, and tips."
+    />
+    <meta name="theme-color" content="#66dbff" />
+    <link rel="canonical" href="https://ksaplay.github.io/flappy-bird/how-to-play/" />
+    <link rel="alternate" hreflang="es" href="https://ksaplay.github.io/flappy-bird/como-jugar/" />
+    <link rel="alternate" hreflang="en" href="https://ksaplay.github.io/flappy-bird/how-to-play/" />
+    <link rel="alternate" hreflang="x-default" href="https://ksaplay.github.io/flappy-bird/how-to-play/" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to play Flappy Bird: controls, power-ups and tips" />
+    <meta property="og:description" content="Controls, medals, power-ups, weather and tips to clear more pipes." />
+    <meta property="og:url" content="https://ksaplay.github.io/flappy-bird/how-to-play/" />
+    <meta property="og:image" content="https://ksaplay.github.io/flappy-bird/docs/capturas/vista-previa.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Pixel art Flappy Bird by day, at sunset, at night and in a blizzard" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="../assets/icons/icono-180.png" />
+    <link rel="stylesheet" href="../css/guide.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../">Go to the game</a>
+      <a href="../como-jugar/" hreflang="es" lang="es">Español</a>
+    </header>
+
+    <main>
+      <img
+        class="cover"
+        src="../docs/capturas/portada.png"
+        width="1280"
+        height="580"
+        alt="Four moments of Flappy Bird: by day among cherry trees, at sunset on the beach, at night with street lamps and in a blizzard among pines"
+      />
+      <section class="panel">
+        <h1>How to play Flappy Bird</h1>
+        <p>
+          Each tap makes the bird flap, and between flaps it falls. Use that to fly through the gap in as many pipes as you
+          can without touching them or hitting the ground.
+        </p>
+        <p>
+          This pixel art version is free to play in your browser, on a phone or a computer, with no download or sign-up. It
+          adds day and night, storms, wind, power-ups and a shop to the classic flight.
+        </p>
+        <p><a class="play" href="../">Play for free</a></p>
+      </section>
+
+      <section class="panel">
+        <h2>Controls</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Action</th>
+              <th scope="col">Phone or mouse</th>
+              <th scope="col">Keyboard</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Flap</td>
+              <td>Tap or click</td>
+              <td><kbd>Space</kbd> <kbd>Enter</kbd> <kbd>↑</kbd> <kbd>W</kbd></td>
+            </tr>
+            <tr>
+              <td>Pause</td>
+              <td>Pause button</td>
+              <td><kbd>Esc</kbd> <kbd>P</kbd></td>
+            </tr>
+            <tr>
+              <td>Menus</td>
+              <td>Tap or click</td>
+              <td>Arrow keys and <kbd>Enter</kbd></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2>Score, speed and medals</h2>
+        <p>
+          Every pipe you clear is worth one point. The gap never changes size, but the game speeds up until you reach 30
+          points: up to 3.5 times the starting speed on a computer and 2.5 times on a phone.
+        </p>
+        <p>Your final score decides the medal:</p>
+        <ul class="medals">
+          <li><div class="sprite medal" style="--x: 231; --y: 25"></div>Bronze, 5</li>
+          <li><div class="sprite medal" style="--x: 255; --y: 25"></div>Silver, 10</li>
+          <li><div class="sprite medal" style="--x: 231; --y: 49"></div>Gold, 20</li>
+          <li><div class="sprite medal" style="--x: 255; --y: 49"></div>White, 50</li>
+          <li><div class="sprite medal" style="--x: 231; --y: 73"></div>Sky blue, 100</li>
+        </ul>
+        <p>Your 10 best games stay on the scoreboard, which is saved in your browser.</p>
+      </section>
+
+      <section class="panel">
+        <h2>What each power-up does</h2>
+        <p>
+          They appear in the middle of the gap, one every seven or eight pipes. You can carry several at once, and picking up
+          the same one again restarts its timer.
+        </p>
+        <ul class="icon-list">
+          <li>
+            <div class="sprite power-up" style="--x: 0"></div>
+            <div><h3>Shield, 20 seconds</h3><p>Forgives one crash.</p></div>
+          </li>
+          <li>
+            <div class="sprite power-up" style="--x: 16"></div>
+            <div><h3>Giant, 8 seconds</h3><p>The bird doubles in size and smashes the pipes.</p></div>
+          </li>
+          <li>
+            <div class="sprite power-up" style="--x: 32"></div>
+            <div><h3>Glide, 8 seconds</h3><p>The bird flies through the gaps by itself.</p></div>
+          </li>
+          <li>
+            <div class="sprite power-up" style="--x: 48"></div>
+            <div><h3>Magnet, 12 seconds</h3><p>Pulls in nearby coins.</p></div>
+          </li>
+          <li>
+            <div class="sprite power-up" style="--x: 64"></div>
+            <div><h3>Turbo, 18 seconds</h3><p>Speeds you up and brings the pipes closer, so you score faster.</p></div>
+          </li>
+          <li>
+            <div class="sprite power-up" style="--x: 80"></div>
+            <div><h3>Coins ×2, 15 seconds</h3><p>Every coin counts twice.</p></div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>How weather and wind affect you</h2>
+        <p>
+          The weather changes as you play: clear skies, rain, storms, snow and fog. Rain and snow only change the scenery.
+          What makes flying harder is fog, which hides the pipes, and wind, which always comes with storms.
+        </p>
+        <div class="captures">
+          <figure>
+            <img
+              src="../docs/capturas/tormenta.png"
+              width="432"
+              height="768"
+              loading="lazy"
+              alt="The bird holding an umbrella in a storm"
+            />
+            <figcaption>Storm</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="../docs/capturas/ventisca.png"
+              width="432"
+              height="768"
+              loading="lazy"
+              alt="Snow-covered pipes in a blizzard"
+            />
+            <figcaption>Blizzard</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="../docs/capturas/niebla.png"
+              width="432"
+              height="768"
+              loading="lazy"
+              alt="Outlines of the pipes in the fog"
+            />
+            <figcaption>Fog</figcaption>
+          </figure>
+        </div>
+        <ul>
+          <li><strong>Tailwind:</strong> you fly faster and the pipes are further apart. This is the most common wind.</li>
+          <li><strong>Headwind:</strong> you fly slower, but the pipes are very close together.</li>
+          <li>
+            <strong>Hurricane:</strong> rare, and always a tailwind. It pushes the game to at least four times the starting
+            speed for 20 to 30 seconds.
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>What to spend your coins on</h2>
+        <p>
+          The shop has 9 birds, 4 pipe colours, hats, glasses, neckwear and umbrellas, plus grounds, trees and ornaments for the
+          scenery. Almost everything is decorative, with two exceptions:
+        </p>
+        <ul>
+          <li>
+            <strong>Umbrella</strong> (from 100 coins): it opens by itself in rain or snow and halves how far the wind pushes
+            you.
+          </li>
+          <li><strong>Helmet with a lamp</strong> (200 coins): at night it lights up what is ahead of you.</li>
+        </ul>
+        <img
+          class="wide-capture"
+          src="../docs/capturas/pc-noche.png"
+          width="1280"
+          height="640"
+          loading="lazy"
+          alt="A game at night on a computer, with street lamps lit and a lighthouse at sea"
+        />
+      </section>
+
+      <section class="panel">
+        <h2>Tips to clear more pipes</h2>
+        <ul>
+          <li>Use short, frequent taps. A small drop is easier to correct than a long fall.</li>
+          <li>Watch the next gap, not the bird, and start climbing or dropping as soon as you clear the last one.</li>
+          <li>Enter through the lower half of the gap: flapping lifts you, so you will not hit the top pipe.</li>
+          <li>
+            If the pipes come too fast to see, look for the arrow on the right edge: it marks the height of the next gap.
+          </li>
+          <li>While the shield is on you can risk going for hard-to-reach coins; it lasts 20 seconds or one crash.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>Frequently asked questions</h2>
+        <h3>Is it free?</h3>
+        <p>Yes. There are no ads and nothing to buy with real money: you only earn coins by playing.</p>
+        <h3>Does it work on a phone?</h3>
+        <p>Yes, in the browser with the phone held upright. It also runs on tablets and computers.</p>
+        <h3>Is my progress saved?</h3>
+        <p>
+          Yes, in the browser you play on. It does not move between devices, and it is lost if you clear the site data.
+        </p>
+        <h3>Is this the original Flappy Bird?</h3>
+        <p>
+          No. It is a fan project by KSA Studios, inspired by the game Dong Nguyen released in 2013 and not affiliated with
+          it. You can read the code on
+          <a href="https://github.com/KSAplay/flappy-bird">GitHub</a>.
+        </p>
+        <p><a class="play" href="../">Play for free</a></p>
+      </section>
+    </main>
+
+    <div class="ground"></div>
+  </body>
+</html>

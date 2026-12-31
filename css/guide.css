@@ -1,0 +1,249 @@
+/* Guía del juego: como-jugar/ y how-to-play/. Usa los sprites y los colores del propio juego. */
+:root {
+  --outline: #543847;
+  --sand: #e5df9a;
+  --sand-light: #f4eea4;
+  --label: #d7a84c;
+  --link: #8a3500;
+  /* Píxeles de pantalla por cada píxel de los iconos y del suelo. */
+  --icon-scale: 3;
+  --ground-scale: 4;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* Al bajar por la página pasa un día, con los mismos cielos que en la partida. */
+body {
+  background: linear-gradient(#66dbff, #66dbff 12%, #4674e5 36%, #8a76d2 50%, #af184e 66%, #431373 82%, #1e1a52);
+  color: var(--outline);
+  font: 1.0625rem/1.6 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 4px solid #e86100;
+  outline-offset: 4px;
+}
+
+header,
+main {
+  width: min(100% - 32px, 760px);
+  margin-inline: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 16px;
+}
+
+header a {
+  color: #3a2430;
+  font-weight: 700;
+}
+
+/* Panel del juego: borde oscuro con un filo claro y otro dorado por dentro. */
+.panel {
+  margin-bottom: 40px;
+  padding: 32px;
+  border: 4px solid var(--outline);
+  background: var(--sand);
+  box-shadow:
+    inset 0 0 0 4px var(--sand-light),
+    inset 0 0 0 8px var(--label);
+}
+
+.panel > * + * {
+  margin-top: 16px;
+}
+
+h1 {
+  font-size: clamp(2rem, 7vw, 3.25rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+/* Cada pregunta, pegada a su respuesta y separada de la anterior. */
+.panel > h3 {
+  margin-top: 24px;
+}
+
+.panel > h3 + p {
+  margin-top: 4px;
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 4px solid var(--outline);
+  border-bottom: 0;
+}
+
+/* Como los botones del juego: el puntero lo eleva y al pulsar se hunde. */
+.play {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 12px 28px;
+  border: 4px solid #fff;
+  background: #c65200;
+  box-shadow:
+    0 0 0 4px #553000,
+    0 8px 0 4px #553000;
+  color: #fff;
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.play:hover {
+  box-shadow:
+    0 0 0 4px #553000,
+    0 12px 0 4px #553000;
+  transform: translateY(-4px);
+}
+
+.play:active {
+  box-shadow: 0 0 0 4px #553000;
+  transform: translateY(8px);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 2px solid var(--label);
+  text-align: left;
+  vertical-align: top;
+}
+
+kbd {
+  padding: 1px 6px;
+  border: 2px solid var(--outline);
+  background: var(--sand-light);
+  font: inherit;
+  white-space: nowrap;
+}
+
+.icon-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 20px 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.icon-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+}
+
+/* Recorte de una hoja de sprites: --x, --y y --size son píxeles de la hoja; --sheet, su ancho. */
+.sprite {
+  --size: 15;
+  width: calc(var(--size) * var(--icon-scale) * 1px);
+  height: calc(var(--size) * var(--icon-scale) * 1px);
+  background: var(--image) calc(var(--x) * var(--icon-scale) * -1px) calc(var(--y) * var(--icon-scale) * -1px) /
+    calc(var(--sheet) * var(--icon-scale) * 1px) auto no-repeat;
+  image-rendering: pixelated;
+}
+
+.power-up {
+  --image: url('../assets/sprites/objetos.png');
+  --sheet: 144;
+  --y: 48;
+}
+
+.medal {
+  --image: url('../assets/sprites/ui.png');
+  --sheet: 288;
+  --size: 22;
+}
+
+.medals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.medals .sprite {
+  margin: 0 auto 4px;
+}
+
+.captures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.captures img,
+.wide-capture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 4px solid var(--outline);
+}
+
+figcaption {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.panel li + li {
+  margin-top: 8px;
+}
+
+.icon-list li + li,
+.medals li + li {
+  margin-top: 0;
+}
+
+/* La pradera de superficie.png, teñida con la luz de la noche como en el juego. */
+.ground {
+  height: calc(28px * var(--ground-scale));
+  background: #8f9bee url('../assets/sprites/superficie.png') 0 0 / calc(350px * var(--ground-scale)) auto repeat-x;
+  background-blend-mode: multiply;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 560px) {
+  .panel {
+    padding: 24px 20px;
+  }
+
+  .captures {
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play:hover,
+  .play:active {
+    transform: none;
+  }
+}

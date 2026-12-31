@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cómo jugar a Flappy Bird: controles, power-ups y trucos</title>
+    <meta
+      name="description"
+      content="Guía de Flappy Bird en pixel art: controles en móvil y PC, medallas, qué hace cada power-up, cómo afectan el clima y el viento, y trucos."
+    />
+    <meta name="theme-color" content="#66dbff" />
+    <link rel="canonical" href="https://ksaplay.github.io/flappy-bird/como-jugar/" />
+    <link rel="alternate" hreflang="es" href="https://ksaplay.github.io/flappy-bird/como-jugar/" />
+    <link rel="alternate" hreflang="en" href="https://ksaplay.github.io/flappy-bird/how-to-play/" />
+    <link rel="alternate" hreflang="x-default" href="https://ksaplay.github.io/flappy-bird/how-to-play/" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Cómo jugar a Flappy Bird: controles, power-ups y trucos" />
+    <meta property="og:description" content="Controles, medallas, power-ups, clima y trucos para pasar más tuberías." />
+    <meta property="og:url" content="https://ksaplay.github.io/flappy-bird/como-jugar/" />
+    <meta property="og:image" content="https://ksaplay.github.io/flappy-bird/docs/capturas/vista-previa.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Flappy Bird en pixel art: de día, al atardecer, de noche y con ventisca" />
+    <meta property="og:locale" content="es_ES" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="../assets/icons/icono-180.png" />
+    <link rel="stylesheet" href="../css/guide.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../">Ir al juego</a>
+      <a href="../how-to-play/" hreflang="en" lang="en">English</a>
+    </header>
+
+    <main>
+      <img
+        class="cover"
+        src="../docs/capturas/portada.png"
+        width="1280"
+        height="580"
+        alt="Flappy Bird en cuatro momentos: de día entre cerezos, al atardecer en la playa, de noche con farolas y en una ventisca entre pinos"
+      />
+      <section class="panel">
+        <h1>Cómo jugar a Flappy Bird</h1>
+        <p>
+          Cada toque hace aletear al pájaro y, entre un aleteo y otro, cae. Con eso hay que cruzar el hueco de todas las
+          tuberías que puedas sin tocarlas ni caer al suelo.
+        </p>
+        <p>
+          Esta versión en pixel art se juega gratis en el navegador, en el móvil o en el ordenador, sin descargar nada ni
+          registrarse. Al vuelo de siempre le añade día y noche, tormentas, viento, power-ups y una tienda.
+        </p>
+        <p><a class="play" href="../">Jugar gratis</a></p>
+      </section>
+
+      <section class="panel">
+        <h2>Controles</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Acción</th>
+              <th scope="col">Móvil o ratón</th>
+              <th scope="col">Teclado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Aletear</td>
+              <td>Toque o clic</td>
+              <td><kbd>Espacio</kbd> <kbd>Enter</kbd> <kbd>↑</kbd> <kbd>W</kbd></td>
+            </tr>
+            <tr>
+              <td>Pausar</td>
+              <td>Botón de pausa</td>
+              <td><kbd>Esc</kbd> <kbd>P</kbd></td>
+            </tr>
+            <tr>
+              <td>Menús</td>
+              <td>Toque o clic</td>
+              <td>Flechas y <kbd>Enter</kbd></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2>Puntos, velocidad y medallas</h2>
+        <p>
+          Cada tubería que cruzas vale un punto. El hueco mide siempre lo mismo, pero la partida se acelera hasta los 30
+          puntos: en el ordenador llega a 3,5 veces la velocidad inicial y en el móvil, a 2,5.
+        </p>
+        <p>La medalla depende de los puntos con los que terminas:</p>
+        <ul class="medals">
+          <li><div class="sprite medal" style="--x: 231; --y: 25"></div>Bronce, 5</li>
+          <li><div class="sprite medal" style="--x: 255; --y: 25"></div>Plata, 10</li>
+          <li><div class="sprite medal" style="--x: 231; --y: 49"></div>Oro, 20</li>
+          <li><div class="sprite medal" style="--x: 255; --y: 49"></div>Blanca, 50</li>
+          <li><div class="sprite medal" style="--x: 231; --y: 73"></div>Celeste, 100</li>
+        </ul>
+        <p>Tus 10 mejores partidas quedan en la clasificación, que se guarda en tu navegador.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Qué hace cada power-up</h2>
+        <p>
+          Aparecen en el centro del hueco, uno cada siete u ocho tuberías. Puedes llevar varios a la vez, y si repites uno
+          su tiempo vuelve a empezar.
+        </p>
+        <ul class="icon-list">
+          <li>
+            <div class="sprite power-up" style="--x: 0"></div>
+            <div><h3>Escudo, 20 segundos</h3><p>Perdona un choque.</p></div>
+          </li>
+          <li>
+            <div class="sprite power-up" style="--x: 16"></div>
+            <div><h3>Gigante, 8 segundos</h3><p>El pájaro dobla su tamaño y rompe las tuberías.</p></div>
+          </li>
+          <li>
+            <div class="sprite power-up" style="--x: 32"></div>
+            <div><h3>Planear, 8 segundos</h3><p>Vuela solo por el centro de los huecos.</p></div>
+          </li>
+          <li>
+            <div class="sprite power-up" style="--x: 48"></div>
+            <div><h3>Imán, 12 segundos</h3><p>Atrae las monedas cercanas.</p></div>
+          </li>
+          <li>
+            <div class="sprite power-up" style="--x: 64"></div>
+            <div><h3>Turbo, 18 segundos</h3><p>Acelera y junta las tuberías, así que sumas puntos más deprisa.</p></div>
+          </li>
+          <li>
+            <div class="sprite power-up" style="--x: 80"></div>
+            <div><h3>Monedas ×2, 15 segundos</h3><p>Cada moneda vale por dos.</p></div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>Cómo afectan el clima y el viento</h2>
+        <p>
+          El tiempo cambia durante la partida: cielo despejado, lluvia, tormenta, nieve y niebla. La lluvia y la nieve solo
+          cambian el paisaje. Lo que complica el vuelo es la niebla, que tapa las tuberías, y el viento, que nunca falta en
+          las tormentas.
+        </p>
+        <div class="captures">
+          <figure>
+            <img
+              src="../docs/capturas/tormenta.png"
+              width="432"
+              height="768"
+              loading="lazy"
+              alt="El pájaro con sombrilla en plena tormenta"
+            />
+            <figcaption>Tormenta</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="../docs/capturas/ventisca.png"
+              width="432"
+              height="768"
+              loading="lazy"
+              alt="Tuberías cubiertas de nieve durante una ventisca"
+            />
+            <figcaption>Ventisca</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="../docs/capturas/niebla.png"
+              width="432"
+              height="768"
+              loading="lazy"
+              alt="Siluetas de las tuberías entre la niebla"
+            />
+            <figcaption>Niebla</figcaption>
+          </figure>
+        </div>
+        <ul>
+          <li><strong>Viento a favor:</strong> vas más rápido y las tuberías llegan más separadas. Es el más frecuente.</li>
+          <li><strong>Viento en contra:</strong> vas más lento, pero las tuberías quedan muy juntas.</li>
+          <li>
+            <strong>Huracán:</strong> poco frecuente y siempre a favor. Pone la partida, como mínimo, a cuatro veces la
+            velocidad inicial durante 20 o 30 segundos.
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>En qué gastar las monedas</h2>
+        <p>
+          La tienda tiene 9 pájaros, 4 colores de tubería, sombreros, gafas, collares y sombrillas, además de suelos, árboles
+          y adornos para el paisaje. Casi todo es decorativo, con dos excepciones:
+        </p>
+        <ul>
+          <li>
+            <strong>Sombrilla</strong> (desde 100 monedas): se abre sola con lluvia o nieve y reduce a la mitad lo que te
+            desplaza el viento.
+          </li>
+          <li><strong>Casco con linterna</strong> (200 monedas): de noche ilumina lo que tienes delante.</li>
+        </ul>
+        <img
+          class="wide-capture"
+          src="../docs/capturas/pc-noche.png"
+          width="1280"
+          height="640"
+          loading="lazy"
+          alt="Partida de noche en un ordenador, con farolas encendidas y un faro en el mar"
+        />
+      </section>
+
+      <section class="panel">
+        <h2>Trucos para pasar más tuberías</h2>
+        <ul>
+          <li>Da toques cortos y seguidos. Es más fácil corregir una caída pequeña que frenar una larga.</li>
+          <li>Mira el siguiente hueco, no al pájaro, y empieza a subir o bajar en cuanto cruces el anterior.</li>
+          <li>Entra por la mitad de abajo del hueco: el aleteo te sube y así no chocas con la tubería de arriba.</li>
+          <li>
+            Si las tuberías llegan demasiado rápido para verlas, busca la flecha del borde derecho: marca la altura del
+            siguiente hueco.
+          </li>
+          <li>Con el escudo activo puedes arriesgarte a por monedas difíciles; dura 20 segundos o un choque.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>Preguntas frecuentes</h2>
+        <h3>¿Es gratis?</h3>
+        <p>Sí. No tiene anuncios ni compras con dinero: las monedas solo se consiguen jugando.</p>
+        <h3>¿Funciona en el móvil?</h3>
+        <p>Sí, en el navegador y con el teléfono en vertical. También en tabletas y ordenadores.</p>
+        <h3>¿Se guarda mi progreso?</h3>
+        <p>
+          Sí, en el navegador que usas. No pasa de un dispositivo a otro, y se pierde si borras los datos de la página.
+        </p>
+        <h3>¿Es el Flappy Bird original?</h3>
+        <p>
+          No. Es un proyecto de aficionado de KSA Studios, inspirado en el juego que Dong Nguyen publicó en 2013 y sin
+          relación con él. El código se puede ver en
+          <a href="https://github.com/KSAplay/flappy-bird">GitHub</a>.
+        </p>
+        <p><a class="play" href="../">Jugar gratis</a></p>
+      </section>
+    </main>
+
+    <div class="ground"></div>
+  </body>
+</html>

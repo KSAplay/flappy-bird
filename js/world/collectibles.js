@@ -1,5 +1,7 @@
-import { BIRD, COLLECTIBLES, PIPES } from '../config.js';
+import { POWER_UP_SHEET } from '../art/power-ups.js';
+import { COLLECTIBLES, PIPES, POWER_UPS } from '../config.js';
 import { clamp, lerp, pickRandom, randomInteger, smoothstep } from '../core/math.js';
+import { COLORS } from '../data/colors.js';
 import { COIN_FRAMES } from '../data/sprites.js';
 import { circlesTouch } from './collisions.js';
 
@@ -17,19 +19,35 @@ const GROUP_SHAPES = Object.freeze({
   diagonal: () => 0,
 });
 
-/** Objetos que se recogen al vuelo. `x` e `y` marcan el centro de cada uno. */
+/** Vaivén de los power-ups: píxeles y veces por segundo. */
+const BOB_HEIGHT = 2;
+const BOB_RATE = 0.9;
+
+/**
+ * Objetos que se recogen al vuelo. `x` e `y` marcan el centro de cada uno y `type` es 'coin'
+ * o el nombre de un power-up.
+ */
 export class Collectibles {
   constructor() {
     this.items = [];
     this.time = 0;
     /** Tuberías que faltan para el próximo grupo de monedas. */
     this.pipesUntilCoins = randomInteger(...COLLECTIBLES.PIPES_PER_GROUP);
+    this.pipesUntilPowerUp = randomInteger(...POWER_UPS.PIPES_BETWEEN);
+    /** Última pareja que lleva un power-up: a su lado no hay monedas. */
+    this.powerUpPair = null;
   }
 
-  /** Se llama con cada pareja de tuberías creada y con la anterior, que falta en la primera. */
-  onPipeSpawn(pair, previous) {
+  /**
+   * Se llama con cada pareja de tuberías creada y con la anterior, que falta en la primera.
+   * `hasPowerUp` indica si el pájaro lleva ya un power-up.
+   */
+  onPipeSpawn(pair, previous, hasPowerUp) {
     this.pipesUntilCoins -= 1;
+    this.pipesUntilPowerUp -= 1;
+    if (this.pipesUntilPowerUp <= 0 && !hasPowerUp) this.#placePowerUp(pair);
     if (this.pipesUntilCoins > 0 || !previous) return;
+    if (this.powerUpPair === pair || this.powerUpPair === previous) return;
     const coins = createCoinGroup(previous, pair);
     // Con las tuberías muy juntas no cabe un grupo: se intenta en el siguiente espacio.
     if (coins.length === 0) return;
@@ -37,13 +55,15 @@ export class Collectibles {
     this.pipesUntilCoins = randomInteger(...COLLECTIBLES.PIPES_PER_GROUP);
   }
 
-  /** Mueve los objetos y devuelve los que ha recogido el pájaro. */
-  update(dt, distance, bird, leftEdge) {
+  /** Mueve los objetos y devuelve los que ha recogido el pájaro. Con `hasMagnet`, las monedas van hacia él. */
+  update(dt, distance, bird, { leftEdge, hasMagnet }) {
     this.time += dt;
     const collected = [];
     this.items = this.items.filter((item) => {
       item.x -= distance;
-      if (circlesTouch(bird.x, bird.y, BIRD.RADIUS, item.x, item.y, COLLECTIBLES.COIN_RADIUS)) {
+      if (hasMagnet && item.type === 'coin') attract(item, bird, dt);
+      const radius = item.type === 'coin' ? COLLECTIBLES.COIN_RADIUS : POWER_UPS.RADIUS;
+      if (circlesTouch(bird.x, bird.y, bird.radius, item.x, item.y, radius)) {
         collected.push(item);
         return false;
       }
@@ -54,11 +74,40 @@ export class Collectibles {
 
   draw(graphics, rightEdge) {
     const coinFrame = Math.floor(this.time / COLLECTIBLES.COIN_FRAME_TIME) % COIN_FRAMES.length;
-    for (const { x, y } of this.items) {
+    const bob = Math.round(BOB_HEIGHT * Math.sin(this.time * BOB_RATE * Math.PI * 2));
+    for (const { type, x, y } of this.items) {
       if (x - CELL_SIZE > rightEdge) continue;
-      graphics.sprite(COIN_FRAMES[coinFrame], x - CELL_SIZE / 2, y - CELL_SIZE / 2);
+      if (type === 'coin') graphics.sprite(COIN_FRAMES[coinFrame], x - CELL_SIZE / 2, y - CELL_SIZE / 2);
+      else this.#drawPowerUp(graphics, POWER_UP_SHEET.sprites[type], x, y + bob);
     }
   }
+
+  #placePowerUp(pair) {
+    this.powerUpPair = pair;
+    this.pipesUntilPowerUp = randomInteger(...POWER_UPS.PIPES_BETWEEN);
+    const type = pickRandom(Object.keys(POWER_UP_SHEET.sprites));
+    this.items.push({ type, x: pair.x + PIPES.WIDTH / 2, y: pair.center });
+  }
+
+  /** Con un anillo que se abre, para que se distinga de lejos. */
+  #drawPowerUp(graphics, sprite, x, y) {
+    const pulse = this.time % 1;
+    graphics.faded(0.7 * (1 - pulse), () => {
+      graphics.ring(COLORS.WHITE, Math.round(x), Math.round(y), 8 + Math.round(pulse * 5));
+    });
+    graphics.sprite(sprite, x - sprite.w / 2, y - sprite.h / 2);
+  }
+}
+
+/** Acerca una moneda al pájaro si está al alcance del imán. */
+function attract(coin, bird, dt) {
+  const dx = bird.x - coin.x;
+  const dy = bird.y - coin.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance === 0 || distance > POWER_UPS.MAGNET_RANGE) return;
+  const step = Math.min((POWER_UPS.MAGNET_SPEED * dt) / distance, 1);
+  coin.x += dx * step;
+  coin.y += dy * step;
 }
 
 /**

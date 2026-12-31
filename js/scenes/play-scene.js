@@ -2,7 +2,7 @@ import { ARROW_TAGS, SPRITES } from '../data/sprites.js';
 import { COLORS } from '../data/colors.js';
 import { createIconButton } from '../ui/button.js';
 import { GapHint } from '../ui/gap-hint.js';
-import { drawCoins, drawScore } from '../ui/hud.js';
+import { drawCoins, drawPowerUp, drawScore } from '../ui/hud.js';
 import { drawTitle } from '../ui/title.js';
 import { World } from '../world/world.js';
 import { GameOverScene } from './game-over-scene.js';
@@ -37,7 +37,7 @@ export class PlayScene extends Scene {
     this.world = new World({
       birdColor: game.save.birds.selected,
       pipeColor: game.save.pipes.selected,
-      weather: game.background.weather,
+      background: game.background,
       events: this.#createEvents(),
     });
     this.gapHint = new GapHint();
@@ -98,7 +98,7 @@ export class PlayScene extends Scene {
     const { game, world } = this;
     const { view } = game;
     game.background.drawScenery(graphics);
-    world.draw(graphics, game.background, view);
+    world.draw(graphics, view);
 
     this.drawOnGround(graphics, () => this.gapHint.draw(graphics, this.#rightEdge));
     // En pausa se ocultan las instrucciones para que no se mezclen con su menú.
@@ -111,6 +111,7 @@ export class PlayScene extends Scene {
     if (this.isFinished) return;
 
     drawScore(graphics, game.fonts.score, world.score, view);
+    drawPowerUp(graphics, world.powerUps, view);
     if (world.state === 'ready' || world.state === 'playing') this.drawButtons(graphics);
   }
 
@@ -123,8 +124,7 @@ export class PlayScene extends Scene {
   #flap() {
     const { state } = this.world;
     if (state !== 'ready' && state !== 'playing') return;
-    this.world.flap();
-    this.game.audio.play('flap');
+    if (this.world.flap()) this.game.audio.play('flap');
   }
 
   #createEvents() {
@@ -134,6 +134,13 @@ export class PlayScene extends Scene {
       onCoin: () => {
         save.addCoin();
         audio.play('coin');
+      },
+      onPowerUp: () => audio.play('powerUp'),
+      onPowerUpEnd: () => audio.play('powerDown'),
+      onShieldBreak: () => audio.play('shieldBreak'),
+      onSmash: () => {
+        audio.play('smash');
+        audio.vibrate(30);
       },
       onHit: (target) => {
         audio.stopMusic();

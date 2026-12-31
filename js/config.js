@@ -84,6 +84,28 @@ export const COLLECTIBLES = Object.freeze({
   COIN_FRAME_TIME: 0.09,
 });
 
+/** Power-ups: raros, uno como mucho a la vez y siempre en el centro de un hueco. */
+export const POWER_UPS = Object.freeze({
+  /** Tuberías entre uno y el siguiente, como mínimo y como máximo: uno cada 25 de media. */
+  PIPES_BETWEEN: [18, 32],
+  RADIUS: 7,
+  /** Segundos que dura cada uno. El escudo no está porque dura hasta el primer choque. */
+  DURATIONS: Object.freeze({ giant: 5, glide: 5, magnet: 8 }),
+  /** Segundos de protección al terminar, y antelación con la que se avisa del final. */
+  GRACE_TIME: 1,
+  WARNING_TIME: 1.2,
+  /** Parpadeos por segundo de los avisos. */
+  BLINK_RATE: 8,
+  /** Tamaño del pájaro gigante, y lo que crece o encoge por segundo. */
+  GIANT_SIZE: 2,
+  GROWTH_SPEED: 5,
+  /** Velocidad a la que se coloca el pájaro al planear. */
+  GLIDE_SPEED: 230,
+  /** Distancia desde la que el imán atrae monedas, y velocidad con que se acercan. */
+  MAGNET_RANGE: 78,
+  MAGNET_SPEED: 210,
+});
+
 /** Medallas de menor a mayor. `sprite` es su nombre en data/sprites.js. */
 export const MEDALS = Object.freeze([
   { minScore: 5, sprite: 'medalBronze' },

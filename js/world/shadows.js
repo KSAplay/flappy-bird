@@ -27,7 +27,7 @@ export function drawBirdShadow(graphics, light, bird) {
   if (light.strength <= 0) return;
   const altitude = Math.max(DESIGN.GROUND_Y - bird.y, 0);
   const closeness = 1 - Math.min(altitude / DESIGN.GROUND_Y, 1) * 0.6;
-  const width = Math.round(BIRD.WIDTH * 0.8 * closeness);
+  const width = Math.round(BIRD.WIDTH * bird.size * 0.8 * closeness);
   const x = Math.round(bird.x + light.side * altitude * BIRD_SLANT - width / 2);
   graphics.faded(OPACITY * light.strength * closeness, () => {
     graphics.rect(COLOR, x + 1, FIRST_ROW + 1, width - 2, 1);

@@ -10,3 +10,11 @@ export const COLORS = Object.freeze({
   WHITE: '#ffffff',
   VEIL: 'rgba(8, 0, 8, 0.5)',
 });
+
+/** Luz, tono principal y sombra de cada tubería, en el orden de PIPE_SPRITES. */
+export const PIPE_COLORS = Object.freeze([
+  ['#9ce659', '#73bf2e', '#558022'],
+  ['#e65962', '#bf2e35', '#812325'],
+  ['#ffc825', '#ffa214', '#ed7614'],
+  ['#25ddff', '#14b2ff', '#1491ed'],
+]);

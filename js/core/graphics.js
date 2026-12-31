@@ -39,14 +39,14 @@ export class Graphics {
     );
   }
 
-  /** Dibuja un sprite girado alrededor de su centro. El ángulo va en grados. */
-  rotatedSprite(sprite, centerX, centerY, degrees) {
+  /** Ejecuta `draw` con el origen en (x, y), girado unos grados y ampliado. */
+  transformed(x, y, { degrees = 0, scale = 1 }, draw) {
     const { context } = this;
     context.save();
-    context.translate(this.snap(centerX), this.snap(centerY));
-    context.rotate((degrees * Math.PI) / 180);
-    const { x, y, w, h } = sprite;
-    context.drawImage(this.images[sprite.sheet], x, y, w, h, -w / 2, -h / 2, w, h);
+    context.translate(this.snap(x), this.snap(y));
+    if (degrees !== 0) context.rotate((degrees * Math.PI) / 180);
+    if (scale !== 1) context.scale(scale, scale);
+    draw();
     context.restore();
   }
 
@@ -58,8 +58,20 @@ export class Graphics {
   /** Círculo sin suavizado, formado por filas de píxeles lógicos. */
   disc(color, centerX, centerY, radius) {
     for (let row = -radius; row <= radius; row++) {
-      const half = Math.round(Math.sqrt(radius * radius + radius - row * row));
+      const half = getHalfWidth(radius, row);
       this.rect(color, centerX - half, centerY + row, half * 2 + 1, 1);
+    }
+  }
+
+  /** Circunferencia de un píxel de grosor. */
+  ring(color, centerX, centerY, radius) {
+    for (let row = -radius; row <= radius; row++) {
+      const half = getHalfWidth(radius, row);
+      const isEdge = Math.abs(row) === radius;
+      // Cubre hasta donde empieza la fila siguiente, para que el contorno no tenga huecos.
+      const length = isEdge ? half + 1 : Math.max(half - getHalfWidth(radius, Math.abs(row) + 1), 1);
+      this.rect(color, centerX - half, centerY + row, length, 1);
+      this.rect(color, centerX + half - length + 1, centerY + row, length, 1);
     }
   }
 
@@ -78,4 +90,9 @@ export class Graphics {
     draw();
     this.context.restore();
   }
+}
+
+/** Píxeles que ocupa un círculo a cada lado de su centro en una fila. */
+function getHalfWidth(radius, row) {
+  return Math.round(Math.sqrt(radius * radius + radius - row * row));
 }

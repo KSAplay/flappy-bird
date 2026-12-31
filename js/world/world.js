@@ -1,39 +1,49 @@
-import { BIRD, DESIGN, DIFFICULTY, WIND } from '../config.js';
+import { BIRD, DESIGN, DIFFICULTY, POWER_UPS, WIND } from '../config.js';
 import { approach } from '../core/math.js';
 import { Bird } from './bird.js';
 import { Collectibles } from './collectibles.js';
 import { Difficulty } from './difficulty.js';
 import { Particles } from './particles.js';
+import { scatterPipe } from './pipe-debris.js';
 import { PipeField } from './pipe-field.js';
+import { isBlinkedOff, PowerUpEffects } from './power-up-effects.js';
+import { PowerUps } from './power-ups.js';
 import { drawBirdShadow } from './shadows.js';
 import { Sparkles } from './sparkles.js';
 import { PipeWater } from './weather/pipe-water.js';
 
-/** Posición más baja del pájaro: apoyado en el suelo. */
-const BIRD_FLOOR = DESIGN.GROUND_Y - BIRD.RADIUS;
 /** El agua y la nieve que caen desaparecen en la hierba. */
 const PARTICLE_FLOOR = DESIGN.GROUND_Y + 3;
+/** Opacidad del pájaro en los parpadeos de la protección. */
+const PROTECTED_ALPHA = 0.45;
 
 /**
- * Una partida: reúne pájaro, tuberías y objetos, y avisa de lo que ocurre con `events`:
- * onScore, onCoin, onHit('pipe' | 'ground') y onLand.
+ * Una partida: reúne pájaro, tuberías, objetos y power-ups, y avisa de lo que ocurre con `events`:
+ * onScore, onCoin, onPowerUp(tipo), onPowerUpEnd, onShieldBreak, onSmash,
+ * onHit('pipe' | 'ground') y onLand.
  *
  * Trabaja en coordenadas del diseño, donde la columna central va de 0 a 144 y el suelo
  * está en y = 205. En pantallas mayores solo cambian los bordes visibles.
  */
 export class World {
-  constructor({ birdColor, pipeColor, weather, events }) {
-    this.weather = weather;
+  constructor({ birdColor, pipeColor, background, events }) {
+    this.pipeColor = pipeColor;
+    this.background = background;
+    this.weather = background.weather;
     this.events = events;
     this.bird = new Bird(birdColor);
     this.collectibles = new Collectibles();
     this.sparkles = new Sparkles();
     this.particles = new Particles(PARTICLE_FLOOR);
     this.pipeWater = new PipeWater(this.particles);
+    this.powerUps = new PowerUps();
+    this.powerUpEffects = new PowerUpEffects(this.particles);
     this.difficulty = new Difficulty();
     this.pipes = new PipeField(pipeColor, {
       getSpacing: (number, x) => this.#getSpacing(number, x),
-      onSpawn: (...pairs) => this.collectibles.onPipeSpawn(...pairs),
+      onSpawn: (pair, previous) => {
+        this.collectibles.onPipeSpawn(pair, previous, this.powerUps.active !== null);
+      },
     });
     this.score = 0;
     /** Velocidad sin contar el viento; sigue a la que toca por puntuación. */
@@ -47,11 +57,13 @@ export class World {
     return this.state === 'ready' || this.state === 'playing' ? this.pace * this.weather.speedFactor : 0;
   }
 
+  /** Aletea y devuelve si lo ha hecho: planeando, el pájaro vuela solo. */
   flap() {
     if (this.state === 'ready') this.state = 'playing';
-    if (this.state !== 'playing') return;
+    if (this.state !== 'playing' || this.powerUps.active === 'glide') return false;
     this.bird.flap();
     this.bird.coating.shake(this.bird, this.weather, this.particles);
+    return true;
   }
 
   update(dt, view) {
@@ -64,7 +76,8 @@ export class World {
     this.#updateWeatherEffects(dt, edges);
   }
 
-  draw(graphics, background, view) {
+  draw(graphics, view) {
+    const { background, bird } = this;
     const edges = getVisibleEdges(view);
     const inWorld = (draw) => graphics.translated(view.left, view.top, draw);
 
@@ -72,9 +85,9 @@ export class World {
     background.drawGround(graphics);
     inWorld(() => {
       this.pipes.drawShadows(graphics, background.lighting);
-      drawBirdShadow(graphics, background.lighting, this.bird);
+      drawBirdShadow(graphics, background.lighting, bird);
       this.collectibles.draw(graphics, edges.right);
-      this.bird.draw(graphics);
+      this.#drawBird(graphics);
       this.particles.draw(graphics);
       this.sparkles.draw(graphics);
     });
@@ -91,35 +104,91 @@ export class World {
   }
 
   #play(dt, edges) {
-    const { bird } = this;
+    const { bird, pipes, powerUps } = this;
     this.pace = approach(this.pace, this.difficulty.getSpeed(this.score), DIFFICULTY.ACCELERATION * dt);
     const distance = this.speed * dt;
-    bird.fall(dt, edges.top + BIRD.RADIUS, BIRD_FLOOR);
-    bird.blow(dt, this.weather.wind * WIND.MAX_PUSH);
+    this.#moveBird(dt, edges);
 
-    const passed = this.pipes.update(distance, bird.x, edges.left, edges.right);
+    const passed = pipes.update(distance, bird.x, edges.left, edges.right);
     for (let i = 0; i < passed; i++) {
       this.score += 1;
       this.events.onScore();
     }
-    for (const item of this.collectibles.update(dt, distance, bird, edges.left)) this.#collect(item);
+    const magnet = { leftEdge: edges.left, hasMagnet: powerUps.active === 'magnet' };
+    for (const item of this.collectibles.update(dt, distance, bird, magnet)) this.#collect(item);
 
-    if (bird.y >= BIRD_FLOOR) {
-      this.state = 'landed';
-      this.events.onHit('ground');
-      this.events.onLand();
-    } else if (this.pipes.collidesWith(bird.x, bird.y, BIRD.RADIUS)) {
-      this.state = 'falling';
-      bird.speed = Math.max(bird.speed, 0);
-      this.events.onHit('pipe');
+    const hit = pipes.findHit(bird.x, bird.y, bird.radius);
+    if (powerUps.update(dt, hit !== null)) this.events.onPowerUpEnd();
+    this.powerUpEffects.update(dt, powerUps, bird);
+    if (isOnGround(bird)) this.#touchGround();
+    else if (hit) this.#touchPipe(hit, edges);
+  }
+
+  #moveBird(dt, edges) {
+    const { bird, powerUps } = this;
+    bird.isGliding = powerUps.active === 'glide';
+    bird.resize(dt, powerUps.active === 'giant' ? POWER_UPS.GIANT_SIZE : 1);
+    if (bird.isGliding) bird.glide(dt, this.pipes.getPathY(bird.x));
+    else bird.fall(dt, edges.top + bird.radius, getFloor(bird));
+    bird.blow(dt, this.weather.wind * WIND.MAX_PUSH);
+  }
+
+  #touchGround() {
+    const { bird, powerUps } = this;
+    if (powerUps.active === 'shield') this.#breakShield();
+    // Protegido, rebota en vez de perder.
+    if (powerUps.isInvulnerable) {
+      bird.flap();
+      return;
     }
+    this.state = 'landed';
+    this.#dropPowerUp();
+    this.events.onHit('ground');
+    this.events.onLand();
+  }
+
+  #touchPipe(hit, edges) {
+    const { bird, powerUps } = this;
+    if (powerUps.active === 'giant') {
+      hit.pair.broken[hit.part] = true;
+      const { pipeColor } = this;
+      scatterPipe(this.particles, this.background.lighting, hit, { pipeColor, topEdge: edges.top });
+      this.events.onSmash();
+      return;
+    }
+    if (powerUps.active === 'shield') this.#breakShield();
+    if (powerUps.isInvulnerable) return;
+    this.state = 'falling';
+    this.#dropPowerUp();
+    bird.speed = Math.max(bird.speed, 0);
+    this.events.onHit('pipe');
+  }
+
+  #breakShield() {
+    this.powerUps.end();
+    this.sparkles.add('white', this.bird.x, this.bird.y);
+    this.events.onShieldBreak();
+  }
+
+  /** Al perder se queda sin power-up ni protección. */
+  #dropPowerUp() {
+    this.powerUps.active = null;
+    this.powerUps.grace = 0;
+    this.bird.isGliding = false;
   }
 
   #fall(dt, edges) {
-    this.bird.fall(dt, edges.top + BIRD.RADIUS, BIRD_FLOOR);
-    if (this.bird.y < BIRD_FLOOR) return;
+    this.bird.fall(dt, edges.top + this.bird.radius, getFloor(this.bird));
+    if (!isOnGround(this.bird)) return;
     this.state = 'landed';
     this.events.onLand();
+  }
+
+  #drawBird(graphics) {
+    const { bird, powerUps, powerUpEffects } = this;
+    const isFaded = powerUps.grace > 0 && isBlinkedOff(powerUps.grace);
+    graphics.faded(isFaded ? PROTECTED_ALPHA : 1, () => bird.draw(graphics));
+    powerUpEffects.draw(graphics, powerUps, bird);
   }
 
   /** Agua y nieve sobre el pájaro y las tuberías. */
@@ -127,7 +196,7 @@ export class World {
     const { bird, particles, pipes, weather } = this;
     particles.update(dt, this.speed * dt);
     bird.coating.update(dt, bird, weather, particles);
-    this.pipeWater.update(dt, pipes.getVisible(edges.left, edges.right), {
+    this.pipeWater.update(dt, pipes.getWhole(edges.left, edges.right), {
       rain: weather.levels.rain,
       wetness: weather.surfaces.wetness,
       color: weather.rainColor,
@@ -135,10 +204,25 @@ export class World {
     });
   }
 
-  #collect({ x, y }) {
-    this.sparkles.add('coin', x, y);
-    this.events.onCoin();
+  #collect({ type, x, y }) {
+    if (type === 'coin') {
+      this.sparkles.add('coin', x, y);
+      this.events.onCoin();
+      return;
+    }
+    this.sparkles.add('white', x, y);
+    this.powerUps.collect(type);
+    this.events.onPowerUp(type);
   }
+}
+
+/** Altura del pájaro apoyado en el suelo. */
+function getFloor(bird) {
+  return DESIGN.GROUND_Y - bird.radius;
+}
+
+function isOnGround(bird) {
+  return bird.y >= getFloor(bird);
 }
 
 /** Bordes de la pantalla en coordenadas del diseño. */

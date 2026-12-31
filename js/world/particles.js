@@ -1,5 +1,5 @@
 /** Máximo de partículas a la vez; las que sobren no se crean. */
-const MAX_PARTICLES = 240;
+const MAX_PARTICLES = 320;
 
 /**
  * Partículas de uno o dos píxeles: salpicaduras, goteo y lo que el pájaro se sacude.

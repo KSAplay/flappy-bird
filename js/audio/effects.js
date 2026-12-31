@@ -111,6 +111,41 @@ export const EFFECTS = Object.freeze({
     playTone(context, output, time + 0.075, { wave: 'square', from: 1319, duration: 0.24, volume: 0.13 });
   },
 
+  /** Power-up recogido: arpegio que sube deprisa. */
+  powerUp(context, output, time) {
+    [523, 659, 784, 1047, 1319].forEach((note, i) => {
+      const isLast = i === 4;
+      playTone(context, output, time + i * 0.055, {
+        wave: 'triangle',
+        from: note,
+        to: note * 1.02,
+        duration: isLast ? 0.34 : 0.1,
+        volume: 0.28,
+      });
+    });
+  },
+
+  /** Power-up terminado: dos notas que bajan. */
+  powerDown(context, output, time) {
+    playTone(context, output, time, { wave: 'triangle', from: 660, to: 520, duration: 0.12, volume: 0.22 });
+    playTone(context, output, time + 0.1, { wave: 'triangle', from: 440, to: 290, duration: 0.22, volume: 0.22 });
+  },
+
+  /** Escudo roto: cristal que se quiebra. */
+  shieldBreak(context, output, time) {
+    playNoise(context, output, time, { filter: 'highpass', from: 5200, to: 2600, duration: 0.26, volume: 0.4 });
+    [2350, 1870, 1480].forEach((note, i) => {
+      playTone(context, output, time + i * 0.045, { wave: 'triangle', from: note, to: note * 0.8, duration: 0.2, volume: 0.16 });
+    });
+  },
+
+  /** Tubería rota por el pájaro gigante: golpe grave y crujido. */
+  smash(context, output, time) {
+    playNoise(context, output, time, { filter: 'lowpass', from: 2400, to: 160, duration: 0.32, volume: 1, attack: 0.002 });
+    playNoise(context, output, time + 0.05, { filter: 'bandpass', from: 900, to: 420, duration: 0.22, volume: 0.7 });
+    playTone(context, output, time, { wave: 'square', from: 130, to: 45, duration: 0.24, volume: 0.24, attack: 0.002 });
+  },
+
   /** Choque: impacto seco con cuerpo grave. */
   hit(context, output, time) {
     playNoise(context, output, time, {

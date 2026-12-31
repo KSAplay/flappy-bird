@@ -1,4 +1,5 @@
-import { BIRD, WIND } from '../config.js';
+import { BIRD, POWER_UPS, WIND } from '../config.js';
+import { approach, clamp } from '../core/math.js';
 import { WORLD_BIRD_FRAMES } from '../data/sprites.js';
 import { BirdCoating } from './bird-coating.js';
 
@@ -7,6 +8,8 @@ const HOVER_AMPLITUDE = 3;
 const HOVER_RATE = 1.1;
 /** Con el pico por debajo de este ángulo, el pájaro cae sin batir las alas. */
 const DIVE_ANGLE = -45;
+/** Inclinación máxima al planear. */
+const GLIDE_ANGLE = 18;
 
 /** El pájaro. `x` e `y` marcan su centro en coordenadas del diseño. */
 export class Bird {
@@ -18,11 +21,24 @@ export class Bird {
     this.speed = 0;
     /** Grados: positivo mira hacia arriba. */
     this.angle = 0;
+    /** Ampliación del dibujo y de su zona de choque; crece con el power-up gigante. */
+    this.size = 1;
+    this.isGliding = false;
     this.time = 0;
     this.coating = new BirdCoating();
     /** Distancia a su sitio y velocidad con la que se mueve por el viento. */
     this.drift = 0;
     this.driftSpeed = 0;
+  }
+
+  /** Radio de choque. */
+  get radius() {
+    return BIRD.RADIUS * this.size;
+  }
+
+  /** Cambia de tamaño poco a poco. */
+  resize(dt, target) {
+    this.size = approach(this.size, target, POWER_UPS.GROWTH_SPEED * dt);
   }
 
   flap() {
@@ -51,6 +67,16 @@ export class Bird {
     this.y = Math.min(this.y, maxY);
   }
 
+  /** Planea hacia la altura `target` sin batir las alas, con el pico hacia donde va. */
+  glide(dt, target) {
+    this.time += dt;
+    const before = this.y;
+    this.y = approach(this.y, target, POWER_UPS.GLIDE_SPEED * dt);
+    this.speed = 0;
+    const slope = clamp((before - this.y) / dt / 6, -GLIDE_ANGLE, GLIDE_ANGLE);
+    this.angle = approach(this.angle, slope, BIRD.ROTATION_SPEED * dt);
+  }
+
   /** El viento lo aparta de su sitio hasta `target` píxeles; se mueve como con un muelle, sin rebotar. */
   blow(dt, target) {
     const pull = WIND.RESPONSE ** 2 * (target - this.drift) - 2 * WIND.RESPONSE * this.driftSpeed;
@@ -63,24 +89,21 @@ export class Bird {
   draw(graphics) {
     const angle = Math.min(this.angle, BIRD.MAX_VISIBLE_ANGLE);
     const frame = this.#getFrame(angle);
-    this.#drawLayer(graphics, WORLD_BIRD_FRAMES[this.color][frame], angle);
-    const snow = this.coating.getSnowSprite(frame);
-    if (snow) this.#drawLayer(graphics, snow, angle);
-  }
-
-  /** Dibuja un sprite centrado en el pájaro y con su mismo giro. */
-  #drawLayer(graphics, sprite, angle) {
-    if (angle === 0) {
-      graphics.sprite(sprite, this.x - sprite.w / 2, this.y - sprite.h / 2);
-    } else {
-      // En el lienzo los ángulos positivos giran hacia abajo.
-      graphics.rotatedSprite(sprite, this.x, this.y, -angle);
-    }
+    // En el lienzo los ángulos positivos giran hacia abajo.
+    graphics.transformed(this.x, this.y, { degrees: -angle, scale: this.size }, () => {
+      drawCentered(graphics, WORLD_BIRD_FRAMES[this.color][frame]);
+      const snow = this.coating.getSnowSprite(frame);
+      if (snow) drawCentered(graphics, snow);
+    });
   }
 
   #getFrame(angle) {
-    if (angle < DIVE_ANGLE) return 1;
+    if (this.isGliding || angle < DIVE_ANGLE) return 1;
     const step = Math.floor(this.time / BIRD.FRAME_TIME) % BIRD.FLAP_SEQUENCE.length;
     return BIRD.FLAP_SEQUENCE[step];
   }
+}
+
+function drawCentered(graphics, sprite) {
+  graphics.sprite(sprite, -sprite.w / 2, -sprite.h / 2);
 }

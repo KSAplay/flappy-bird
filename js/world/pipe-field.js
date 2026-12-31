@@ -1,5 +1,5 @@
 import { BIRD, DESIGN, PIPES } from '../config.js';
-import { clamp, randomBetween } from '../core/math.js';
+import { clamp, lerp, randomBetween, smoothstep } from '../core/math.js';
 import { WORLD_PIPE_SPRITES } from '../data/sprites.js';
 import { circleTouchesRect } from './collisions.js';
 import { drawPipeShadow } from './shadows.js';
@@ -10,12 +10,14 @@ const BODY_INSET = 1;
 const SPAWN_MARGIN = 20;
 /** Los haces de luz son más anchos que su tubería: se dibujan aunque ella no se vea. */
 const LIGHT_MARGIN = 40;
+/** Holgura al pasar junto a una tubería por el camino del centro. */
+const PATH_MARGIN = 3;
 /** Parte del salto máximo que se permite aunque las parejas estén pegadas. */
 const MIN_STEP_SHARE = 0.3;
 
 /**
- * Parejas de tuberías. Cada una guarda la `x` de su borde izquierdo y el centro de su hueco,
- * en coordenadas del diseño: así las colisiones no dependen de la pantalla.
+ * Parejas de tuberías. Cada una guarda la `x` de su borde izquierdo, el centro de su hueco y qué
+ * partes ha roto el pájaro gigante. Van en coordenadas del diseño: así no dependen de la pantalla.
  */
 export class PipeField {
   /**
@@ -55,24 +57,37 @@ export class PipeField {
     while ((this.pairs.at(-1)?.x ?? -Infinity) < end) {
       const previous = this.pairs.at(-1);
       const x = previous ? previous.x + this.getSpacing(this.count, previous.x) : BIRD.START_X + PIPES.FIRST_DISTANCE;
-      const pair = { x, center: chooseCenter(previous, x), passed: false };
+      const pair = { x, center: chooseCenter(previous, x), passed: false, broken: {} };
       this.pairs.push(pair);
       this.count += 1;
       this.onSpawn(pair, previous);
     }
   }
 
-  collidesWith(x, y, radius) {
-    return this.pairs.some((pair) => {
-      if (pair.x > x + radius || pair.x + PIPES.WIDTH < x - radius) return false;
+  /** Tubería que toca un círculo, como { pair, part }, donde `part` es 'top' o 'bottom'; o null. */
+  findHit(x, y, radius) {
+    for (const pair of this.pairs) {
+      if (pair.x > x + radius || pair.x + PIPES.WIDTH < x - radius) continue;
       const gapTop = pair.center - PIPES.GAP / 2;
       const gapBottom = pair.center + PIPES.GAP / 2;
-      return (
-        // La tubería de arriba no tiene fin: no se puede pasar por encima de ella.
-        circleTouchesRect(x, y, radius, pair.x, -Infinity, PIPES.WIDTH, gapTop) ||
-        circleTouchesRect(x, y, radius, pair.x, gapBottom, PIPES.WIDTH, DESIGN.GROUND_Y)
-      );
-    });
+      // La tubería de arriba no tiene fin: no se puede pasar por encima de ella.
+      const hitsTop = circleTouchesRect(x, y, radius, pair.x, -Infinity, PIPES.WIDTH, gapTop);
+      if (hitsTop && !pair.broken.top) return { pair, part: 'top' };
+      const hitsBottom = circleTouchesRect(x, y, radius, pair.x, gapBottom, PIPES.WIDTH, DESIGN.GROUND_Y);
+      if (hitsBottom && !pair.broken.bottom) return { pair, part: 'bottom' };
+    }
+    return null;
+  }
+
+  /** Altura del camino en `x`: pasa por el centro de cada hueco y va de uno a otro sin tocar nada. */
+  getPathY(x) {
+    const margin = BIRD.RADIUS + PATH_MARGIN;
+    const index = this.pairs.findIndex((pair) => pair.x + PIPES.WIDTH + margin > x);
+    const next = this.pairs[index];
+    const previous = this.pairs[index - 1];
+    if (!previous) return next.center;
+    const start = previous.x + PIPES.WIDTH + margin;
+    return lerp(previous.center, next.center, smoothstep((x - start) / (next.x - margin - start)));
   }
 
   /** Parejas que se ven en la pantalla. */
@@ -80,10 +95,16 @@ export class PipeField {
     return this.pairs.filter(({ x }) => x <= rightEdge && x + PIPES.WIDTH >= leftEdge);
   }
 
+  /** Igual, sin las que ha roto el pájaro gigante. */
+  getWhole(leftEdge, rightEdge) {
+    return this.getVisible(leftEdge, rightEdge).filter(({ broken }) => !broken.top && !broken.bottom);
+  }
+
   draw(graphics, { top: topEdge, left, right }, surfaces) {
     for (const pair of this.getVisible(left, right)) {
       const gapTop = Math.round(pair.center - PIPES.GAP / 2);
-      this.#drawTopPipe(graphics, pair.x, topEdge, gapTop);
+      if (!pair.broken.top) this.#drawTopPipe(graphics, pair.x, topEdge, gapTop);
+      if (pair.broken.bottom) continue;
       this.#drawBottomPipe(graphics, pair.x, gapTop + PIPES.GAP);
       graphics.sprite(surfaces.pipeSprite, pair.x, gapTop + PIPES.GAP + surfaces.pipeOffset);
     }
@@ -92,7 +113,8 @@ export class PipeField {
   /** Enciende un haz en la boca de cada tubería de arriba. `left` y `top` pasan a coordenadas de la vista. */
   addLights(lights, edges, { left, top }) {
     if (lights.level <= 0) return;
-    this.pairs.forEach(({ x, center }, i) => {
+    this.pairs.forEach(({ x, center, broken }, i) => {
+      if (broken.top) return;
       if (x > edges.right + LIGHT_MARGIN || x + PIPES.WIDTH < edges.left - LIGHT_MARGIN) return;
       const room = Math.min(x - (this.pairs[i - 1]?.x ?? -Infinity), (this.pairs[i + 1]?.x ?? Infinity) - x);
       lights.addCone(x + PIPES.WIDTH / 2 + left, Math.round(center - PIPES.GAP / 2) + top, room);
@@ -100,7 +122,8 @@ export class PipeField {
   }
 
   drawShadows(graphics, light) {
-    for (const { x } of this.pairs) {
+    for (const { x, broken } of this.pairs) {
+      if (broken.bottom) continue;
       drawPipeShadow(graphics, light, x + BODY_INSET, PIPES.WIDTH - BODY_INSET * 2);
     }
   }

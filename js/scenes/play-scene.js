@@ -1,0 +1,154 @@
+import { ARROW_TAGS, SPRITES } from '../data/sprites.js';
+import { COLORS } from '../data/colors.js';
+import { createIconButton } from '../ui/button.js';
+import { drawCoins, drawScore } from '../ui/hud.js';
+import { drawTitle } from '../ui/title.js';
+import { World } from '../world/world.js';
+import { GameOverScene } from './game-over-scene.js';
+import { PauseScene } from './pause-scene.js';
+import { Scene } from './scene.js';
+
+/** Los movimientos largos se dividen para no atravesar tuberías ni monedas. */
+const MAX_STEP_TIME = 1 / 60;
+/** Segundos entre tocar el suelo y mostrar el resultado. */
+const GAME_OVER_DELAY = 0.45;
+const FLASH_TIME = 0.18;
+/** Segundos que tardan en desaparecer las instrucciones al empezar. */
+const TUTORIAL_FADE_TIME = 0.25;
+/** Retardo del silbido de caída, para que no tape el golpe. */
+const FALL_SOUND_DELAY = 180;
+
+/** Instrucciones según el dispositivo: dibujo, texto y posición de su etiqueta. */
+const TUTORIAL_POSITION = { x: 62, y: 111 };
+const TUTORIALS = Object.freeze({
+  touch: { sprite: SPRITES.tutorialTouch, text: 'touch', tagX: 16 },
+  mouse: { sprite: SPRITES.tutorialMouse, text: 'click', tagX: 16 },
+  keyboard: { sprite: SPRITES.tutorialKeyboard, text: 'press', tagX: 20 },
+});
+const TAG_Y = 25;
+const TAG_TEXT_OFFSET = { x: 6, y: 2 };
+const TAG_PADDING = 9;
+
+/** La partida, desde «Prepárate» hasta que el pájaro toca el suelo. */
+export class PlayScene extends Scene {
+  constructor(game) {
+    super(game);
+    this.world = new World({
+      birdColor: game.save.birds.selected,
+      pipeColor: game.save.pipes.selected,
+      events: this.#createEvents(),
+    });
+    this.flash = 0;
+    this.tutorialAlpha = 1;
+    this.landedTime = 0;
+    this.isFinished = false;
+  }
+
+  createButtons() {
+    const { view } = this.game;
+    return [createIconButton('pause', { x: 8, y: view.safeTop + 8 }, () => this.pause())];
+  }
+
+  pause() {
+    const { state } = this.world;
+    const isCurrent = this.game.scenes.current === this;
+    if (isCurrent && (state === 'ready' || state === 'playing')) {
+      this.game.scenes.push(new PauseScene(this.game));
+    }
+  }
+
+  pointerDown(point) {
+    const { cssPixelsPerUnit } = this.game.view;
+    // Cuenta al tocar, no al soltar: el aleteo tiene que ser inmediato.
+    if (!this.buttons.pointerDown(point, cssPixelsPerUnit)) this.#flap();
+  }
+
+  keyDown(action) {
+    if (action === 'cancel') this.pause();
+    else if (action === 'confirm' || action === 'up') this.#flap();
+  }
+
+  update(dt) {
+    const steps = Math.max(1, Math.ceil(dt / MAX_STEP_TIME - 0.001));
+    for (let i = 0; i < steps; i++) this.world.update(dt / steps, this.game.view);
+
+    this.game.background.update(dt, this.world.speed);
+    this.flash = Math.max(0, this.flash - dt / FLASH_TIME);
+    if (this.world.state !== 'ready') {
+      this.tutorialAlpha = Math.max(0, this.tutorialAlpha - dt / TUTORIAL_FADE_TIME);
+    }
+    if (this.world.state === 'landed') this.#waitForGameOver(dt);
+  }
+
+  draw(graphics) {
+    const { game, world } = this;
+    const { view } = game;
+    game.background.drawScenery(graphics);
+    world.draw(graphics, game.background, view);
+
+    // En pausa se ocultan las instrucciones para que no se mezclen con su menú.
+    const showsTutorial = this.tutorialAlpha > 0 && game.scenes.current === this;
+    if (showsTutorial) graphics.faded(this.tutorialAlpha, () => this.#drawTutorial(graphics));
+    if (this.flash > 0) {
+      graphics.faded(this.flash, () => graphics.rect(COLORS.WHITE, 0, 0, view.width, view.height));
+    }
+    if (world.state !== 'ready') drawCoins(graphics, game.fonts.score, game.save.coins, view);
+    if (this.isFinished) return;
+
+    drawScore(graphics, game.fonts.score, world.score, view);
+    if (world.state === 'ready' || world.state === 'playing') this.drawButtons(graphics);
+  }
+
+  #flap() {
+    const { state } = this.world;
+    if (state !== 'ready' && state !== 'playing') return;
+    this.world.flap();
+    this.game.audio.play('flap');
+  }
+
+  #createEvents() {
+    const { audio, save } = this.game;
+    return {
+      onScore: () => audio.play('score'),
+      onCoin: () => {
+        save.addCoin();
+        audio.play('coin');
+      },
+      onInk: () => audio.play('ink'),
+      onHit: (target) => {
+        audio.play('hit');
+        audio.vibrate(80);
+        if (!this.game.reducedMotion.matches) this.flash = 1;
+        if (target === 'pipe') setTimeout(() => audio.play('fall'), FALL_SOUND_DELAY);
+      },
+      onLand: () => {
+        this.landedTime = 0;
+      },
+    };
+  }
+
+  #waitForGameOver(dt) {
+    this.landedTime += dt;
+    if (this.isFinished || this.landedTime < GAME_OVER_DELAY) return;
+    this.isFinished = true;
+    this.game.scenes.push(new GameOverScene(this.game, this.world.score));
+  }
+
+  #drawTutorial(graphics) {
+    const { fonts, input, texts } = this.game;
+    const { sprite, text, tagX } = TUTORIALS[input.device];
+    const label = texts[text];
+    const tag = ARROW_TAGS.find(({ w }) => w >= fonts.text.measure(label) + TAG_PADDING);
+
+    this.drawInMiddle(graphics, () => drawTitle(graphics, texts.titles.ready, 39));
+    // Va con el mundo, igual que el pájaro, para que no se encimen en pantallas altas.
+    this.drawOnGround(graphics, () => {
+      const { x, y } = TUTORIAL_POSITION;
+      graphics.sprite(sprite, x, y);
+      graphics.sprite(tag, x + tagX, y + TAG_Y);
+      fonts.text.draw(graphics, label, x + tagX + TAG_TEXT_OFFSET.x, y + TAG_Y + TAG_TEXT_OFFSET.y, {
+        color: COLORS.WHITE,
+      });
+    });
+  }
+}

@@ -1,0 +1,98 @@
+:root {
+  /* La lee js/core/viewport.js para no poner nada debajo de la muesca del móvil. */
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+/* El atributo hidden debe ganar a cualquier display. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #66dbff;
+}
+
+/* El lienzo ocupa toda la ventana; js/core/viewport.js decide la escala en píxeles físicos. */
+#game {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  /* Sin zoom, desplazamiento ni selección al tocar. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* js/ui/name-input.js lo coloca encima de la casilla dibujada. */
+#name-form {
+  position: fixed;
+}
+
+#name-form input {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  opacity: 0;
+  /* Con menos de 16px, iOS amplía la página al enfocar. */
+  font-size: 16px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.notice {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  background: #543847;
+  color: #eafcdb;
+  font: 600 18px/1.4 system-ui, sans-serif;
+  text-align: center;
+}
+
+/* Teléfono que gira de horizontal a vertical. */
+.phone {
+  width: 34px;
+  height: 60px;
+  border: 4px solid #fcb800;
+  border-radius: 6px;
+  animation: rotate-phone 2s ease-in-out infinite;
+}
+
+@keyframes rotate-phone {
+  0%,
+  20% {
+    transform: rotate(-90deg);
+  }
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone {
+    animation: none;
+  }
+}

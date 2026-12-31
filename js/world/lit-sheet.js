@@ -15,12 +15,16 @@ export class LitSheet {
    * @param {number} [layout.variantWidth] Ancho que ocupa cada variante en la hoja.
    * @param {number} [layout.exposure] Cuánto le afecta la luz, de 0 a 1.
    * @param {number} [layout.firstRow] Las filas anteriores no reciben luz.
+   * @param {boolean} [layout.getsWet] Se oscurece cuando está mojada.
    * @param {(x: number) => number} [layout.mirrorX] Columna opuesta dentro del mismo sprite.
    *   Con ella, la cara iluminada pasa de un lado al otro según de dónde llegue la luz.
    */
-  constructor(image, { outlineTones, variantWidth = image.width, exposure = 1, firstRow = 0, mirrorX = (x) => x }) {
+  constructor(image, layout) {
+    const { outlineTones, variantWidth = image.width, exposure = 1, firstRow = 0, getsWet = false } = layout;
+    const { mirrorX = (x) => x } = layout;
     this.outlineTones = outlineTones.map(parseHex);
     this.exposure = exposure;
+    this.getsWet = getsWet;
     /** Combinaciones distintas de variante, color y color opuesto. */
     this.swatches = [];
 
@@ -53,9 +57,11 @@ export class LitSheet {
     // Los sprites están dibujados con la luz a la izquierda (side = 1).
     const oppositeShare = (1 - light.side) / 2;
     this.sheet.setColors(
-      this.swatches.map(({ variant, color, opposite, isOutline }) =>
-        isOutline ? outlines[variant] : light.apply(mixColors(color, opposite, oppositeShare), this.exposure),
-      ),
+      this.swatches.map(({ variant, color, opposite, isOutline }) => {
+        if (isOutline) return outlines[variant];
+        const face = mixColors(color, opposite, oppositeShare);
+        return this.getsWet ? light.applyWet(face, this.exposure) : light.apply(face, this.exposure);
+      }),
     );
   }
 }

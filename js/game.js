@@ -12,6 +12,8 @@ import { NameInput } from './ui/name-input.js';
 import { RotateNotice } from './ui/rotate-notice.js';
 import { Background } from './world/background.js';
 
+const SILENCE = Object.freeze({ rain: 0, wind: 0 });
+
 /** Reúne los servicios que comparten las escenas y mueve el juego. */
 export class Game {
   constructor({ canvas, nameForm, rotateNotice }, images) {
@@ -19,11 +21,15 @@ export class Game {
     this.settings = this.save.settings;
     this.audio = new AudioManager(this.settings);
     this.fonts = createFonts(images);
-    this.background = new Background(images);
     this.graphics = new Graphics(canvas.getContext('2d', { alpha: false }), images);
     this.nameInput = new NameInput(nameForm);
     this.rotateNotice = new RotateNotice(rotateNotice);
     this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    this.background = new Background(images, {
+      reducedMotion: this.reducedMotion,
+      onThunder: () => this.audio.play('thunder'),
+      onGust: () => this.audio.play('gust'),
+    });
 
     this.scenes = new SceneManager();
     this.viewport = new Viewport(canvas, () => this.#onResize());
@@ -82,7 +88,7 @@ export class Game {
   }
 
   #update(dt) {
-    this.audio.update();
+    this.audio.update(this.scenes.current?.isFrozen ? SILENCE : this.background.weather.sound);
     this.scenes.update(dt);
   }
 

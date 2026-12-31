@@ -11,6 +11,8 @@ const BACK_BUTTON = { x: 44, y: 219, textWidth: 48 };
 export class Scene {
   /** Una escena opaca tapa por completo las que tiene debajo. */
   isOpaque = true;
+  /** Una escena congelada detiene el mundo, y también su sonido de ambiente. */
+  isFrozen = false;
 
   constructor(game) {
     this.game = game;
@@ -59,6 +61,7 @@ export class Scene {
   drawBackground(graphics) {
     this.game.background.drawScenery(graphics);
     this.game.background.drawGround(graphics);
+    this.game.background.weather.drawInFront(graphics);
   }
 
   drawButtons(graphics) {

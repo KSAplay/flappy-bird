@@ -1,3 +1,4 @@
+import { Ambience } from './ambience.js';
 import { EFFECTS } from './effects.js';
 import { Music } from './music.js';
 
@@ -26,8 +27,10 @@ export class AudioManager {
     if (this.settings.vibration) navigator.vibrate?.(milliseconds);
   }
 
-  update() {
+  /** `ambience` indica cuánto suenan la lluvia y el viento, de 0 a 1. */
+  update(ambience) {
     if (this.context?.state !== 'running') return;
+    this.ambience.setLevels(this.settings.effects ? ambience : { rain: 0, wind: 0 });
     const volume = this.settings.music ? MUSIC_VOLUME : 0;
     this.musicGain.gain.setTargetAtTime(volume, this.context.currentTime, MUSIC_FADE);
     if (this.settings.music) this.music.update();
@@ -50,6 +53,7 @@ export class AudioManager {
     this.effectsGain = this.context.createGain();
     this.effectsGain.gain.value = EFFECTS_VOLUME;
     this.effectsGain.connect(limiter);
+    this.ambience = new Ambience(this.context, limiter);
 
     this.musicGain = this.context.createGain();
     this.musicGain.gain.value = 0;

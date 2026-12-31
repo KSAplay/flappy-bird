@@ -12,6 +12,7 @@ const BUTTON_TEXT_WIDTH = 48;
 /** Menú de pausa, encima de la partida. */
 export class PauseScene extends Scene {
   isOpaque = false;
+  isFrozen = true;
 
   createButtons() {
     const { game } = this;

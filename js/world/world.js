@@ -1,10 +1,12 @@
-import { BIRD, DESIGN, DIFFICULTY } from '../config.js';
+import { BIRD, DESIGN, DIFFICULTY, WIND } from '../config.js';
 import { Bird } from './bird.js';
 import { Collectibles } from './collectibles.js';
 import { getSpeed } from './difficulty.js';
+import { Particles } from './particles.js';
 import { PipeField } from './pipe-field.js';
 import { drawBirdShadow } from './shadows.js';
 import { Sparkles } from './sparkles.js';
+import { PipeWater } from './weather/pipe-water.js';
 
 /** Posición más baja del pájaro: apoyado en el suelo. */
 const BIRD_FLOOR = DESIGN.GROUND_Y - BIRD.RADIUS;
@@ -17,11 +19,14 @@ const BIRD_FLOOR = DESIGN.GROUND_Y - BIRD.RADIUS;
  * está en y = 205. En pantallas mayores solo cambian los bordes visibles.
  */
 export class World {
-  constructor({ birdColor, pipeColor, events }) {
+  constructor({ birdColor, pipeColor, weather, events }) {
+    this.weather = weather;
     this.events = events;
     this.bird = new Bird(birdColor);
     this.collectibles = new Collectibles();
     this.sparkles = new Sparkles();
+    this.particles = new Particles();
+    this.pipeWater = new PipeWater(this.particles);
     this.pipes = new PipeField(pipeColor, (pair) => this.collectibles.spawnInGap(pair, this.bird.color));
     this.score = 0;
     /** Velocidad de avance; sigue a la que toca por puntuación. */
@@ -35,9 +40,16 @@ export class World {
     return this.state === 'ready' || this.state === 'playing' ? this.pace : 0;
   }
 
+  /** Las ráfagas de viento no llegan hasta que la partida está en marcha. */
+  get allowsGusts() {
+    return this.state === 'playing' && this.score >= WIND.FIRST_SCORE;
+  }
+
   flap() {
     if (this.state === 'ready') this.state = 'playing';
-    if (this.state === 'playing') this.bird.flap();
+    if (this.state !== 'playing') return;
+    this.bird.flap();
+    this.bird.coating.shake(this.bird, this.weather, this.particles);
   }
 
   update(dt, view) {
@@ -46,21 +58,24 @@ export class World {
     if (this.state === 'playing') this.#play(dt, edges);
     else if (this.state === 'falling') this.#fall(dt, edges);
     this.sparkles.update(dt, this.speed * dt);
+    this.#updateWeatherEffects(dt, edges);
   }
 
   draw(graphics, background, view) {
     const edges = getVisibleEdges(view);
     const inWorld = (draw) => graphics.translated(view.left, view.top, draw);
 
-    inWorld(() => this.pipes.draw(graphics, edges.top, edges.left, edges.right));
+    inWorld(() => this.pipes.draw(graphics, edges, this.weather.surfaces));
     background.drawGround(graphics);
     inWorld(() => {
       this.pipes.drawShadows(graphics, background.lighting);
       drawBirdShadow(graphics, background.lighting, this.bird);
       this.collectibles.draw(graphics, edges.right);
       this.bird.draw(graphics);
+      this.particles.draw(graphics);
       this.sparkles.draw(graphics);
     });
+    this.weather.drawInFront(graphics);
   }
 
   #play(dt, edges) {
@@ -68,6 +83,7 @@ export class World {
     this.pace = Math.min(this.pace + DIFFICULTY.ACCELERATION * dt, getSpeed(this.score));
     const distance = this.pace * dt;
     bird.fall(dt, edges.top + BIRD.RADIUS, BIRD_FLOOR);
+    bird.blow(dt, this.weather.wind.push * WIND.MAX_PUSH);
 
     const passed = this.pipes.update(distance, bird.x, edges.left, edges.right);
     for (let i = 0; i < passed; i++) {
@@ -92,6 +108,19 @@ export class World {
     if (this.bird.y < BIRD_FLOOR) return;
     this.state = 'landed';
     this.events.onLand();
+  }
+
+  /** Agua y nieve sobre el pájaro y las tuberías. */
+  #updateWeatherEffects(dt, edges) {
+    const { bird, particles, pipes, weather } = this;
+    particles.update(dt, this.speed * dt);
+    bird.coating.update(dt, bird, weather, particles);
+    this.pipeWater.update(dt, pipes.getVisible(edges.left, edges.right), {
+      rain: weather.levels.rain,
+      wetness: weather.surfaces.wetness,
+      color: weather.rainColor,
+      groundY: DESIGN.GROUND_Y,
+    });
   }
 
   #collect(item) {

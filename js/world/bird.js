@@ -1,5 +1,6 @@
-import { BIRD } from '../config.js';
+import { BIRD, WIND } from '../config.js';
 import { WORLD_BIRD_FRAMES } from '../data/sprites.js';
+import { BirdCoating } from './bird-coating.js';
 
 /** Vaivén del pájaro mientras espera: amplitud en píxeles y vueltas por segundo. */
 const HOVER_AMPLITUDE = 3;
@@ -18,6 +19,10 @@ export class Bird {
     /** Grados: positivo mira hacia arriba. */
     this.angle = 0;
     this.time = 0;
+    this.coating = new BirdCoating();
+    /** Distancia a su sitio y velocidad con la que se mueve por el viento. */
+    this.drift = 0;
+    this.driftSpeed = 0;
   }
 
   flap() {
@@ -46,11 +51,27 @@ export class Bird {
     this.y = Math.min(this.y, maxY);
   }
 
+  /** El viento lo aparta de su sitio hasta `target` píxeles; se mueve como con un muelle, sin rebotar. */
+  blow(dt, target) {
+    const pull = WIND.RESPONSE ** 2 * (target - this.drift) - 2 * WIND.RESPONSE * this.driftSpeed;
+    this.driftSpeed += pull * dt;
+    const step = this.driftSpeed * dt;
+    this.drift += step;
+    this.x += step;
+  }
+
   draw(graphics) {
     const angle = Math.min(this.angle, BIRD.MAX_VISIBLE_ANGLE);
-    const sprite = WORLD_BIRD_FRAMES[this.color][this.#getFrame(angle)];
+    const frame = this.#getFrame(angle);
+    this.#drawLayer(graphics, WORLD_BIRD_FRAMES[this.color][frame], angle);
+    const snow = this.coating.getSnowSprite(frame);
+    if (snow) this.#drawLayer(graphics, snow, angle);
+  }
+
+  /** Dibuja un sprite centrado en el pájaro y con su mismo giro. */
+  #drawLayer(graphics, sprite, angle) {
     if (angle === 0) {
-      graphics.sprite(sprite, this.x - BIRD.WIDTH / 2, this.y - BIRD.HEIGHT / 2);
+      graphics.sprite(sprite, this.x - sprite.w / 2, this.y - sprite.h / 2);
     } else {
       // En el lienzo los ángulos positivos giran hacia abajo.
       graphics.rotatedSprite(sprite, this.x, this.y, -angle);

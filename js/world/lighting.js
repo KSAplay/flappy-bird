@@ -15,6 +15,9 @@ const RIM = Object.freeze({ color: parseHex('#aeb8f0'), amount: 0.55, maxTone: 5
 /** Parte del tinte que reciben el pájaro y las tintas: algo menos, para que siempre destaquen. */
 const BIRD_EXPOSURE = 0.65;
 
+/** Lo que oscurece el agua una superficie. */
+const WET_DARKNESS = 0.16;
+
 const WHITE = [255, 255, 255];
 
 const SAND = parseHex(COLORS.SAND);
@@ -39,6 +42,7 @@ export class Lighting {
         outlineTones: PIPE_OUTLINE_TONES,
         variantWidth: 56,
         mirrorX: mirrorPipeX,
+        getsWet: true,
       }),
       // De los objetos solo se iluminan las tintas: las monedas brillan por sí mismas.
       worldItems: new LitSheet(images.items, {
@@ -47,28 +51,38 @@ export class Lighting {
         exposure: BIRD_EXPOSURE,
         firstRow: 48,
       }),
-      worldGround: new LitSheet(images.ground, { outlineTones: GROUND_OUTLINE_TONES }),
+      worldGround: new LitSheet(images.ground, { outlineTones: GROUND_OUTLINE_TONES, getsWet: true }),
     };
     for (const [name, sheet] of Object.entries(this.sheets)) images[name] = sheet.canvas;
   }
 
-  /** Recalcula la luz a partir de los colores del paisaje. */
-  refresh(colors, hour) {
-    const { side, strength } = getLightSource(hour);
+  /**
+   * Recalcula la luz a partir de los colores del paisaje. `clarity` es lo despejado que está
+   * el cielo y `wetness`, lo mojadas que están las superficies; los dos van de 0 a 1.
+   */
+  refresh(colors, hour, { clarity, wetness }) {
+    const source = getLightSource(hour);
+    const strength = source.strength * clarity;
     this.ambient = colors.light;
+    this.wetLight = 1 - wetness * WET_DARKNESS;
     this.landscapeOutline = colors.bushes[0];
     this.skyLuminance = getLuminance(colors.sky[Math.floor(colors.sky.length / 2)]);
     /** De dónde llega la luz: 1 desde la izquierda, -1 desde la derecha. */
-    this.side = side * strength;
+    this.side = source.side * strength;
     /** Fuerza de la luz directa, de 0 a 1: decide cuánto se marcan las sombras. */
     this.strength = strength;
-    this.sandColor = toCss(this.apply(SAND));
+    this.sandColor = toCss(this.applyWet(SAND));
     for (const sheet of Object.values(this.sheets)) sheet.setLight(this);
   }
 
   /** Color de una superficie con la luz actual. `exposure` (0 a 1) es cuánto le afecta. */
   apply(color, exposure = 1) {
     return multiplyColors(color, mixColors(WHITE, this.ambient, exposure));
+  }
+
+  /** Igual, para superficies que se empapan: mojadas son más oscuras. */
+  applyWet(color, exposure) {
+    return this.apply(color, exposure).map((channel) => channel * this.wetLight);
   }
 
   /** Borde de un sprite cuyo tono oscuro es `tone`. */

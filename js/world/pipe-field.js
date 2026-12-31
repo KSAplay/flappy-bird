@@ -66,12 +66,17 @@ export class PipeField {
     });
   }
 
-  draw(graphics, topEdge, leftEdge, rightEdge) {
-    for (const pair of this.pairs) {
-      if (pair.x > rightEdge || pair.x + PIPES.WIDTH < leftEdge) continue;
+  /** Parejas que se ven en la pantalla. */
+  getVisible(leftEdge, rightEdge) {
+    return this.pairs.filter(({ x }) => x <= rightEdge && x + PIPES.WIDTH >= leftEdge);
+  }
+
+  draw(graphics, { top: topEdge, left, right }, surfaces) {
+    for (const pair of this.getVisible(left, right)) {
       const gapTop = Math.round(pair.center - PIPES.GAP / 2);
       this.#drawTopPipe(graphics, pair.x, topEdge, gapTop);
       this.#drawBottomPipe(graphics, pair.x, gapTop + PIPES.GAP);
+      graphics.sprite(surfaces.pipeSprite, pair.x, gapTop + PIPES.GAP + surfaces.pipeOffset);
     }
   }
 

@@ -91,6 +91,34 @@ export const DAY_CYCLE = Object.freeze({
   REFRESH_TIME: 0.2,
 });
 
+export const WEATHER = Object.freeze({
+  /** El juego empieza despejado durante este tiempo. */
+  FIRST_DURATION: 25,
+  MIN_DURATION: 35,
+  MAX_DURATION: 60,
+  /** Segundos que tarda un clima en convertirse en otro. */
+  TRANSITION: 6,
+});
+
+/** Ráfagas que empujan al pájaro hacia delante o hacia atrás; después vuelve a su sitio. */
+export const WIND = Object.freeze({
+  /** Desplazamiento máximo del pájaro, con tormenta. */
+  MAX_PUSH: 14,
+  /** Rapidez con la que el pájaro cede al viento y con la que vuelve. */
+  RESPONSE: 4.5,
+  /** Puntos a partir de los que empuja. */
+  FIRST_SCORE: 5,
+  /** Fuerza del viento (0 a 1) a partir de la que hay ráfagas, y parte mínima que usa cada una. */
+  MIN_STRENGTH: 0.25,
+  MIN_GUST: 0.6,
+  /** Tiempo entre el aviso y el empuje. */
+  WARNING_TIME: 0.8,
+  MIN_BLOW: 1,
+  MAX_BLOW: 2,
+  MIN_CALM: 3,
+  MAX_CALM: 6.5,
+});
+
 export const RANKING = Object.freeze({
   SIZE: 10,
   NAME_MAX_LENGTH: 10,

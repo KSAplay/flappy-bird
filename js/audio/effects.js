@@ -9,6 +9,8 @@ const SILENCE = 0.0001;
 const CHIME_HARMONICS = [1, 0.13, 0.24, 0.05];
 /** Semilla del ruido: con ella los soplidos suenan igual en todas las partidas. */
 const NOISE_SEED = 20;
+/** Segundos de ruido: bastantes para que no se note la repetición en la lluvia y el viento. */
+const NOISE_DURATION = 4;
 
 /**
  * Nota que se desliza de una frecuencia a otra (Hz) y se apaga.
@@ -69,13 +71,13 @@ function createWave(context, harmonics) {
   return context.createPeriodicWave(new Float32Array(sine.length), sine);
 }
 
-/** Un segundo de ruido blanco por contexto, reutilizado por todos los efectos. */
+/** Ruido blanco de cada contexto, reutilizado por todos los sonidos. */
 const noiseBuffers = new WeakMap();
 
 export function getNoiseBuffer(context) {
   let buffer = noiseBuffers.get(context);
   if (!buffer) {
-    buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
+    buffer = context.createBuffer(1, context.sampleRate * NOISE_DURATION, context.sampleRate);
     const samples = buffer.getChannelData(0);
     // Generador congruencial: aleatorio de sobra para ruido, y repetible.
     let state = NOISE_SEED;
@@ -199,6 +201,34 @@ export const EFFECTS = Object.freeze({
         duration: isLast ? 0.5 : 0.12,
         volume: 0.12,
       });
+    });
+  },
+
+  /** Trueno: chasquido seguido de un retumbo grave que se aleja. */
+  thunder(context, output, time) {
+    playNoise(context, output, time, { filter: 'bandpass', from: 1400, to: 300, duration: 0.3, volume: 0.35 });
+    playNoise(context, output, time, {
+      filter: 'lowpass',
+      from: 420,
+      to: 70,
+      duration: 2.4,
+      volume: 1.1,
+      attack: 0.03,
+      decay: 0.6,
+    });
+  },
+
+  /** Ráfaga: soplido que crece, para avisar antes de que empuje. */
+  gust(context, output, time) {
+    playNoise(context, output, time, {
+      filter: 'bandpass',
+      from: 280,
+      to: 800,
+      quality: 1.6,
+      duration: 1.7,
+      volume: 0.55,
+      attack: 0.75,
+      decay: 0.3,
     });
   },
 });

@@ -13,7 +13,8 @@ export class MenuScene extends Scene {
   enter() {
     super.enter();
     this.game.audio.playGameMusic();
-    this.bird = new Bird(this.game.save.birds.selected, BIRD_POSITION.x, BIRD_POSITION.y);
+    const { birds, outfit } = this.game.save;
+    this.bird = new Bird({ color: birds.selected, outfit, ...BIRD_POSITION });
   }
 
   createButtons() {
@@ -31,8 +32,10 @@ export class MenuScene extends Scene {
   }
 
   update(dt) {
-    this.game.background.update(dt, DIFFICULTY.START_SPEED);
+    const { background } = this.game;
+    background.update(dt, DIFFICULTY.START_SPEED);
     this.bird.hover(dt);
+    this.bird.outfit.update(dt, background.weather);
   }
 
   draw(graphics) {

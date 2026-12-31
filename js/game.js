@@ -72,6 +72,7 @@ export class Game {
       this.#draw();
     } else {
       this.isStarted = true;
+      this.background.setDecor(this.save.decor);
       this.scenes.push(new ROUTES.menu(this));
       this.loop.start();
     }

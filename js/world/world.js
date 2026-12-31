@@ -1,4 +1,4 @@
-import { BIRD, DESIGN, DIFFICULTY, POWER_UPS, WIND } from '../config.js';
+import { BIRD, DESIGN, DIFFICULTY, PIPES, POWER_UPS } from '../config.js';
 import { approach } from '../core/math.js';
 import { Bird } from './bird.js';
 import { Collectibles } from './collectibles.js';
@@ -26,12 +26,13 @@ const PROTECTED_ALPHA = 0.45;
  * está en y = 205. En pantallas mayores solo cambian los bordes visibles.
  */
 export class World {
-  constructor({ birdColor, pipeColor, background, events }) {
+  /** `birdOptions` son las de Bird. */
+  constructor({ birdOptions, pipeColor, background, events }) {
     this.pipeColor = pipeColor;
     this.background = background;
     this.weather = background.weather;
     this.events = events;
-    this.bird = new Bird(birdColor);
+    this.bird = new Bird(birdOptions);
     this.collectibles = new Collectibles();
     this.sparkles = new Sparkles();
     this.particles = new Particles(PARTICLE_FLOOR);
@@ -41,9 +42,7 @@ export class World {
     this.difficulty = new Difficulty();
     this.pipes = new PipeField(pipeColor, {
       getSpacing: (number, x) => this.#getSpacing(number, x),
-      onSpawn: (pair, previous) => {
-        this.collectibles.onPipeSpawn(pair, previous, this.powerUps.active !== null);
-      },
+      onSpawn: (pair, previous) => this.#onPipeSpawn(pair, previous),
     });
     this.score = 0;
     /** Velocidad sin contar el viento; sigue a la que toca por puntuación. */
@@ -92,7 +91,7 @@ export class World {
       this.sparkles.draw(graphics);
     });
     this.pipes.addLights(background.nightLights, edges, view);
-    background.nightLights.draw(graphics);
+    background.drawLights(graphics);
     this.weather.drawInFront(graphics);
   }
 
@@ -101,6 +100,11 @@ export class World {
     const seconds = (x - this.bird.x) / this.speed;
     // Entero, para que todas las tuberías se muevan a la vez de píxel en píxel.
     return Math.round(this.difficulty.getSpacing(number) * this.weather.getSpacingFactor(seconds));
+  }
+
+  #onPipeSpawn(pair, previous) {
+    this.collectibles.onPipeSpawn(pair, previous, this.powerUps.active !== null);
+    if (previous) this.background.offerSpace(previous.x + PIPES.WIDTH, pair.x);
   }
 
   #play(dt, edges) {
@@ -130,7 +134,7 @@ export class World {
     bird.resize(dt, powerUps.active === 'giant' ? POWER_UPS.GIANT_SIZE : 1);
     if (bird.isGliding) bird.glide(dt, this.pipes.getPathY(bird.x));
     else bird.fall(dt, edges.top + bird.radius, getFloor(bird));
-    bird.blow(dt, this.weather.wind * WIND.MAX_PUSH);
+    bird.blow(dt, this.weather.wind);
   }
 
   #touchGround() {
@@ -195,6 +199,7 @@ export class World {
   #updateWeatherEffects(dt, edges) {
     const { bird, particles, pipes, weather } = this;
     particles.update(dt, this.speed * dt);
+    bird.outfit.update(dt, weather);
     bird.coating.update(dt, bird, weather, particles);
     this.pipeWater.update(dt, pipes.getWhole(edges.left, edges.right), {
       rain: weather.levels.rain,

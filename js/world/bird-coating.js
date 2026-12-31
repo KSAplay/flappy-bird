@@ -33,8 +33,10 @@ export class BirdCoating {
   /** `weather` es una instancia de Weather. */
   update(dt, bird, weather, particles) {
     const { rain, snow } = weather.levels;
-    this.water = clamp(this.water + (rain * SOAK_RATE - DRY_RATE) * dt, 0, 1);
-    this.snow = clamp(this.snow + (snow * SNOW_RATE - DRY_RATE) * dt, 0, 1);
+    // La sombrilla abierta para el agua y la nieve.
+    const { water: exposure } = bird.outfit.exposure;
+    this.water = clamp(this.water + (rain * exposure * SOAK_RATE - DRY_RATE) * dt, 0, 1);
+    this.snow = clamp(this.snow + (snow * exposure * SNOW_RATE - DRY_RATE) * dt, 0, 1);
     if (Math.random() < this.water * DRIP_RATE * dt) {
       const x = bird.x + randomBetween(-5, 4);
       particles.emit({ x, y: bird.y + 6, gravity: 260, life: 1.2, color: weather.rainColor, height: 2 });

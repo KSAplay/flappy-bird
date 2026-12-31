@@ -42,7 +42,7 @@ export const POWER_UP_SHEET = new ArtSheet(
       type,
       {
         rows: stampCentered(BADGE, symbol),
-        palette: { ...BADGE_COLORS[type], o: COLORS.OUTLINE, w: COLORS.WHITE, r: '#e8443a' },
+        palette: { ...BADGE_COLORS[type], w: COLORS.WHITE, r: '#e8443a' },
       },
     ]),
   ),

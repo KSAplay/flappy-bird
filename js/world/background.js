@@ -6,6 +6,7 @@ import { DayCycle } from './day-cycle.js';
 import { Lighting } from './lighting.js';
 import { NightLights } from './night-lights.js';
 import { indexByPalette, RecoloredSheet } from './recolored-sheet.js';
+import { Scenery } from './scenery.js';
 import { Sea } from './sea.js';
 import { Sky } from './sky.js';
 import { Terrain } from './terrain.js';
@@ -41,6 +42,7 @@ export class Background {
     this.weather = new Weather(images, weatherOptions);
 
     this.terrain = new Terrain(images);
+    this.scenery = new Scenery();
     this.refreshTimer = 0;
   }
 
@@ -53,17 +55,30 @@ export class Background {
     this.stormClouds.resize(view.width, this.groundY);
     this.weather.resize(view, this.groundY, horizonY);
     this.nightLights.resize(view.width, view.height);
+    this.scenery.resize(view.width, this.groundY);
     this.#refreshColors();
   }
 
-  /** Cambia los elementos comprados en la tienda. `ground` y `bushes` son sus índices. */
-  setDecor(decor) {
+  /**
+   * Cambia los elementos elegidos en la tienda, como los da SaveData.
+   * `featured` es el adorno que se acaba de elegir, para enseñarlo cuanto antes.
+   */
+  setDecor(decor, featured) {
     this.terrain.select(decor);
+    this.scenery.setExtras(decor.extras, featured);
     this.#refreshColors();
   }
 
-  /** `speed` es la velocidad del suelo; con 0 solo siguen vivos las nubes, el mar, la hora y el clima. */
-  update(dt, speed) {
+  /** Ofrece a las farolas el espacio entre dos tuberías, en coordenadas del diseño. */
+  offerSpace(start, end) {
+    this.scenery.offerSpace(start + this.view.left, end + this.view.left);
+  }
+
+  /**
+   * `speed` es la velocidad del suelo; con 0 solo siguen vivos las nubes, el mar, la hora y el clima.
+   * `hasPipes` indica que hay una partida en marcha.
+   */
+  update(dt, speed, hasPipes = false) {
     const distance = speed * dt;
     this.terrain.update(distance);
     this.celestial.update(dt);
@@ -71,6 +86,7 @@ export class Background {
     this.stormClouds.update(dt, distance);
     this.sea.update(dt, distance);
     this.weather.update(dt, distance);
+    this.scenery.update(dt, distance, hasPipes);
 
     this.dayCycle.advance(dt);
     this.refreshTimer += dt;
@@ -86,13 +102,22 @@ export class Background {
     this.weather.lightning.drawBolt(graphics);
     this.#drawStormClouds(graphics);
     this.clouds.draw(graphics);
+    this.scenery.draw(graphics, 'sky');
     this.sea.draw(graphics, this.groundY + SEA_OFFSET, width);
+    this.scenery.draw(graphics, 'sea');
     this.terrain.drawBushes(graphics, this.view);
     this.weather.drawBehind(graphics);
+    this.scenery.draw(graphics, 'ground');
   }
 
   drawGround(graphics) {
     this.terrain.drawGround(graphics, this.view, this.weather.surfaces);
+  }
+
+  /** Enciende las farolas y dibuja todas las luces, incluidas las que se hayan añadido antes. */
+  drawLights(graphics) {
+    this.scenery.addLights(this.nightLights);
+    this.nightLights.draw(graphics);
   }
 
   #drawStormClouds(graphics) {
@@ -109,6 +134,7 @@ export class Background {
     for (const [name, sheet] of Object.entries(this.sheets)) sheet.setColors(colors[name]);
     lighting.refresh(colors, this.dayCycle.hour, { clarity: weather.clarity, wetness: weather.surfaces.wetness });
     this.nightLights.level = lighting.nightLevel;
+    this.scenery.lightLevel = lighting.nightLevel;
     this.terrain.setColors(colors, lighting);
     weather.refresh(colors, lighting);
   }

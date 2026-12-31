@@ -2,6 +2,7 @@ import { BIRD, POWER_UPS, WIND } from '../config.js';
 import { approach, clamp } from '../core/math.js';
 import { WORLD_BIRD_FRAMES } from '../data/sprites.js';
 import { BirdCoating } from './bird-coating.js';
+import { BirdOutfit } from './bird-outfit.js';
 
 /** Vaivén del pájaro mientras espera: amplitud en píxeles y vueltas por segundo. */
 const HOVER_AMPLITUDE = 3;
@@ -13,8 +14,10 @@ const GLIDE_ANGLE = 18;
 
 /** El pájaro. `x` e `y` marcan su centro en coordenadas del diseño. */
 export class Bird {
-  constructor(color, x = BIRD.START_X, y = BIRD.START_Y) {
+  /** `outfit` son los accesorios que lleva, como los da SaveData. */
+  constructor({ color, outfit, x = BIRD.START_X, y = BIRD.START_Y }) {
     this.color = color;
+    this.outfit = new BirdOutfit(outfit);
     this.x = x;
     this.y = y;
     this.startY = y;
@@ -77,8 +80,9 @@ export class Bird {
     this.angle = approach(this.angle, slope, BIRD.ROTATION_SPEED * dt);
   }
 
-  /** El viento lo aparta de su sitio hasta `target` píxeles; se mueve como con un muelle, sin rebotar. */
-  blow(dt, target) {
+  /** El viento (de -1 a 1) lo aparta de su sitio; se mueve como con un muelle, sin rebotar. */
+  blow(dt, wind) {
+    const target = wind * WIND.MAX_PUSH * this.outfit.exposure.wind;
     const pull = WIND.RESPONSE ** 2 * (target - this.drift) - 2 * WIND.RESPONSE * this.driftSpeed;
     this.driftSpeed += pull * dt;
     const step = this.driftSpeed * dt;
@@ -89,11 +93,13 @@ export class Bird {
   draw(graphics) {
     const angle = Math.min(this.angle, BIRD.MAX_VISIBLE_ANGLE);
     const frame = this.#getFrame(angle);
+    this.outfit.drawUmbrella(graphics, this, angle);
     // En el lienzo los ángulos positivos giran hacia abajo.
     graphics.transformed(this.x, this.y, { degrees: -angle, scale: this.size }, () => {
       drawCentered(graphics, WORLD_BIRD_FRAMES[this.color][frame]);
       const snow = this.coating.getSnowSprite(frame);
       if (snow) drawCentered(graphics, snow);
+      this.outfit.draw(graphics);
     });
   }
 

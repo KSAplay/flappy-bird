@@ -35,7 +35,7 @@ export class PlayScene extends Scene {
   constructor(game) {
     super(game);
     this.world = new World({
-      birdColor: game.save.birds.selected,
+      birdOptions: { color: game.save.birds.selected, outfit: game.save.outfit },
       pipeColor: game.save.pipes.selected,
       background: game.background,
       events: this.#createEvents(),
@@ -80,7 +80,7 @@ export class PlayScene extends Scene {
     const steps = Math.max(1, Math.ceil(dt / MAX_STEP_TIME - 0.001));
     for (let i = 0; i < steps; i++) this.world.update(dt / steps, this.game.view);
 
-    this.game.background.update(dt, this.world.speed);
+    this.game.background.update(dt, this.world.speed, true);
     this.gapHint.update(dt, {
       pipes: this.world.pipes,
       birdX: this.world.bird.x,

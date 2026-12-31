@@ -1,3 +1,5 @@
+import { ACCESSORY_SHEET } from '../art/accessories.js';
+import { SCENERY_SHEET } from '../art/scenery.js';
 import { getLuminance, mixColors, multiplyColors } from '../core/color.js';
 import { clamp } from '../core/math.js';
 import { BIRD_OUTLINE_TONES, PIPE_OUTLINE_TONES } from '../data/outline-tones.js';
@@ -24,7 +26,7 @@ function mirrorPipeX(x) {
   return x + 25 - 2 * column;
 }
 
-/** Luz de la escena: tiñe tuberías y pájaro según la hora, y también el suelo de terrain.js. */
+/** Luz de la escena: tiñe tuberías, pájaro y adornos según la hora, y también el suelo de terrain.js. */
 export class Lighting {
   /** Añade a `images` las hojas iluminadas, con el prefijo «world». */
   constructor(images) {
@@ -39,6 +41,15 @@ export class Lighting {
         variantWidth: 56,
         mirrorX: mirrorPipeX,
         getsWet: true,
+      }),
+      worldAccessories: new LitSheet(images.accessories, {
+        outlineTones: ACCESSORY_SHEET.outlineTones,
+        variantWidth: ACCESSORY_SHEET.step,
+        exposure: BIRD_EXPOSURE,
+      }),
+      worldScenery: new LitSheet(images.scenery, {
+        outlineTones: SCENERY_SHEET.outlineTones,
+        variantWidth: SCENERY_SHEET.step,
       }),
     };
     for (const [name, sheet] of Object.entries(this.sheets)) images[name] = sheet.canvas;

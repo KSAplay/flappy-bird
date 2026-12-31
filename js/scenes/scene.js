@@ -59,9 +59,11 @@ export class Scene {
 
   /** Paisaje de fondo de los menús. */
   drawBackground(graphics) {
-    this.game.background.drawScenery(graphics);
-    this.game.background.drawGround(graphics);
-    this.game.background.weather.drawInFront(graphics);
+    const { background } = this.game;
+    background.drawScenery(graphics);
+    background.drawGround(graphics);
+    background.drawLights(graphics);
+    background.weather.drawInFront(graphics);
   }
 
   drawButtons(graphics) {

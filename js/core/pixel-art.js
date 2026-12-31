@@ -1,3 +1,5 @@
+import { COLORS } from '../data/colors.js';
+
 /**
  * Herramientas para dibujar pixel art desde el código, sin imágenes.
  *
@@ -6,6 +8,8 @@
  */
 
 const EMPTY = '.';
+/** En las hojas, esta letra es siempre el borde oscuro común a todos los sprites. */
+const OUTLINE_LETTER = 'o';
 /** Separación entre dibujos en su hoja. */
 const GAP = 1;
 
@@ -43,7 +47,8 @@ export class PixelCanvas {
 
 /**
  * Reúne dibujos en una hoja, uno por columna y todos del mismo ancho, para poder dar un borde
- * propio a cada uno. `drawings` es { nombre: { rows, palette } }.
+ * propio a cada uno. `drawings` es { nombre: { rows, palette, tone } }: de `tone` sale su borde
+ * en el paisaje.
  */
 export class ArtSheet {
   constructor(name, drawings) {
@@ -53,6 +58,7 @@ export class ArtSheet {
     this.height = Math.max(...this.drawings.map(([, { rows }]) => rows.length));
     /** Distancia entre un dibujo y el siguiente. */
     this.step = width + GAP;
+    this.outlineTones = this.drawings.map(([, { tone }]) => tone ?? COLORS.OUTLINE);
     /** Recorte de cada dibujo, por nombre. */
     this.sprites = this.#createSprites(name);
   }
@@ -64,7 +70,9 @@ export class ArtSheet {
 
   paint() {
     const canvas = new PixelCanvas(this.step * this.drawings.length, this.height);
-    this.drawings.forEach(([, { rows, palette }], i) => canvas.rows(rows, palette, i * this.step, 0));
+    this.drawings.forEach(([, { rows, palette }], i) => {
+      canvas.rows(rows, { [OUTLINE_LETTER]: COLORS.OUTLINE, ...palette }, i * this.step, 0);
+    });
     return canvas.canvas;
   }
 

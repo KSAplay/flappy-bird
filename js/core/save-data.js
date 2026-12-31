@@ -1,6 +1,8 @@
 import { RANKING, STORAGE_KEY } from '../config.js';
-import { BIRD_CATALOG, PIPE_CATALOG } from '../data/shop-catalog.js';
+import { CATALOG } from '../data/shop-catalog.js';
 import { LANGUAGES } from '../data/texts.js';
+
+const COLLECTIONS = Object.keys(CATALOG);
 
 /** Caracteres admitidos en los nombres: los que existen en la fuente del juego. */
 const INVALID_NAME_CHARACTERS = /[^A-ZÑ0-9 ._-]/g;
@@ -15,8 +17,8 @@ export class SaveData {
     this.coins = toCount(stored.coins);
     this.ranking = readRanking(stored.ranking);
     this.playerName = cleanName(stored.playerName);
-    this.birds = readCollection(stored.birds, BIRD_CATALOG);
-    this.pipes = readCollection(stored.pipes, PIPE_CATALOG);
+    // Una colección por cada entrada de CATALOG: birds, pipes, head…
+    for (const name of COLLECTIONS) this[name] = readCollection(stored[name], CATALOG[name]);
     this.settings = readSettings(stored.settings);
     /** Entrada de la última partida, para destacarla en la clasificación. No se guarda. */
     this.lastEntry = null;
@@ -32,19 +34,46 @@ export class SaveData {
     this.save();
   }
 
-  /** Compra un artículo de `collection` y lo selecciona. Devuelve si había monedas suficientes. */
-  buy(collection, index, price) {
+  /** Compra un artículo y lo pone. Devuelve si había monedas suficientes. */
+  buy(name, index) {
+    const { price } = CATALOG[name].items[index];
     if (this.coins < price) return false;
     this.coins -= price;
-    collection.owned.push(index);
-    collection.selected = index;
-    this.save();
+    this[name].owned.push(index);
+    this.toggle(name, index);
     return true;
   }
 
-  select(collection, index) {
-    collection.selected = index;
+  /** Pone un artículo propio o, si ya está puesto y se puede ir sin él, lo quita. */
+  toggle(name, index) {
+    const collection = this[name];
+    const { mode } = CATALOG[name];
+    const isSelected = this.isSelected(name, index);
+    if (mode === 'many') {
+      collection.selected = isSelected
+        ? collection.selected.filter((other) => other !== index)
+        : [...collection.selected, index];
+    } else {
+      collection.selected = isSelected && mode === 'optional' ? null : index;
+    }
     this.save();
+  }
+
+  isSelected(name, index) {
+    const { selected } = this[name];
+    return Array.isArray(selected) ? selected.includes(index) : selected === index;
+  }
+
+  /** Accesorios que lleva el pájaro, por nombre; null en los que no lleva. */
+  get outfit() {
+    const getName = (name) => CATALOG[name].items[this[name].selected]?.name ?? null;
+    return { head: getName('head'), eyes: getName('eyes'), neck: getName('neck'), umbrella: getName('umbrella') };
+  }
+
+  /** Elementos del fondo: índices del suelo y los arbustos, y nombres de los adornos. */
+  get decor() {
+    const extras = this.extras.selected.map((index) => CATALOG.extras.items[index].name);
+    return { ground: this.grounds.selected, bushes: this.bushes.selected, extras };
   }
 
   changeSetting(name, value) {
@@ -76,11 +105,12 @@ export class SaveData {
   }
 
   save() {
-    const { coins, ranking, playerName, birds, pipes, settings } = this;
+    const { coins, ranking, playerName, settings } = this;
+    const collections = Object.fromEntries(COLLECTIONS.map((name) => [name, this[name]]));
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ coins, ranking, playerName, birds, pipes, settings }),
+        JSON.stringify({ coins, ranking, playerName, ...collections, settings }),
       );
     } catch {
       // Sin almacenamiento (modo privado o lleno) se puede jugar igual, pero no se guarda.
@@ -121,11 +151,17 @@ function readRanking(stored) {
     .slice(0, RANKING.SIZE);
 }
 
-/** Artículos comprados y seleccionado. Los gratuitos siempre están incluidos. */
-function readCollection(stored, catalog) {
+/** Artículos comprados y los que se llevan puestos. Los gratuitos siempre están incluidos. */
+function readCollection(stored, { mode, items }) {
   const bought = Array.isArray(stored?.owned) ? stored.owned : [];
-  const owned = catalog.map((_, i) => i).filter((i) => catalog[i].price === 0 || bought.includes(i));
-  return { owned, selected: owned.includes(stored?.selected) ? stored.selected : owned[0] };
+  const owned = items.map((_, i) => i).filter((i) => items[i].price === 0 || bought.includes(i));
+  const selected = stored?.selected;
+  if (mode === 'many') {
+    return { owned, selected: Array.isArray(selected) ? owned.filter((i) => selected.includes(i)) : [] };
+  }
+  // Sin nada puesto (null) solo se puede ir en las colecciones opcionales.
+  const fallback = mode === 'one' ? owned[0] : null;
+  return { owned, selected: owned.includes(selected) ? selected : fallback };
 }
 
 function readSettings(stored) {

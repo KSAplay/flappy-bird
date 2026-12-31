@@ -106,6 +106,18 @@ export const POWER_UPS = Object.freeze({
   MAGNET_SPEED: 210,
 });
 
+/** Sombrilla del pájaro: se abre sola con lluvia o nieve y lo protege. */
+export const UMBRELLA = Object.freeze({
+  /** Fuerza de la lluvia o de la nieve, de 0 a 1, con la que se abre. */
+  MIN_LEVEL: 0.12,
+  OPENING_TIME: 0.25,
+  /** Parte del empuje del viento que quita. */
+  WIND_SHELTER: 0.5,
+});
+
+/** Segundos sin adornos en el fondo antes de que salga otro, y espera del que se acaba de elegir. */
+export const SCENERY_TIMES = Object.freeze({ INTERVAL: [15, 30], FEATURED: 1 });
+
 /** Medallas de menor a mayor. `sprite` es su nombre en data/sprites.js. */
 export const MEDALS = Object.freeze([
   { minScore: 5, sprite: 'medalBronze' },

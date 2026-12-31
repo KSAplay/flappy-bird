@@ -12,11 +12,13 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
 |:---:|:---:|:---:|:---:|
 | ![Menú principal](docs/capturas/menu.png) | ![Partida de día](docs/capturas/dia.png) | ![Partida al atardecer en el desierto](docs/capturas/atardecer.png) | ![Partida de noche, con una farola y el casco con linterna](docs/capturas/noche.png) |
 | **Tormenta** | **Ventisca** | **Niebla** | **Power-ups** |
-| ![Partida con tormenta y sombrilla](docs/capturas/tormenta.png) | ![Partida con ventisca](docs/capturas/ventisca.png) | ![Partida con niebla](docs/capturas/niebla.png) | ![El pájaro con los power-ups escudo, imán y gigante a la vez](docs/capturas/gigante.png) |
+| ![Partida con tormenta y sombrilla](docs/capturas/tormenta.png) | ![Partida con ventisca](docs/capturas/ventisca.png) | ![Partida con niebla](docs/capturas/niebla.png) | ![El pájaro con cinco power-ups a la vez, rompiendo una tubería](docs/capturas/gigante.png) |
 | **Pájaros** | **Decoración del pájaro** | **Árboles** | **Adornos** |
 | ![Tienda de pájaros](docs/capturas/tienda.png) | ![Tienda de sombrillas, con el pájaro de vista previa llevando capa y gafas de aviador](docs/capturas/tienda-pajaro.png) | ![Tienda de árboles](docs/capturas/tienda-arboles.png) | ![Tienda de adornos](docs/capturas/tienda-adornos.png) |
 
 ![Partida de noche en un ordenador, con farolas, un faro en el mar y suelo volcánico](docs/capturas/pc-noche.png)
+
+![Partida con huracán en un ordenador, con lluvia inclinada, rachas de viento y hojas volando](docs/capturas/pc-huracan.png)
 
 <img src="docs/capturas/compartir.png" alt="Imagen para compartir la puntuación, con el resultado y la dirección del juego" width="270">
 
@@ -24,13 +26,16 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
 
 - **Ciclo de día y noche** de 2 minutos. El sol y la luna cruzan el cielo, y con ellos cambian la luz, las sombras y los bordes de cada sprite. Al oscurecer se encienden el faro, las farolas y la linterna del casco; estas dos últimas devuelven el color a lo que iluminan.
 - **Clima:** lluvia, tormenta, nieve y niebla. El agua y la nieve se acumulan en las tuberías, el suelo, los árboles y los adornos, y el pájaro se las sacude al aletear. La niebla también pasa por delante y solo deja ver siluetas.
-- **Viento** normal o fuerte. Siempre sopla en las tormentas, a veces con lluvia o nieve (ventisca) y rara vez con buen tiempo. A favor, todo va más rápido y las tuberías se separan; en contra, va más lento y se juntan. Cuando las tuberías llegan demasiado rápido para verlas venir, una flecha avisa de la altura del siguiente hueco.
+- **Viento** que avanza por fases: calma, normal, fuerte y huracán. Siempre sopla en las tormentas, a menudo con lluvia o nieve (ventisca) y a veces por sí solo con el cielo despejado. En cada fase hay una pequeña probabilidad de que suba a la siguiente, y entonces ese clima dura más. A favor, que es lo más frecuente, todo va más rápido y las tuberías se separan; en contra, va más lento y se juntan. Cuando las tuberías llegan demasiado rápido para verlas venir, una flecha avisa de la altura del siguiente hueco.
+- **Huracanes:** poco frecuentes y siempre a favor. Llegan con viento normal y fuerte antes, nublan el cielo, arrastran hojas y llevan la partida, como mínimo, al 400 % de la velocidad inicial.
 - **Dificultad progresiva:** la velocidad aumenta hasta los 30 puntos, y las tuberías se separan a la vez. En un ordenador llega al 350 % de la inicial; en un móvil, donde las tuberías se ven más tarde, al 250 %.
 - **Power-ups** que se pueden llevar a la vez; repetir uno reinicia su tiempo:
   - **Escudo** (20 s): perdona un choque.
   - **Gigante** (8 s): el pájaro dobla su tamaño y rompe las tuberías.
   - **Planear** (8 s): vuela solo por los huecos.
   - **Imán** (12 s): atrae las monedas, y siempre hay grupos a su alcance.
+  - **Turbo** (10 s): acelera y junta las tuberías, así que los puntos llegan más deprisa.
+  - **Monedas ×2** (15 s): cada moneda vale por dos, y salen más grupos.
 - **Tienda** con 9 pájaros, 4 tuberías y decoraciones que se combinan entre sí:
   - **Para el pájaro:** 6 sombreros, 6 gafas y antifaces, 6 adornos para el cuello (pajarita, bufanda, collar de flores, capa…) y 6 sombrillas. La sombrilla se abre sola con lluvia o nieve: lo mantiene seco y reduce a la mitad el empuje del viento. El casco lleva una linterna que se enciende de noche.
   - **Para el fondo:** 6 suelos, 6 arbustos y 6 especies de árboles con su propio terreno, además de barcos, aves, un globo, un faro, bancos y farolas, que de noche forman una calle iluminada.
@@ -67,9 +72,9 @@ Después abre <http://localhost:3000>. El juego no funciona abriendo `index.html
 
 Sirve para probar el juego y se activa en Ajustes. La máquina juega sola, sin perder, y desde un panel se elige qué pasa en la partida:
 
-![Panel del modo desarrollador, con clima, viento y velocidad](docs/capturas/desarrollador.png)
+![Panel del modo desarrollador, con clima, velocidad y viento](docs/capturas/desarrollador.png)
 
-- **Clima, viento y velocidad:** cada botón fija una opción, que se queda en verde. Al pulsarlo otra vez, vuelve a cambiar sola.
+- **Clima, velocidad y viento:** cada botón fija una opción, que se queda en verde. Al pulsarlo otra vez, vuelve a cambiar sola. El del tornado, debajo de «Perder», es el huracán.
 - **Perder:** la máquina empieza a jugar mal hasta que choca.
 
 Las monedas y la puntuación de estas partidas no se guardan.
@@ -95,7 +100,7 @@ Las monedas y la puntuación de estas partidas no se guardan.
 └── tools/              Servidor de desarrollo
 ```
 
-Para ajustar el juego, empieza por [`js/config.js`](js/config.js). Los climas y su frecuencia están en [`js/data/weather-types.js`](js/data/weather-types.js); los artículos de la tienda y sus precios, en [`js/data/shop-catalog.js`](js/data/shop-catalog.js), y las canciones, en [`js/data/songs.js`](js/data/songs.js).
+Para ajustar el juego, empieza por [`js/config.js`](js/config.js). Los climas, su frecuencia y las probabilidades de su viento están en [`js/data/weather-types.js`](js/data/weather-types.js); los artículos de la tienda y sus precios, en [`js/data/shop-catalog.js`](js/data/shop-catalog.js), y las canciones, en [`js/data/songs.js`](js/data/songs.js).
 
 ## Sprites
 

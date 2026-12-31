@@ -1,37 +1,28 @@
-import { BUSHES, paintBushes } from '../art/bushes.js';
-import { GROUNDS, paintGround } from '../art/grounds.js';
-import { paintTrees, paintTreeSample, TREE_COUNT } from '../art/trees.js';
 import { parseHex, toCss } from '../core/color.js';
+import { cutSprite } from '../core/pixels.js';
+import { GROUNDS } from '../data/scenery.js';
+import { BUSH_STRIPS, GROUND_STRIPS, TREE_STRIPS } from '../data/sprites.js';
 import { LitSheet } from './lit-sheet.js';
 import { PlantStrip } from './plant-strip.js';
 
 /** Fracción de la velocidad del suelo a la que se mueve cada tira de vegetación. */
 const PARALLAX = Object.freeze({ trees: 0.17, bushes: 0.25 });
 
-/** Hojas con los dibujos originales, que usa la tienda para sus muestras. */
-export const getGroundSheet = (index) => `ground${index}`;
-export const getBushesSheet = (index) => `bushes${index}`;
-export const getTreeSampleSheet = (index) => `treeSample${index}`;
-
 /** Suelo, árboles y arbustos elegidos en la tienda: tiras que se repiten, cada una a su velocidad. */
 export class Terrain {
-  /** Añade a `images` los dibujos de la tienda. */
   constructor(images) {
     this.images = images;
-    GROUNDS.forEach((_, i) => (images[getGroundSheet(i)] = paintGround(i, images.ground)));
-    BUSHES.forEach((_, i) => (images[getBushesSheet(i)] = paintBushes(i, images.bushes)));
-    for (let i = 0; i < TREE_COUNT; i++) images[getTreeSampleSheet(i)] = paintTreeSample(i);
-    /** Versiones para el paisaje de lo que ya se ha elegido alguna vez. */
+    /** Versiones para el paisaje de las tiras que ya se han elegido alguna vez. */
     this.prepared = new Map();
     this.distance = 0;
     this.select({ ground: 0, bushes: 0, trees: null });
   }
 
-  /** Índices de GROUNDS, BUSHES y TREES. Sin arbustos o sin árboles, su valor es null. */
+  /** Posiciones en GROUND_STRIPS, BUSH_STRIPS y TREE_STRIPS. Sin arbustos o sin árboles, su valor es null. */
   select({ ground, bushes, trees }) {
     this.ground = GROUNDS[ground];
-    this.groundSheet = this.#prepare(getGroundSheet(ground), (name) => {
-      return new LitSheet(this.images[name], { outlineTones: [this.ground.outline], getsWet: true });
+    this.groundSheet = this.#prepare(GROUND_STRIPS[ground], (image) => {
+      return new LitSheet(image, { outlineTones: [this.ground.outline], getsWet: true });
     });
     const { width, height } = this.groundSheet.canvas;
     this.images.worldGround = this.groundSheet.canvas;
@@ -39,19 +30,9 @@ export class Terrain {
 
     /** Tiras de vegetación, de la más lejana a la más cercana. */
     this.plants = [];
-    if (trees !== null) {
-      this.plants.push(
-        this.#prepare(`trees${trees}`, (name) => {
-          return new PlantStrip(this.images, `${name}Lit`, paintTrees(trees), PARALLAX.trees);
-        }),
-      );
-    }
+    if (trees !== null) this.plants.push(this.#preparePlants(TREE_STRIPS[trees], `worldTrees${trees}`, PARALLAX.trees));
     if (bushes !== null) {
-      this.plants.push(
-        this.#prepare(getBushesSheet(bushes), (name) => {
-          return new PlantStrip(this.images, `${name}Lit`, this.images[name], PARALLAX.bushes);
-        }),
-      );
+      this.plants.push(this.#preparePlants(BUSH_STRIPS[bushes], `worldBushes${bushes}`, PARALLAX.bushes));
     }
   }
 
@@ -94,9 +75,13 @@ export class Terrain {
     if (end < view.height) graphics.rect(this.baseColor, 0, end, view.width, view.height - end);
   }
 
-  /** Crea una versión para el paisaje la primera vez que se elige y después la reutiliza. */
-  #prepare(name, create) {
-    if (!this.prepared.has(name)) this.prepared.set(name, create(name));
-    return this.prepared.get(name);
+  #preparePlants(strip, name, parallax) {
+    return this.#prepare(strip, (image) => new PlantStrip(this.images, name, image, parallax));
+  }
+
+  /** Crea la versión para el paisaje de una tira la primera vez que se elige y después la reutiliza. */
+  #prepare(strip, create) {
+    if (!this.prepared.has(strip)) this.prepared.set(strip, create(cutSprite(this.images, strip)));
+    return this.prepared.get(strip);
   }
 }

@@ -1,5 +1,3 @@
-import { ACCESSORY_SHEET } from '../../art/accessories.js';
-import { SCENERY_SHEET } from '../../art/scenery.js';
 import { mixColors, parseHex, toCss } from '../../core/color.js';
 import { BIRD_SNOW } from '../bird-coating.js';
 import { Fog } from './fog.js';
@@ -37,8 +35,8 @@ export class Weather {
     /** Nieve sobre el pájaro, lo que lleva puesto y los adornos del fondo. */
     this.snowSheets = [];
     this.#addSnowSheet(images, 'birds', BIRD_SNOW);
-    this.#addSnowSheet(images, ACCESSORY_SHEET.name, THIN_SNOW);
-    this.#addSnowSheet(images, SCENERY_SHEET.name, THIN_SNOW);
+    this.#addSnowSheet(images, 'accessories', THIN_SNOW);
+    this.#addSnowSheet(images, 'scenery', THIN_SNOW);
   }
 
   /** Fuerza de cada fenómeno, de 0 a 1. */

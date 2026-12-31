@@ -18,3 +18,11 @@ export const PIPE_COLORS = Object.freeze([
   ['#ffc825', '#ffa214', '#ed7614'],
   ['#25ddff', '#14b2ff', '#1491ed'],
 ]);
+
+/** Color de cada power-up, para su barra de tiempo y su efecto alrededor del pájaro. */
+export const POWER_UP_COLORS = Object.freeze({
+  shield: '#4aa8ff',
+  giant: '#58c24a',
+  glide: '#ff8fb3',
+  magnet: '#ffc93a',
+});

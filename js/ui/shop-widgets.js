@@ -1,5 +1,5 @@
 import { PIPES } from '../config.js';
-import { BIRD_FRAMES, PIPE_SPRITES, SPRITES } from '../data/sprites.js';
+import { ARROWS, BIRD_FRAMES, PIPE_SPRITES, SPRITES } from '../data/sprites.js';
 import { COLORS } from '../data/colors.js';
 import { HitArea } from './hit-area.js';
 import { drawCell } from './panel.js';
@@ -14,8 +14,6 @@ const PIPE_OFFSET_Y = 15;
 /** En las de decoración, la muestra ocupa todo menos el borde y la fila del texto. */
 const SAMPLE_MARGIN = 1;
 const DECOR_LABEL_HEIGHT = 7;
-/** Filas de la flecha de cambiar de categoría. */
-const ARROW_ROWS = 7;
 
 /** Pestaña del panel de la tienda, con su icono centrado. */
 export class Tab extends HitArea {
@@ -40,18 +38,13 @@ export class Tab extends HitArea {
 export class ArrowButton extends HitArea {
   constructor({ direction, ...area }) {
     super(area);
-    this.direction = direction;
+    this.sprites = direction > 0 ? ARROWS.right : ARROWS.left;
   }
 
   draw(graphics, font, { isHovered, isPressed }) {
-    const color = isHovered || isPressed ? COLORS.HIGHLIGHT : COLORS.OUTLINE;
-    const middle = ARROW_ROWS >> 1;
-    const top = this.y + Math.floor((this.h - ARROW_ROWS) / 2);
-    const left = this.x + Math.floor((this.w - middle - 1) / 2);
-    for (let row = 0; row < ARROW_ROWS; row++) {
-      const width = middle + 1 - Math.abs(row - middle);
-      graphics.rect(color, this.direction > 0 ? left : left + middle + 1 - width, top + row, width, 1);
-    }
+    const sprite = isHovered || isPressed ? this.sprites.hover : this.sprites.normal;
+    const x = this.x + Math.floor((this.w - sprite.w) / 2);
+    graphics.sprite(sprite, x, this.y + Math.floor((this.h - sprite.h) / 2));
   }
 }
 

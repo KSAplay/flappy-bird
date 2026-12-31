@@ -1,8 +1,9 @@
 import { packColor, parseHex, unpackColor } from '../core/color.js';
 import { wrap } from '../core/math.js';
+import { findColumns } from '../core/pixels.js';
 import { BUSH_SOURCE_COLORS } from '../data/day-palettes.js';
 import { RecoloredSheet } from './recolored-sheet.js';
-import { createCapSprites, createSnowSheet, drawSnowStrip, readSolidPixels } from './weather/snow-caps.js';
+import { createCapSprites, createSnowSheet, drawSnowStrip } from './weather/snow-caps.js';
 
 /** Los colores de arbustos.png tienen un valor propio en cada hora del día. */
 const HOURLY_COLORS = new Map(BUSH_SOURCE_COLORS.map((color, i) => [packColor(parseHex(color)), i]));
@@ -22,7 +23,9 @@ export class PlantStrip {
     this.sheet = this.#createSheet(image);
     this.snowSheet = createSnowSheet(image);
     this.caps = createCapSprites(this.sprite, `${name}Snow`, height);
-    this.tops = findTops(image);
+    /** Primera fila con dibujo de cada columna; en las vacías, el suelo. */
+    this.tops = new Array(width).fill(height);
+    for (const { x, top } of findColumns(image)) this.tops[x] = top;
     images[name] = this.sheet.canvas;
     images[`${name}Snow`] = this.snowSheet.canvas;
   }
@@ -62,14 +65,4 @@ export class PlantStrip {
       return indexes.get(pixel);
     });
   }
-}
-
-/** Primera fila con dibujo de cada columna. */
-function findTops(image) {
-  const isSolid = readSolidPixels(image);
-  return Array.from({ length: image.width }, (_, x) => {
-    let y = 0;
-    while (y < image.height && !isSolid(x, y)) y++;
-    return y;
-  });
 }

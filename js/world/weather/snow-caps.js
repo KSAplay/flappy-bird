@@ -1,3 +1,4 @@
+import { readSolidPixels } from '../../core/pixels.js';
 import { indexByPalette, RecoloredSheet } from '../recolored-sheet.js';
 
 /**
@@ -84,16 +85,4 @@ export function drawSnowStrip(graphics, caps, amount, { y, offset, width }) {
 
 function chooseCap(caps, amount) {
   return caps[STEPS.findLastIndex(({ from }) => amount >= from)];
-}
-
-/** Devuelve una función que indica si hay dibujo en un píxel; fuera de la imagen no lo hay. */
-export function readSolidPixels(image) {
-  const { width, height } = image;
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  context.drawImage(image, 0, 0);
-  const { data } = context.getImageData(0, 0, width, height);
-  return (x, y) => x >= 0 && y >= 0 && x < width && y < height && data[(y * width + x) * 4 + 3] > 0;
 }

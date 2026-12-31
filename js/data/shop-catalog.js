@@ -34,7 +34,7 @@ export const CATALOG = Object.freeze({
     ],
   },
 
-  /** Decoración del pájaro: los nombres son los de art/accessories.js. */
+  /** Decoración del pájaro: los nombres son los de data/accessories.js. */
   head: {
     mode: 'optional',
     items: [
@@ -71,7 +71,7 @@ export const CATALOG = Object.freeze({
     ],
   },
 
-  /** Decoración del fondo: en el orden de art/grounds.js, art/trees.js y art/bushes.js. */
+  /** Decoración del fondo: en el orden de sus tiras en data/sprites.js. */
   grounds: {
     mode: 'one',
     items: [

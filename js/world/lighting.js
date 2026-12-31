@@ -1,8 +1,8 @@
-import { ACCESSORY_SHEET } from '../art/accessories.js';
-import { SCENERY_SHEET } from '../art/scenery.js';
 import { getLuminance, mixColors, multiplyColors } from '../core/color.js';
 import { clamp } from '../core/math.js';
+import { ACCESSORIES, ACCESSORY_STEP } from '../data/accessories.js';
 import { BIRD_OUTLINE_TONES, PIPE_OUTLINE_TONES } from '../data/outline-tones.js';
+import { SCENERY_DRAWINGS, SCENERY_STEP } from '../data/scenery.js';
 import { getLightSource } from './celestial.js';
 import { LitSheet } from './lit-sheet.js';
 
@@ -26,6 +26,8 @@ function mirrorPipeX(x) {
   return x + 25 - 2 * column;
 }
 
+const getTones = (drawings) => Object.values(drawings).map(({ tone }) => tone);
+
 /** Luz de la escena: tiñe tuberías, pájaro y adornos según la hora, y también el suelo de terrain.js. */
 export class Lighting {
   /** Añade a `images` las hojas iluminadas, con el prefijo «world». */
@@ -43,13 +45,13 @@ export class Lighting {
         getsWet: true,
       }),
       worldAccessories: new LitSheet(images.accessories, {
-        outlineTones: ACCESSORY_SHEET.outlineTones,
-        variantWidth: ACCESSORY_SHEET.step,
+        outlineTones: getTones(ACCESSORIES),
+        variantWidth: ACCESSORY_STEP,
         exposure: BIRD_EXPOSURE,
       }),
       worldScenery: new LitSheet(images.scenery, {
-        outlineTones: SCENERY_SHEET.outlineTones,
-        variantWidth: SCENERY_SHEET.step,
+        outlineTones: getTones(SCENERY_DRAWINGS),
+        variantWidth: SCENERY_STEP,
         getsWet: true,
       }),
     };

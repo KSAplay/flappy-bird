@@ -1,4 +1,5 @@
 import { mixColors, parseHex, toCss } from '../core/color.js';
+import { CELESTIAL_SPRITES } from '../data/sprites.js';
 
 /**
  * Sol, luna y estrellas. Salen por la izquierda, cruzan el cielo en arco y se ponen por la derecha.
@@ -16,22 +17,14 @@ const STARS = Object.freeze({ from: 8.9, to: 13.6, fade: 1 });
 const STAR_AREA = 520;
 const STAR_COLOR = '#f4f1ff';
 
-/** Colores del sol en lo alto y junto al horizonte. */
-const SUN_HIGH = ['#fff9d6', '#ffe98f'].map(parseHex);
-const SUN_LOW = ['#ffd98a', '#ff9d52'].map(parseHex);
+/** Color de los halos: el del sol cambia entre lo alto y el horizonte. */
+const HIGH_SUN_COLOR = parseHex('#ffe98f');
+const LOW_SUN_COLOR = parseHex('#ff9d52');
+const MOON_COLOR = '#c2c8ec';
 /** Halos: cuánto sobresalen del sol o de la luna, y su opacidad. */
 const HALOS = [
   { size: 9, alpha: 0.12 },
   { size: 4, alpha: 0.2 },
-];
-const MOON_COLOR = '#e9ecff';
-const MOON_SHADE = '#c2c8ec';
-/** Cráteres: posición respecto al centro y tamaño. */
-const CRATERS = [
-  { x: -3, y: -3, w: 3, h: 2 },
-  { x: 2, y: 1, w: 2, h: 2 },
-  { x: -4, y: 2, w: 2, h: 1 },
-  { x: 1, y: -5, w: 2, h: 1 },
 ];
 
 /** Astro que ilumina a esa hora, o null si no hay ninguno en el cielo. */
@@ -113,16 +106,15 @@ export class Celestial {
     const y = Math.round(this.horizonY + body.radius - height * (this.horizonY * 0.82 + body.radius));
 
     const isSun = body === SUN;
-    const [core, edge] = isSun
-      ? SUN_LOW.map((color, i) => toCss(mixColors(color, SUN_HIGH[i], Math.min(height * 1.4, 1))))
-      : [MOON_COLOR, MOON_SHADE];
-
+    // Color del sol: 0 junto al horizonte y 1 en lo alto.
+    const elevation = Math.min(height * 1.4, 1);
+    const color = isSun ? toCss(mixColors(LOW_SUN_COLOR, HIGH_SUN_COLOR, elevation)) : MOON_COLOR;
     for (const { size, alpha } of HALOS) {
-      graphics.faded(alpha, () => graphics.disc(edge, x, y, body.radius + size));
+      graphics.faded(alpha, () => graphics.disc(color, x, y, body.radius + size));
     }
-    graphics.disc(edge, x, y, body.radius);
-    graphics.disc(core, x, y, body.radius - 1);
-    if (!isSun) for (const crater of CRATERS) graphics.rect(edge, x + crater.x, y + crater.y, crater.w, crater.h);
+    const { highSun, lowSun, moon } = CELESTIAL_SPRITES;
+    graphics.sprite(isSun ? lowSun : moon, x - body.radius, y - body.radius);
+    if (isSun) graphics.faded(elevation, () => graphics.sprite(highSun, x - body.radius, y - body.radius));
   }
 }
 

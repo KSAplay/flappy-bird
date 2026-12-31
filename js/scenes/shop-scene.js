@@ -1,6 +1,6 @@
-import { ACCESSORY_SHEET } from '../art/accessories.js';
-import { SCENERY_SHEET } from '../art/scenery.js';
+import { ACCESSORY_SPRITES } from '../data/accessories.js';
 import { COLORS } from '../data/colors.js';
+import { SCENERY_SPRITES } from '../data/scenery.js';
 import { CATALOG, SHOP_TABS } from '../data/shop-catalog.js';
 import { BIRD_FRAMES, SPRITES } from '../data/sprites.js';
 import { drawCoins } from '../ui/hud.js';
@@ -83,8 +83,8 @@ export class ShopScene extends Scene {
     const icons = {
       birds: BIRD_FRAMES[this.game.save.birds.selected][1],
       pipes: SPRITES.miniPipe,
-      outfit: ACCESSORY_SHEET.sprites.topHat,
-      decor: SCENERY_SHEET.sprites.tree,
+      outfit: ACCESSORY_SPRITES.topHat,
+      decor: SCENERY_SPRITES.tree,
     };
     return SHOP_TABS.map((tab, i) => {
       return new Tab({

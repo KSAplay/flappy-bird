@@ -1,0 +1,35 @@
+import { createRow } from './sprites.js';
+
+/** Dibujos de los adornos del fondo, en el orden de adornos.png. De `tone` sale su borde en la partida. */
+export const SCENERY_DRAWINGS = Object.freeze({
+  lamp: { w: 9, h: 34, tone: '#3a3a4a' },
+  bench: { w: 19, h: 12, tone: '#7d4f2b' },
+  sailboat: { w: 23, h: 18, tone: '#7d4f2b' },
+  steamboat: { w: 23, h: 12, tone: '#812325' },
+  gullUp: { w: 7, h: 4, tone: '#4c5a78' },
+  gullDown: { w: 7, h: 4, tone: '#4c5a78' },
+  balloon: { w: 19, h: 24, tone: '#a83a3a' },
+  /** Icono de la pestaña de decoración del fondo. */
+  tree: { w: 11, h: 10, tone: '#3c6a2a' },
+});
+
+/** Distancia entre un adorno y el siguiente en su hoja. */
+export const SCENERY_STEP = 24;
+/** Recortes originales, para la tienda, y los del paisaje. */
+export const SCENERY_SPRITES = createRow('scenery', SCENERY_STEP, SCENERY_DRAWINGS);
+export const WORLD_SCENERY_SPRITES = createRow('worldScenery', SCENERY_STEP, SCENERY_DRAWINGS);
+
+/** Cristal del farol dentro de su dibujo: de su centro sale la luz. */
+export const LAMP_GLASS = Object.freeze({ x: 2, y: 3, w: 5, h: 3 });
+
+/**
+ * Suelos, en el orden de superficie.png. `outline` es el tono del que sale su borde en la
+ * partida y `base`, el color que continúa por debajo del dibujo en pantallas muy altas.
+ */
+export const GROUNDS = Object.freeze([
+  { name: 'pradera', outline: '#558022', base: '#e5df9a' },
+  { name: 'playa', outline: '#c08a45', base: '#ecd9a0' },
+  { name: 'bosque', outline: '#3c6a2a', base: '#8a6242' },
+  { name: 'adoquines', outline: '#6d6a74', base: '#a9a4a0' },
+  { name: 'desierto', outline: '#a5542a', base: '#e0a262' },
+]);

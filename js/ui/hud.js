@@ -1,6 +1,5 @@
-import { getPowerUpColor, POWER_UP_SHEET } from '../art/power-ups.js';
-import { COLORS } from '../data/colors.js';
-import { COIN_FRAMES } from '../data/sprites.js';
+import { COLORS, POWER_UP_COLORS } from '../data/colors.js';
+import { COIN_FRAMES, POWER_UP_SPRITES } from '../data/sprites.js';
 
 const MARGIN = 8;
 const SCORE_Y = 8;
@@ -42,10 +41,10 @@ export function drawPowerUps(graphics, powerUps, view) {
 }
 
 function drawPowerUp(graphics, type, share, x, top) {
-  const sprite = POWER_UP_SHEET.sprites[type];
+  const sprite = POWER_UP_SPRITES[type];
   graphics.sprite(sprite, x + ((BAR.width - sprite.w) >> 1), top);
   const y = top + sprite.h + BAR.gap;
   graphics.rect(COLORS.OUTLINE, x, y, BAR.width, BAR.height);
   graphics.rect(COLORS.WHITE, x + 1, y + 1, BAR.width - 2, BAR.height - 2);
-  graphics.rect(getPowerUpColor(type), x + 1, y + 1, Math.ceil((BAR.width - 2) * share), BAR.height - 2);
+  graphics.rect(POWER_UP_COLORS[type], x + 1, y + 1, Math.ceil((BAR.width - 2) * share), BAR.height - 2);
 }

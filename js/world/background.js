@@ -43,7 +43,7 @@ export class Background {
     this.weather = new Weather(images, weatherOptions);
 
     this.terrain = new Terrain(images);
-    this.scenery = new Scenery();
+    this.scenery = new Scenery(images);
     this.decorWater = new DecorWater();
     this.refreshTimer = 0;
   }

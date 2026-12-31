@@ -1,16 +1,14 @@
-import { ACCESSORIES, ACCESSORY_SHEET, HELMET_GLASS } from '../art/accessories.js';
 import { BIRD, UMBRELLA } from '../config.js';
 import { approach, clamp } from '../core/math.js';
-import { cropSprite } from '../core/pixel-art.js';
+import { cropSprite } from '../core/pixels.js';
+import { ACCESSORIES, ACCESSORY_SPRITES, HELMET_GLASS, WORLD_ACCESSORY_SPRITES } from '../data/accessories.js';
 import { createCapSprites, drawSnowCap } from './weather/snow-caps.js';
 
-const WORLD_SPRITES = ACCESSORY_SHEET.getSpritesFor('worldAccessories');
+/** Alto de accesorios.png. */
+const SHEET_HEIGHT = Math.max(...Object.values(ACCESSORIES).map(({ h }) => h));
 /** Nieve de cada accesorio, por nombre. */
 const SNOW_CAPS = Object.fromEntries(
-  Object.entries(ACCESSORY_SHEET.sprites).map(([name, sprite]) => [
-    name,
-    createCapSprites(sprite, `${ACCESSORY_SHEET.name}Snow`, ACCESSORY_SHEET.height),
-  ]),
+  Object.entries(ACCESSORY_SPRITES).map(([name, sprite]) => [name, createCapSprites(sprite, 'accessoriesSnow', SHEET_HEIGHT)]),
 );
 /** Orden en que se dibujan sobre el pájaro. */
 const LAYERS = Object.freeze(['neck', 'eyes', 'head']);
@@ -19,7 +17,7 @@ const UMBRELLA_TILT = 0.3;
 const UMBRELLA_WIND_TILT = 12;
 
 /** Cristal del casco con sus colores originales, para dibujarlo encendido. */
-const LIT_GLASS = cropSprite(ACCESSORY_SHEET.sprites.helmet, HELMET_GLASS);
+const LIT_GLASS = cropSprite(ACCESSORY_SPRITES.helmet, HELMET_GLASS);
 /** Esquina y centro del cristal respecto al centro del pájaro. */
 const GLASS_X = ACCESSORIES.helmet.x + HELMET_GLASS.x - BIRD.WIDTH / 2;
 const GLASS_Y = ACCESSORIES.helmet.y + HELMET_GLASS.y - BIRD.HEIGHT / 2;
@@ -27,7 +25,7 @@ const LAMP_X = GLASS_X + HELMET_GLASS.w / 2;
 const LAMP_Y = GLASS_Y + HELMET_GLASS.h / 2;
 
 /** Dibuja un accesorio en su sitio, con el origen en el centro del pájaro. */
-export function drawAccessory(graphics, name, sprites = ACCESSORY_SHEET.sprites) {
+export function drawAccessory(graphics, name, sprites = ACCESSORY_SPRITES) {
   const { x, y, alpha = 1 } = ACCESSORIES[name];
   graphics.faded(alpha, () => graphics.sprite(sprites[name], x - BIRD.WIDTH / 2, y - BIRD.HEIGHT / 2));
 }
@@ -75,7 +73,7 @@ export class BirdOutfit {
     if (this.umbrellaOpening <= 0) return;
     const degrees = clamp(-angle * UMBRELLA_TILT, -25, 25) + this.wind * UMBRELLA_WIND_TILT;
     graphics.transformed(bird.x, bird.y, { degrees, scale: bird.size * this.umbrellaOpening }, () => {
-      drawAccessory(graphics, this.items.umbrella, WORLD_SPRITES);
+      drawAccessory(graphics, this.items.umbrella, WORLD_ACCESSORY_SPRITES);
       drawAccessorySnow(graphics, this.items.umbrella, this.umbrellaSnow);
     });
   }
@@ -83,7 +81,7 @@ export class BirdOutfit {
   /** Se dibuja sobre el pájaro, con el mismo giro. `snow` es la nieve que lleva encima, de 0 a 1. */
   draw(graphics, snow = 0) {
     for (const layer of LAYERS) {
-      if (this.items[layer]) drawAccessory(graphics, this.items[layer], WORLD_SPRITES);
+      if (this.items[layer]) drawAccessory(graphics, this.items[layer], WORLD_ACCESSORY_SPRITES);
     }
     if (this.items.head) drawAccessorySnow(graphics, this.items.head, snow);
     if (this.#hasLampOn()) {

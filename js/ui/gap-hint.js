@@ -1,17 +1,15 @@
 import { PIPES, WIND } from '../config.js';
 import { clamp } from '../core/math.js';
-import { COLORS } from '../data/colors.js';
+import { GAP_ARROW } from '../data/sprites.js';
 
 /** Distancia al borde derecho de la pantalla. */
-const MARGIN = 4;
+const MARGIN = 7;
 /** Segundos que tarda en aparecer. */
 const FADE_TIME = 0.15;
 const ALPHA = 0.9;
 /** Vaivén: píxeles hacia el borde y veces por segundo. */
 const SWAY = 1.5;
 const SWAY_RATE = 2.5;
-/** Flecha de 7×9 que apunta al hueco: ancho de cada fila, con su borde aparte. */
-const ARROW_ROWS = [1, 2, 3, 4, 5, 4, 3, 2, 1];
 
 /**
  * Aviso de la altura del próximo hueco. Sale cuando las tuberías llegan tan deprisa que,
@@ -36,13 +34,9 @@ export class GapHint {
   draw(graphics, rightEdge) {
     if (this.visibility <= 0) return;
     const sway = Math.round(SWAY * Math.abs(Math.sin(this.time * SWAY_RATE * Math.PI)));
-    const x = Math.floor(rightEdge) - MARGIN - ARROW_ROWS.length + sway;
-    const top = this.y - (ARROW_ROWS.length >> 1);
-    graphics.faded(this.visibility * ALPHA, () => {
-      ARROW_ROWS.forEach((width, row) => graphics.rect(COLORS.OUTLINE, x - 1, top + row, width + 2, 1));
-      graphics.rect(COLORS.OUTLINE, x - 1, top - 1, 2, ARROW_ROWS.length + 2);
-      ARROW_ROWS.forEach((width, row) => graphics.rect(COLORS.WHITE, x, top + row, width, 1));
-    });
+    const x = Math.floor(rightEdge) - MARGIN - GAP_ARROW.w + sway;
+    const y = this.y - (GAP_ARROW.h >> 1);
+    graphics.faded(this.visibility * ALPHA, () => graphics.sprite(GAP_ARROW, x, y));
   }
 
   /** Próxima pareja que aún no se ve, si va a aparecer pronto y sin margen para reaccionar. */

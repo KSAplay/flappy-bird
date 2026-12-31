@@ -1,14 +1,12 @@
-import { SCENERY_SHEET } from '../art/scenery.js';
+import { SCENERY_SPRITES as sprites } from '../data/scenery.js';
 import { CATALOG } from '../data/shop-catalog.js';
-import { BIRD_FRAMES } from '../data/sprites.js';
+import { BIRD_FRAMES, BUSH_STRIPS, GROUND_STRIPS, TREE_SAMPLES } from '../data/sprites.js';
 import { drawAccessory } from '../world/bird-outfit.js';
-import { getBushesSheet, getGroundSheet, getTreeSampleSheet } from '../world/terrain.js';
 
 /** Altura del centro del pájaro que enseña los accesorios; con sombrilla baja para que quepa. */
 const BIRD_Y = 20;
 const BIRD_WITH_UMBRELLA_Y = 25;
 
-const { sprites } = SCENERY_SHEET;
 /** Dibujos que enseñan cada adorno del fondo, con su posición dentro de la muestra. */
 const EXTRA_SAMPLES = Object.freeze({
   lamp: [{ sprite: sprites.lamp, x: 11, y: 1 }],
@@ -31,20 +29,19 @@ export function drawSample(graphics, collection, index, area, birdColor) {
   if (collection === 'extras') {
     for (const { sprite, x, y } of EXTRA_SAMPLES[name]) graphics.sprite(sprite, area.x + x, area.y + y);
   } else if (collection === 'grounds') {
-    graphics.sprite({ sheet: getGroundSheet(index), x: 0, y: 0, w: area.w, h: area.h }, area.x, area.y);
+    graphics.sprite({ ...GROUND_STRIPS[index], w: area.w, h: area.h }, area.x, area.y);
   } else if (collection === 'trees') {
-    drawPlants(graphics, getTreeSampleSheet(index), area);
+    drawPlants(graphics, TREE_SAMPLES[index], area);
   } else if (collection === 'hedges') {
-    drawPlants(graphics, getBushesSheet(index), area);
+    drawPlants(graphics, BUSH_STRIPS[index], area);
   } else {
     drawFitting(graphics, name, area, { birdColor, isUmbrella: collection === 'umbrella' });
   }
 }
 
-/** Trozo de una tira de vegetación, apoyado en el borde de abajo. */
-function drawPlants(graphics, sheet, area) {
-  const { height } = graphics.images[sheet];
-  graphics.sprite({ sheet, x: 0, y: 0, w: area.w, h: height }, area.x, area.y + area.h - height);
+/** Principio de un dibujo de vegetación, apoyado en el borde de abajo. */
+function drawPlants(graphics, sprite, area) {
+  graphics.sprite({ ...sprite, w: area.w }, area.x, area.y + area.h - sprite.h);
 }
 
 /** El pájaro con el accesorio puesto. */

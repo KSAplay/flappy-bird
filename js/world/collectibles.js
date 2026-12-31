@@ -1,8 +1,7 @@
-import { POWER_UP_SHEET } from '../art/power-ups.js';
 import { COLLECTIBLES, PIPES, POWER_UPS } from '../config.js';
 import { clamp, lerp, pickRandom, randomInteger, smoothstep } from '../core/math.js';
 import { COLORS } from '../data/colors.js';
-import { COIN_FRAMES } from '../data/sprites.js';
+import { COIN_FRAMES, POWER_UP_SPRITES } from '../data/sprites.js';
 import { circlesTouch } from './collisions.js';
 
 /** Lado de la celda de cada objeto en su hoja de sprites. */
@@ -86,14 +85,14 @@ export class Collectibles {
     for (const { type, x, y } of this.items) {
       if (x - CELL_SIZE > rightEdge) continue;
       if (type === 'coin') graphics.sprite(COIN_FRAMES[coinFrame], x - CELL_SIZE / 2, y - CELL_SIZE / 2);
-      else this.#drawPowerUp(graphics, POWER_UP_SHEET.sprites[type], x, y + bob);
+      else this.#drawPowerUp(graphics, POWER_UP_SPRITES[type], x, y + bob);
     }
   }
 
   #placePowerUp(pair) {
     this.powerUpPair = pair;
     this.pipesUntilPowerUp = randomInteger(...POWER_UPS.PIPES_BETWEEN);
-    const type = pickRandom(Object.keys(POWER_UP_SHEET.sprites));
+    const type = pickRandom(Object.keys(POWER_UP_SPRITES));
     this.items.push({ type, x: pair.x + PIPES.WIDTH / 2, y: pair.center });
     if (type !== 'magnet') return;
     this.pipesWithMagnet = COLLECTIBLES.PIPES_WITH_MAGNET;

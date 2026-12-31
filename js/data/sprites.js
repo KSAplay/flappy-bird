@@ -1,6 +1,7 @@
 /**
  * Recortes de las hojas de sprites, en píxeles de la imagen original.
- * Si se reexporta una hoja desde Affinity, hay que revisar aquí sus coordenadas.
+ * Si se cambia una hoja, hay que revisar aquí sus coordenadas. Los de los accesorios están en
+ * accessories.js y los de los adornos, en scenery.js, junto a sus demás datos.
  */
 
 /** Ruta de cada hoja, relativa a index.html. */
@@ -11,14 +12,25 @@ export const SHEETS = Object.freeze({
   ui: 'assets/sprites/ui.png',
   clouds: 'assets/sprites/nubes.png',
   sea: 'assets/sprites/mar.png',
+  celestial: 'assets/sprites/astros.png',
+  trees: 'assets/sprites/arboles.png',
   bushes: 'assets/sprites/arbustos.png',
-  ground: 'assets/sprites/superficie.png',
+  grounds: 'assets/sprites/superficie.png',
+  accessories: 'assets/sprites/accesorios.png',
+  scenery: 'assets/sprites/adornos.png',
+  cursor: 'assets/sprites/cursor.png',
   scoreFont: 'assets/sprites/fuente-score.png',
   textFont: 'assets/sprites/fuente-texto.png',
 });
 
 const rect = (sheet, x, y, w, h) => Object.freeze({ sheet, x, y, w, h });
 const ui = (x, y, w, h) => rect('ui', x, y, w, h);
+
+/** Recortes de una hoja con los dibujos en fila, uno cada `step` píxeles. `drawings` es { nombre: { w, h } }. */
+export function createRow(sheet, step, drawings) {
+  const entries = Object.entries(drawings).map(([name, { w, h }], i) => [name, rect(sheet, i * step, 0, w, h)]);
+  return Object.freeze(Object.fromEntries(entries));
+}
 
 /**
  * Estados de un botón, en el orden de la hoja: elevado, en reposo y hundido.
@@ -115,6 +127,12 @@ export const WORLD_BIRD_FRAMES = createBirdFrames('worldBirds');
 export const COIN_FRAMES = sequence(6, (i) => rect('items', 16 * i, 0, 16, 16));
 export const COIN_SPARKLE_FRAMES = sequence(7, (i) => rect('items', 16 * i, 16, 16, 16));
 export const WHITE_SPARKLE_FRAMES = sequence(5, (i) => rect('items', 16 * i, 32, 16, 16));
+export const POWER_UP_SPRITES = Object.freeze({
+  shield: rect('items', 0, 48, 15, 15),
+  giant: rect('items', 16, 48, 15, 15),
+  glide: rect('items', 32, 48, 15, 15),
+  magnet: rect('items', 48, 48, 15, 15),
+});
 
 /**
  * Tuberías por color. `body` es una sola fila de píxeles que se estira:
@@ -144,3 +162,45 @@ export const CLOUDS = Object.freeze([
   rect('clouds', 133, 60, 26, 8),
   rect('clouds', 1, 78, 101, 26),
 ]);
+
+/** El sol tiene dos dibujos, en lo alto y junto al horizonte, que se mezclan según su altura. */
+export const CELESTIAL_SPRITES = Object.freeze({
+  highSun: rect('celestial', 0, 0, 19, 19),
+  lowSun: rect('celestial', 20, 0, 19, 19),
+  moon: rect('celestial', 40, 0, 15, 15),
+});
+
+/** Tiras que se repiten a lo ancho, una debajo de otra y separadas 2 píxeles. */
+const STRIP_WIDTH = 350;
+const STRIP_GAP = 2;
+
+function createStrips(sheet, heights) {
+  let y = 0;
+  return Object.freeze(
+    heights.map((height) => {
+      const strip = rect(sheet, 0, y, STRIP_WIDTH, height);
+      y += height + STRIP_GAP;
+      return strip;
+    }),
+  );
+}
+
+/** En el mismo orden que CATALOG.grounds, CATALOG.trees y CATALOG.hedges. */
+export const GROUND_STRIPS = createStrips('grounds', [112, 112, 112, 112, 112]);
+export const TREE_STRIPS = createStrips('trees', [74, 66, 62, 78, 72, 68]);
+export const BUSH_STRIPS = createStrips('bushes', [23, 26, 27, 29, 28, 28]);
+/** Un árbol pequeño de cada especie, para la tienda. */
+export const TREE_SAMPLES = sequence(6, (i) => rect('trees', 32 * i, 432, 30, 35));
+
+/** Mano del cursor en reposo y pulsando. `tip` es la punta del dedo, que marca el punto exacto. */
+export const HANDS = Object.freeze({
+  rest: { sprite: rect('cursor', 0, 0, 12, 14), tip: { x: 4, y: 0 } },
+  pressed: { sprite: rect('cursor', 13, 0, 12, 14), tip: { x: 4, y: 3 } },
+});
+/** Flechas de la tienda, con su versión para cuando tienen el puntero encima. */
+export const ARROWS = Object.freeze({
+  left: { normal: rect('cursor', 26, 0, 4, 7), hover: rect('cursor', 36, 0, 4, 7) },
+  right: { normal: rect('cursor', 31, 0, 4, 7), hover: rect('cursor', 41, 0, 4, 7) },
+});
+/** Flecha que avisa de la altura del próximo hueco. */
+export const GAP_ARROW = rect('cursor', 46, 0, 7, 11);

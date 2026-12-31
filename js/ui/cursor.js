@@ -1,4 +1,4 @@
-import { CURSOR_SHEET, HANDS } from '../art/cursor.js';
+import { HANDS } from '../data/sprites.js';
 
 /** Clase de la página que oculta el cursor del sistema sobre el juego. */
 const CLASS_NAME = 'has-hand-cursor';
@@ -33,9 +33,8 @@ export class Cursor {
 
   draw(graphics) {
     if (!this.position) return;
-    const hand = this.isPressed || this.pressTime > 0 ? 'pressed' : 'rest';
-    const { tip } = HANDS[hand];
-    graphics.sprite(CURSOR_SHEET.sprites[hand], this.position.x - tip.x, this.position.y - tip.y);
+    const { sprite, tip } = this.isPressed || this.pressTime > 0 ? HANDS.pressed : HANDS.rest;
+    graphics.sprite(sprite, this.position.x - tip.x, this.position.y - tip.y);
   }
 
   #follow = (event) => {

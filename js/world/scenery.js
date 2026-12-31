@@ -1,12 +1,13 @@
-import { LAMP_GLASS, SCENERY as DRAWINGS, SCENERY_SHEET } from '../art/scenery.js';
 import { DESIGN, SCENERY } from '../config.js';
 import { pickRandom, randomBetween } from '../core/math.js';
-import { cropSprite, findColumns } from '../core/pixel-art.js';
+import { cropSprite, cutSprite, findColumns } from '../core/pixels.js';
+import { LAMP_GLASS, SCENERY_DRAWINGS, SCENERY_SPRITES, WORLD_SCENERY_SPRITES as SPRITES } from '../data/scenery.js';
 import { createCapSprites, drawSnowCap } from './weather/snow-caps.js';
 
-const SPRITES = SCENERY_SHEET.getSpritesFor('worldScenery');
 /** Cristal con sus colores originales, para la farola encendida. */
-const LIT_GLASS = cropSprite(SCENERY_SHEET.sprites.lamp, LAMP_GLASS);
+const LIT_GLASS = cropSprite(SCENERY_SPRITES.lamp, LAMP_GLASS);
+/** Alto de adornos.png. */
+const SHEET_HEIGHT = Math.max(...Object.values(SCENERY_DRAWINGS).map(({ h }) => h));
 
 /** Parte de la velocidad del suelo a la que se mueve cada plano. */
 const PARALLAX = Object.freeze({ sky: 0.07, sea: 0.11, ground: 1 });
@@ -54,21 +55,6 @@ const TYPES = Object.freeze({
   },
 });
 
-/** Datos de cada dibujo en el que se posan la nieve y el agua. */
-const ROOFS = Object.freeze(
-  Object.fromEntries(
-    Object.values(TYPES)
-      .flatMap(({ drawings }) => drawings)
-      .map((name) => [
-        name,
-        {
-          columns: findColumns(DRAWINGS[name].rows),
-          caps: createCapSprites(SPRITES[name], `${SCENERY_SHEET.name}Snow`, SCENERY_SHEET.height),
-        },
-      ]),
-  ),
-);
-
 const getWidth = (type) => (type === 'birds' ? FLOCK_WIDTH : SPRITES[TYPES[type].drawings[0]].w);
 
 /**
@@ -78,7 +64,8 @@ const getWidth = (type) => (type === 'birds' ? FLOCK_WIDTH : SPRITES[TYPES[type]
  * Las farolas son una excepción: de noche forman una calle y salen a distancias regulares.
  */
 export class Scenery {
-  constructor() {
+  constructor(images) {
+    this.roofs = readRoofs(images);
     this.extras = [];
     this.items = [];
     /** Cuánto lucen las farolas, de 0 a 1. */
@@ -144,7 +131,7 @@ export class Scenery {
       const { layer } = TYPES[item.type];
       const y = getTop(item);
       const floor = layer === 'sky' ? Infinity : y + SPRITES[item.drawing].h;
-      action({ x: item.x, y, columns: ROOFS[item.drawing].columns, parallax: PARALLAX[layer], floor });
+      action({ x: item.x, y, columns: this.roofs[item.drawing].columns, parallax: PARALLAX[layer], floor });
     }
   }
 
@@ -158,7 +145,7 @@ export class Scenery {
     const { type, drawing, x } = item;
     const y = getTop(item);
     graphics.sprite(SPRITES[drawing], x, y);
-    drawSnowCap(graphics, ROOFS[drawing].caps, snow, x, y);
+    drawSnowCap(graphics, this.roofs[drawing].caps, snow, x, y);
     if (type === 'lamp' && this.lightLevel > 0) {
       graphics.faded(this.lightLevel, () => graphics.sprite(LIT_GLASS, x + LAMP_GLASS.x, y + LAMP_GLASS.y));
     }
@@ -224,4 +211,16 @@ function drawFlock(graphics, { x, y, time }) {
     const isUp = Math.floor(time / GULL_FLAP_TIME + i * 0.6) % 2 === 0;
     graphics.sprite(isUp ? SPRITES.gullUp : SPRITES.gullDown, x + bird.x, y + bird.y);
   });
+}
+
+/** Datos de cada dibujo en el que se posan la nieve y el agua, por nombre: { columns, caps }. */
+function readRoofs(images) {
+  const names = Object.values(TYPES).flatMap(({ drawings }) => drawings);
+  return Object.fromEntries(
+    names.map((name) => {
+      const sprite = SCENERY_SPRITES[name];
+      const columns = findColumns(cutSprite(images, sprite));
+      return [name, { columns, caps: createCapSprites(sprite, 'scenerySnow', SHEET_HEIGHT) }];
+    }),
+  );
 }

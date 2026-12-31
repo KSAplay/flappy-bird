@@ -1,5 +1,4 @@
-import { getPowerUpColor } from '../art/power-ups.js';
-import { COLORS } from '../data/colors.js';
+import { COLORS, POWER_UP_COLORS } from '../data/colors.js';
 
 /** Radio de la burbuja del escudo con el pájaro a su tamaño normal. */
 const BUBBLE_RADIUS = 13;
@@ -34,7 +33,7 @@ export class PowerUpEffects {
   }
 
   #drawBubble(graphics, bird) {
-    const color = getPowerUpColor('shield');
+    const color = POWER_UP_COLORS.shield;
     const x = Math.round(bird.x);
     const y = Math.round(bird.y);
     const radius = Math.round(BUBBLE_RADIUS * bird.size);
@@ -46,7 +45,7 @@ export class PowerUpEffects {
   }
 
   #drawWaves(graphics, bird) {
-    const color = getPowerUpColor('magnet');
+    const color = POWER_UP_COLORS.magnet;
     for (const offset of WAVE_OFFSETS) {
       const progress = (this.time * WAVE_RATE + offset) % 1;
       const radius = Math.max(Math.round(WAVE_RADIUS * bird.size * (1 - progress)), 6);

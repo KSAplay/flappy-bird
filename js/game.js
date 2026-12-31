@@ -37,6 +37,7 @@ export class Game {
     this.cursor = new Cursor(this.viewport);
     this.loop = new GameLoop((dt) => this.#update(dt), () => this.#draw());
     this.isStarted = false;
+    document.addEventListener('fullscreenchange', () => this.scenes.refresh());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.#pause();
     });

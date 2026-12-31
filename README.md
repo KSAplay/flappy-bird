@@ -2,6 +2,8 @@
 
 Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaScript puro. Al vuelo de siempre le suma un ciclo de día y noche, clima, viento, power-ups, monedas y una tienda con decoraciones.
 
+**[Jugar en el navegador](https://ksaplay.github.io/flappy-bird/)**
+
 ![Partida de día en un ordenador](docs/capturas/pc-dia.png)
 
 ## Capturas
@@ -15,6 +17,8 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
 | ![Tienda de pájaros](docs/capturas/tienda.png) | ![Tienda de sombrillas, con el pájaro de vista previa llevando capa y gafas de aviador](docs/capturas/tienda-pajaro.png) | ![Tienda de árboles](docs/capturas/tienda-arboles.png) | ![Tienda de adornos](docs/capturas/tienda-adornos.png) |
 
 ![Partida de noche en un ordenador, con farolas, un faro en el mar y suelo volcánico](docs/capturas/pc-noche.png)
+
+<img src="docs/capturas/compartir.png" alt="Imagen para compartir la puntuación, con el resultado y la dirección del juego" width="270">
 
 ## Características
 
@@ -32,6 +36,7 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
   - **Para el fondo:** 6 suelos, 6 arbustos y 6 especies de árboles con su propio terreno, además de barcos, aves, un globo, un faro, bancos y farolas, que de noche forman una calle iluminada.
   - Una vista previa enseña el pájaro volando con todo lo que lleva puesto.
 - **Medallas** a los 5, 10, 20, 50 y 100 puntos, y clasificación con las 10 mejores partidas.
+- **Compartir la puntuación:** al perder, un botón copia una imagen vertical con el resultado y la dirección del juego, lista para pegarla en un chat. Tiene formato de móvil aunque se juegue en un ordenador, y si el navegador no deja copiarla, se descarga.
 - **Sonido generado por código:** tres músicas de partida, una de derrota y todos los efectos, sin archivos de audio.
 - **Cualquier pantalla:** en móvil vertical, tableta u ordenador, el paisaje llena la ventana sin deformarse, y el zoom del navegador no cambia el tamaño del juego. En Ajustes se puede poner a pantalla completa, si el navegador lo permite.
 - **Español e inglés.**
@@ -40,7 +45,7 @@ El progreso se guarda en el navegador. La clasificación es local: no se compart
 
 ## Cómo ejecutarlo
 
-Necesitas [Node.js](https://nodejs.org) para el servidor local. No hay dependencias que instalar ni nada que compilar.
+Para jugar basta con abrir <https://ksaplay.github.io/flappy-bird/>. Para probarlo en tu equipo necesitas [Node.js](https://nodejs.org) para el servidor local. No hay dependencias que instalar ni nada que compilar.
 
 ```bash
 git clone https://github.com/KSAplay/flappy-bird.git

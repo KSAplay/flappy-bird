@@ -89,6 +89,7 @@ export const CATALOG = Object.freeze({
       { name: 'forest', price: 100 },
       { name: 'cobbles', price: 120 },
       { name: 'desert', price: 150 },
+      { name: 'volcano', price: 180 },
     ],
   },
   trees: {
@@ -123,6 +124,7 @@ export const CATALOG = Object.freeze({
       { name: 'birds', price: 80 },
       { name: 'balloon', price: 150 },
       { name: 'bench', price: 60 },
+      { name: 'lighthouse', price: 180 },
     ],
   },
 });

@@ -1,20 +1,39 @@
 import { DESIGN, SCENERY } from '../config.js';
 import { pickRandom, randomBetween } from '../core/math.js';
 import { cropSprite, cutSprite, findColumns } from '../core/pixels.js';
-import { LAMP_GLASS, SCENERY_DRAWINGS, SCENERY_SPRITES, WORLD_SCENERY_SPRITES as SPRITES } from '../data/scenery.js';
+import {
+  LIGHT_GLASSES,
+  SCENERY_DRAWINGS,
+  SCENERY_SPRITES,
+  WORLD_SCENERY_SPRITES as SPRITES,
+} from '../data/scenery.js';
 import { createCapSprites, drawSnowCap } from './weather/snow-caps.js';
 
-/** Cristal con sus colores originales, para la farola encendida. */
-const LIT_GLASS = cropSprite(SCENERY_SPRITES.lamp, LAMP_GLASS);
+/** Cristales con sus colores originales, para dibujarlos encendidos. */
+const LIT_GLASSES = Object.fromEntries(
+  Object.entries(LIGHT_GLASSES).map(([name, glass]) => [name, cropSprite(SCENERY_SPRITES[name], glass)]),
+);
 /** Alto de adornos.png. */
 const SHEET_HEIGHT = Math.max(...Object.values(SCENERY_DRAWINGS).map(({ h }) => h));
 
 /** Parte de la velocidad del suelo a la que se mueve cada plano. */
 const PARALLAX = Object.freeze({ sky: 0.07, sea: 0.11, ground: 1 });
-/** Línea de flotación de los barcos respecto al suelo. */
+/** Línea de flotación de los barcos, y pie del faro, respecto al suelo. */
 const WATERLINE = 181 - DESIGN.GROUND_Y;
 /** Espacio libre a cada lado de una farola o un banco entre dos tuberías. */
 const GROUND_MARGIN = 4;
+/**
+ * Halo del faro: color, círculos y destello (velocidad y parte del brillo que pierde). Se dibuja
+ * con él, y no con las demás luces, para que no brille por delante de árboles y tuberías.
+ */
+const BEACON = Object.freeze({
+  color: '#ffe9a8',
+  halos: [
+    { radius: 11, alpha: 0.16 },
+    { radius: 6, alpha: 0.26 },
+  ],
+  pulse: { speed: 1.8, depth: 0.6 },
+});
 /** Segundos por aleteo de las gaviotas, y su formación en uve. */
 const GULL_FLAP_TIME = 0.28;
 const FLOCK = Object.freeze([
@@ -27,6 +46,7 @@ const FLOCK = Object.freeze([
 const FLOCK_WIDTH = 30;
 
 const chooseGroundY = (groundY, height) => groundY - height + 1;
+const chooseSeaY = (groundY, height) => groundY + WATERLINE - height;
 
 /**
  * Tipos de adorno, con los nombres del catálogo:
@@ -42,9 +62,10 @@ const TYPES = Object.freeze({
     drawings: ['sailboat', 'steamboat'],
     layer: 'sea',
     speed: 6,
-    chooseY: (groundY, height) => groundY + WATERLINE - height,
+    chooseY: chooseSeaY,
     sway: { height: 0.8, speed: 1.6 },
   },
+  lighthouse: { drawings: ['lighthouse'], layer: 'sea', speed: 0, chooseY: chooseSeaY },
   birds: { drawings: [], layer: 'sky', speed: 13, chooseY: (groundY) => randomBetween(groundY * 0.12, groundY * 0.45) },
   balloon: {
     drawings: ['balloon'],
@@ -68,7 +89,7 @@ export class Scenery {
     this.roofs = readRoofs(images);
     this.extras = [];
     this.items = [];
-    /** Cuánto lucen las farolas, de 0 a 1. */
+    /** Cuánto lucen las farolas y el faro, de 0 a 1. */
     this.lightLevel = 0;
     /** Adorno que hay que enseñar cuanto antes, porque se acaba de elegir. */
     this.featured = null;
@@ -136,19 +157,23 @@ export class Scenery {
   }
 
   addLights(lights) {
+    const glass = LIGHT_GLASSES.lamp;
     for (const { type, x, y } of this.items) {
-      if (type === 'lamp') lights.addLamp(x + LAMP_GLASS.x + LAMP_GLASS.w / 2, y + LAMP_GLASS.y + LAMP_GLASS.h / 2);
+      if (type === 'lamp') lights.addLamp(x + glass.x + glass.w / 2, y + glass.y + glass.h / 2);
     }
   }
 
   #drawItem(graphics, item, snow) {
-    const { type, drawing, x } = item;
+    const { drawing, x } = item;
     const y = getTop(item);
     graphics.sprite(SPRITES[drawing], x, y);
     drawSnowCap(graphics, this.roofs[drawing].caps, snow, x, y);
-    if (type === 'lamp' && this.lightLevel > 0) {
-      graphics.faded(this.lightLevel, () => graphics.sprite(LIT_GLASS, x + LAMP_GLASS.x, y + LAMP_GLASS.y));
-    }
+    const glass = LIGHT_GLASSES[drawing];
+    if (!glass || this.lightLevel === 0) return;
+    graphics.faded(this.lightLevel, () => {
+      graphics.sprite(LIT_GLASSES[drawing], x + glass.x, y + glass.y);
+      if (drawing === 'lighthouse') drawBeacon(graphics, x + glass.x, y + glass.y, item.time);
+    });
   }
 
   /** De noche salen farolas seguidas, aunque haya otros adornos. */
@@ -205,6 +230,18 @@ export class Scenery {
 function getTop({ type, y, time }) {
   const { sway } = TYPES[type];
   return sway ? y + Math.round(Math.sin(time * sway.speed) * sway.height) : y;
+}
+
+/** Halo que crece y mengua alrededor del cristal del faro, cuya esquina está en (x, y). */
+function drawBeacon(graphics, x, y, time) {
+  const { color, halos, pulse } = BEACON;
+  const { w, h } = LIGHT_GLASSES.lighthouse;
+  const brightness = 1 - (pulse.depth * (1 + Math.sin(time * pulse.speed))) / 2;
+  for (const { radius, alpha } of halos) {
+    graphics.faded(alpha * brightness, () => {
+      graphics.disc(color, x + Math.floor(w / 2), y + Math.floor(h / 2), radius);
+    });
+  }
 }
 
 function drawFlock(graphics, { x, y, time }) {

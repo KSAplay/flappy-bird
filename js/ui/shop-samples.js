@@ -21,6 +21,7 @@ const EXTRA_SAMPLES = Object.freeze({
     { sprite: sprites.gullUp, x: 7, y: 21 },
   ],
   balloon: [{ sprite: sprites.balloon, x: 5, y: 5 }],
+  lighthouse: [{ sprite: sprites.lighthouse, x: 7, y: 3 }],
 });
 
 /** Trozo de cada tira de arbustos en el que se ve una mata entera, en el orden de BUSH_STRIPS. */

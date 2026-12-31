@@ -210,7 +210,7 @@ function createStrips(sheet, heights) {
 }
 
 /** En el mismo orden que CATALOG.grounds, CATALOG.trees y CATALOG.hedges. */
-export const GROUND_STRIPS = createStrips('grounds', [112, 112, 112, 112, 112]);
+export const GROUND_STRIPS = createStrips('grounds', [112, 112, 112, 112, 112, 112]);
 export const TREE_STRIPS = createStrips('trees', [74, 66, 62, 78, 72, 68]);
 export const BUSH_STRIPS = createStrips('bushes', [23, 26, 27, 29, 28, 28]);
 /** Un árbol pequeño de cada especie, para la tienda. */

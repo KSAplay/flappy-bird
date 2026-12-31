@@ -20,6 +20,7 @@ export const SHEETS = Object.freeze({
   scenery: 'assets/sprites/adornos.png',
   cursor: 'assets/sprites/cursor.png',
   links: 'assets/sprites/enlaces.png',
+  developer: 'assets/sprites/desarrollador.png',
   scoreFont: 'assets/sprites/fuente-score.png',
   textFont: 'assets/sprites/fuente-texto.png',
 });
@@ -105,6 +106,23 @@ export const TEXT_BUTTONS = Object.freeze([
   states(ui(69, 229, 56, 15), ui(69, 246, 56, 14), ui(69, 262, 56, 13)),
   states(ui(127, 229, 80, 15), ui(127, 246, 80, 14), ui(127, 262, 80, 13)),
 ]);
+
+/** Panel del modo desarrollador: casillas de opciones, botón de perder e iconos del clima y del viento. */
+const developer = (x, y, w, h) => rect('developer', x, y, w, h);
+export const OPTION_BUTTON = Object.freeze({
+  selected: developer(0, 0, 20, 15),
+  hover: developer(21, 0, 20, 15),
+  normal: developer(42, 0, 20, 14),
+  pressed: developer(63, 0, 20, 13),
+});
+export const LOSE_BUTTON = states(developer(0, 16, 34, 47), developer(35, 16, 34, 46), developer(70, 16, 34, 45));
+const DEVELOPER_ICON_NAMES = [
+  'clear', 'rain', 'storm', 'snow', 'fog',
+  'headStrong', 'headNormal', 'calm', 'tailNormal', 'tailStrong',
+];
+export const DEVELOPER_ICONS = Object.freeze(
+  Object.fromEntries(DEVELOPER_ICON_NAMES.map((name, i) => [name, developer(i * 12, 64, 11, 8)])),
+);
 
 /** Etiquetas rojas con flecha (instrucciones) y lisas («nuevo»), de menor a mayor ancho. */
 export const ARROW_TAGS = Object.freeze([

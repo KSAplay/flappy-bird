@@ -91,12 +91,16 @@ export class PipeField {
     return null;
   }
 
-  /** Altura del camino en `x`: pasa por el centro de cada hueco y va de uno a otro sin tocar nada. */
+  /**
+   * Altura del camino en `x`: pasa por el centro de cada hueco y va de uno a otro sin tocar nada.
+   * Antes de crear la primera pareja es la altura de salida.
+   */
   getPathY(x) {
     const margin = BIRD.RADIUS + PATH_MARGIN;
     const index = this.pairs.findIndex((pair) => pair.x + PIPES.WIDTH + margin > x);
     const next = this.pairs[index];
     const previous = this.pairs[index - 1];
+    if (!next) return BIRD.START_Y;
     if (!previous) return next.center;
     const start = previous.x + PIPES.WIDTH + margin;
     return lerp(previous.center, next.center, smoothstep((x - start) / (next.x - margin - start)));

@@ -1,9 +1,11 @@
 import { ARROW_TAGS, SPRITES } from '../data/sprites.js';
 import { COLORS } from '../data/colors.js';
 import { createIconButton } from '../ui/button.js';
+import { createDeveloperButtons, drawDeveloperLabels, getDeveloperPanelPosition } from '../ui/developer-panel.js';
 import { GapHint } from '../ui/gap-hint.js';
 import { drawCoins, drawPowerUps, drawScore } from '../ui/hud.js';
 import { drawTitle } from '../ui/title.js';
+import { DeveloperControls } from '../world/developer-controls.js';
 import { World } from '../world/world.js';
 import { GameOverScene } from './game-over-scene.js';
 import { PauseScene } from './pause-scene.js';
@@ -40,6 +42,12 @@ export class PlayScene extends Scene {
       background: game.background,
       events: this.#createEvents(),
     });
+    /** Controles del modo desarrollador, o null si está apagado. */
+    this.developer = null;
+    /** Una partida que ha estado en modo desarrollador no guarda ni monedas ni puntuación. */
+    this.isTest = false;
+    /** Monedas recogidas que no se guardan. */
+    this.testCoins = 0;
     this.gapHint = new GapHint();
     this.flash = 0;
     this.tutorialAlpha = 1;
@@ -48,13 +56,28 @@ export class PlayScene extends Scene {
   }
 
   enter() {
+    this.#syncDeveloperMode();
     super.enter();
     this.game.audio.playGameMusic();
   }
 
+  /** En la pausa se puede haber cambiado el modo desarrollador. */
+  resume() {
+    this.#syncDeveloperMode();
+    super.resume();
+  }
+
+  exit() {
+    this.developer?.release();
+  }
+
   createButtons() {
-    const { view } = this.game;
-    return [createIconButton('pause', { x: 8, y: view.safeTop + 8 }, () => this.pause())];
+    const { view, texts, save } = this.game;
+    const pauseButton = createIconButton('pause', { x: 8, y: view.safeTop + 8 }, () => this.pause());
+    if (!this.developer) return [pauseButton];
+    const position = getDeveloperPanelPosition(view);
+    const options = { texts, birdColor: save.birds.selected, position };
+    return [pauseButton, ...createDeveloperButtons(this.developer, options)];
   }
 
   pause() {
@@ -68,12 +91,14 @@ export class PlayScene extends Scene {
   pointerDown(point) {
     const { cssPixelsPerUnit } = this.game.view;
     // Cuenta al tocar, no al soltar: el aleteo tiene que ser inmediato.
-    if (!this.buttons.pointerDown(point, cssPixelsPerUnit)) this.#flap();
+    const isOnButton = this.buttons.pointerDown(point, cssPixelsPerUnit);
+    if (!isOnButton && !this.developer) this.world.flap();
   }
 
   keyDown(action) {
     if (action === 'cancel') this.pause();
-    else if (action === 'confirm' || action === 'up') this.#flap();
+    else if (this.developer) super.keyDown(action);
+    else if (action === 'confirm' || action === 'up') this.world.flap();
   }
 
   update(dt) {
@@ -102,17 +127,21 @@ export class PlayScene extends Scene {
 
     this.drawOnGround(graphics, () => this.gapHint.draw(graphics, this.#rightEdge));
     // En pausa se ocultan las instrucciones para que no se mezclen con su menú.
-    const showsTutorial = this.tutorialAlpha > 0 && game.scenes.current === this;
+    const showsTutorial = this.tutorialAlpha > 0 && game.scenes.current === this && !this.developer;
     if (showsTutorial) graphics.faded(this.tutorialAlpha, () => this.#drawTutorial(graphics));
     if (this.flash > 0) {
       graphics.faded(this.flash, () => graphics.rect(COLORS.WHITE, 0, 0, view.width, view.height));
     }
-    if (world.state !== 'ready') drawCoins(graphics, game.fonts.score, game.save.coins, view);
+    if (world.state !== 'ready') drawCoins(graphics, game.fonts.score, game.save.coins + this.testCoins, view);
     if (this.isFinished) return;
 
     drawScore(graphics, game.fonts.score, world.score, view);
     drawPowerUps(graphics, world.powerUps, view);
-    if (world.state === 'ready' || world.state === 'playing') this.drawButtons(graphics);
+    if (world.state !== 'ready' && world.state !== 'playing') return;
+    this.drawButtons(graphics);
+    if (this.developer) {
+      drawDeveloperLabels(graphics, game.fonts.text, game.texts, getDeveloperPanelPosition(view));
+    }
   }
 
   /** Borde derecho de la pantalla en coordenadas del diseño. */
@@ -121,18 +150,26 @@ export class PlayScene extends Scene {
     return width - left;
   }
 
-  #flap() {
-    const { state } = this.world;
-    if (state !== 'ready' && state !== 'playing') return;
-    if (this.world.flap()) this.game.audio.play('flap');
+  /** Pasa el mando a la máquina o se lo devuelve al jugador, según los ajustes. */
+  #syncDeveloperMode() {
+    const isOn = this.game.settings.developer;
+    if (isOn && !this.developer) {
+      this.developer = new DeveloperControls(this.world);
+      this.isTest = true;
+    } else if (!isOn && this.developer) {
+      this.developer.release();
+      this.developer = null;
+    }
   }
 
   #createEvents() {
     const { audio, save } = this.game;
     return {
+      onFlap: () => audio.play('flap'),
       onScore: (score) => audio.play('score', score),
       onCoin: () => {
-        save.addCoin();
+        if (this.isTest) this.testCoins += 1;
+        else save.addCoin();
         audio.play('coin');
       },
       onPowerUp: () => audio.play('powerUp'),
@@ -159,7 +196,7 @@ export class PlayScene extends Scene {
     this.landedTime += dt;
     if (this.isFinished || this.landedTime < GAME_OVER_DELAY) return;
     this.isFinished = true;
-    this.game.scenes.push(new GameOverScene(this.game, this.world.score));
+    this.game.scenes.push(new GameOverScene(this.game, this.world.score, { isTest: this.isTest }));
   }
 
   #drawTutorial(graphics) {

@@ -1,4 +1,4 @@
-import { WEATHER, WIND } from '../../config.js';
+import { DEVELOPER, WEATHER, WIND } from '../../config.js';
 import { WEATHER_LEVELS, WEATHER_TYPES } from '../../data/weather-types.js';
 import { approach, randomBetween } from '../../core/math.js';
 
@@ -12,28 +12,53 @@ export class Forecast {
     this.targetWind = 0;
     this.type = 'clear';
     this.timeLeft = WEATHER.FIRST_DURATION;
+    /** Clima y viento fijados a mano en el modo desarrollador, o null si se eligen solos. */
+    this.fixedType = null;
+    this.fixedWind = null;
+    /** Segundos que tarda un clima en convertirse en otro. */
+    this.transition = WEATHER.TRANSITION;
   }
 
   update(dt) {
     this.timeLeft -= dt;
-    if (this.timeLeft <= 0) this.change(chooseNext(this.type));
+    if (this.timeLeft <= 0 && this.fixedType === null) this.change(chooseNext(this.type));
 
     const target = WEATHER_TYPES[this.type].levels;
     for (const name of WEATHER_LEVELS) {
-      this.levels[name] = approach(this.levels[name], target[name] ?? 0, dt / WEATHER.TRANSITION);
+      this.levels[name] = approach(this.levels[name], target[name] ?? 0, dt / this.transition);
     }
-    this.wind = approach(this.wind, this.targetWind, dt / WEATHER.TRANSITION);
+    this.wind = approach(this.wind, this.targetWind, dt / this.transition);
   }
 
   /** Viento que hará dentro de unos segundos si no cambia el clima. */
   getWindIn(seconds) {
-    return approach(this.wind, this.targetWind, seconds / WEATHER.TRANSITION);
+    return approach(this.wind, this.targetWind, seconds / this.transition);
   }
 
   change(type) {
     this.type = type;
-    this.targetWind = chooseWind(type);
+    this.targetWind = this.fixedWind ?? chooseWind(type);
     this.timeLeft = randomBetween(WEATHER.MIN_DURATION, WEATHER.MAX_DURATION);
+  }
+
+  /** Pone un clima y lo mantiene; con null, los siguientes vuelven a elegirse solos. */
+  fixType(type) {
+    this.fixedType = type;
+    this.#updateTransition();
+    if (type !== null) this.change(type);
+  }
+
+  /** Mantiene un viento, haga el clima que haga; con null, el clima actual vuelve a elegir el suyo. */
+  fixWind(wind) {
+    this.fixedWind = wind;
+    this.#updateTransition();
+    this.targetWind = wind ?? chooseWind(this.type);
+  }
+
+  /** Los cambios hechos a mano son más rápidos. */
+  #updateTransition() {
+    const isFixed = this.fixedType !== null || this.fixedWind !== null;
+    this.transition = isFixed ? DEVELOPER.WEATHER_TRANSITION : WEATHER.TRANSITION;
   }
 }
 

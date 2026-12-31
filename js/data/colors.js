@@ -7,6 +7,7 @@ export const COLORS = Object.freeze({
   OUTLINE: '#543847',
   HIGHLIGHT: '#e86100',
   BUTTON_SHADOW: '#bf4e01',
+  BUTTON_OUTLINE: '#553000',
   WHITE: '#ffffff',
   VEIL: 'rgba(8, 0, 8, 0.5)',
 });

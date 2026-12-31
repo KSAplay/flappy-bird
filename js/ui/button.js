@@ -34,11 +34,12 @@ export class Button extends HitArea {
     const y = this.y + this.h - sprite.h - lift;
     graphics.sprite(sprite, this.x, y);
 
-    if (this.label) this.drawLabel(graphics, font, y, state);
+    this.drawContent(graphics, font, y, state);
   }
 
-  /** `y` es la parte de arriba del sprite. */
-  drawLabel(graphics, font, y) {
+  /** Lo que va encima del sprite; `y` es su parte de arriba. */
+  drawContent(graphics, font, y) {
+    if (!this.label) return;
     font.draw(graphics, this.label, this.x + this.w / 2, y + TEXT_OFFSET_Y, {
       color: COLORS.WHITE,
       shadow: COLORS.BUTTON_SHADOW,
@@ -53,7 +54,7 @@ export class StarButton extends Button {
     super({ ...options, states: STAR_BUTTON });
   }
 
-  drawLabel(graphics, font, y, state) {
+  drawContent(graphics, font, y, state) {
     font.draw(graphics, this.label, this.x + STAR_TEXT_CENTER, y + STAR_TEXT_OFFSET_Y[state], {
       color: COLORS.OUTLINE,
       align: 'center',

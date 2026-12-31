@@ -19,7 +19,7 @@ const PROTECTED_ALPHA = 0.45;
 
 /**
  * Una partida: reúne pájaro, tuberías, objetos y power-ups, y avisa de lo que ocurre con `events`:
- * onScore(puntos), onCoin, onPowerUp(tipo), onPowerUpEnd, onShieldBreak, onSmash,
+ * onFlap, onScore(puntos), onCoin, onPowerUp(tipo), onPowerUpEnd, onShieldBreak, onSmash,
  * onHit('pipe' | 'ground') y onLand.
  *
  * Trabaja en coordenadas del diseño, donde la columna central va de 0 a 144 y el suelo
@@ -44,6 +44,8 @@ export class World {
       planNext: (number, x) => this.#planPipe(number, x),
       onSpawn: (pair, previous) => this.#onPipeSpawn(pair, previous),
     });
+    /** Máquina que juega en el modo desarrollador, o null si juega una persona. */
+    this.autopilot = null;
     this.score = 0;
     /** Velocidad sin contar el viento; sigue a la que toca por puntuación. */
     this.pace = DIFFICULTY.START_SPEED;
@@ -56,19 +58,19 @@ export class World {
     return this.state === 'ready' || this.state === 'playing' ? this.pace * this.weather.speedFactor : 0;
   }
 
-  /** Aletea y devuelve si lo ha hecho: planeando, el pájaro vuela solo. */
+  /** Aletea, salvo planeando: entonces el pájaro vuela solo. */
   flap() {
     if (this.state === 'ready') this.state = 'playing';
-    if (this.state !== 'playing' || this.powerUps.has('glide')) return false;
+    if (this.state !== 'playing' || this.powerUps.has('glide')) return;
     this.bird.flap();
     this.bird.coating.shake(this.bird, this.weather, this.particles);
-    return true;
+    this.events.onFlap();
   }
 
   update(dt, view) {
     const edges = getVisibleEdges(view);
     this.difficulty.setVisibleDistance(edges.right - BIRD.START_X);
-    if (this.state === 'ready') this.bird.hover(dt);
+    if (this.state === 'ready') this.#wait(dt);
     if (this.state === 'playing') this.#play(dt, edges);
     else if (this.state === 'falling') this.#fall(dt, edges);
     this.sparkles.update(dt, this.speed * dt);
@@ -111,9 +113,15 @@ export class World {
     if (previous) this.background.offerSpace(previous.x + PIPES.WIDTH, pair.x);
   }
 
+  #wait(dt) {
+    this.bird.hover(dt);
+    if (this.autopilot?.wantsToStart(dt)) this.flap();
+  }
+
   #play(dt, edges) {
-    const { bird, pipes, powerUps } = this;
-    this.pace = approach(this.pace, this.difficulty.getSpeed(this.score), DIFFICULTY.ACCELERATION * dt);
+    const { bird, pipes, powerUps, difficulty } = this;
+    this.pace = approach(this.pace, difficulty.getSpeed(this.score), difficulty.acceleration * dt);
+    if (this.autopilot?.wantsToFlap(dt, this)) this.flap();
     this.#moveBird(dt, edges);
 
     const passed = pipes.update(dt, this.speed, bird.x, edges);
@@ -137,6 +145,7 @@ export class World {
     bird.resize(dt, powerUps.has('giant') ? POWER_UPS.GIANT_SIZE : 1);
     if (bird.isGliding) bird.glide(dt, this.pipes.getPathY(bird.x));
     else bird.fall(dt, edges.top + bird.radius, getFloor(bird));
+    this.autopilot?.correct(dt, this);
     bird.blow(dt, this.weather.wind);
   }
 
@@ -170,7 +179,7 @@ export class World {
 
   /** Indica si el pájaro aguanta un choque. El escudo solo se gasta cuando no hay otra protección. */
   #isProtected() {
-    if (this.powerUps.isInvulnerable) return true;
+    if (this.powerUps.isInvulnerable || this.autopilot?.isSafe) return true;
     if (!this.powerUps.useShield()) return false;
     this.sparkles.add('white', this.bird.x, this.bird.y);
     this.events.onShieldBreak();

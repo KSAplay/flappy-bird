@@ -171,6 +171,7 @@ function readSettings(stored) {
     music: stored?.music !== false,
     effects: stored?.effects !== false,
     vibration: stored?.vibration !== false,
+    developer: stored?.developer === true,
     language: LANGUAGES.includes(stored?.language) ? stored.language : browserLanguage,
   };
 }

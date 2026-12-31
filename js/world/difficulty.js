@@ -1,5 +1,5 @@
-import { DIFFICULTY } from '../config.js';
-import { clamp } from '../core/math.js';
+import { DEVELOPER, DIFFICULTY } from '../config.js';
+import { clamp, lerp } from '../core/math.js';
 
 /**
  * Velocidad y separación de las tuberías según avanza la partida. El máximo depende de cuánto
@@ -8,11 +8,26 @@ import { clamp } from '../core/math.js';
 export class Difficulty {
   /** Parte de la mejora de pantalla ancha que se aplica, de 0 (móvil) a 1 (ordenador). */
   #wideness = 0;
+  /** Avance hacia el máximo fijado a mano, de 0 a 1, o null si depende de la puntuación. */
+  #fixedProgress = null;
+  /** Cuánto cambia la velocidad por segundo hasta llegar a la que toca. */
+  acceleration = DIFFICULTY.ACCELERATION;
 
   /** `distance` son los píxeles visibles por delante del pájaro. */
   setVisibleDistance(distance) {
     const { NARROW, WIDE } = DIFFICULTY;
     this.#wideness = clamp((distance - NARROW.VISIBLE) / (WIDE.VISIBLE - NARROW.VISIBLE), 0, 1);
+  }
+
+  /**
+   * Fija la velocidad, en tanto por ciento de la inicial, y la separación que le corresponde.
+   * Con null vuelven a depender de la puntuación.
+   */
+  fixSpeed(percent) {
+    const { START_SPEED, WIDE } = DIFFICULTY;
+    const speed = (START_SPEED * percent) / 100;
+    this.#fixedProgress = percent === null ? null : (speed - START_SPEED) / (WIDE.MAX_SPEED - START_SPEED);
+    this.acceleration = DEVELOPER.ACCELERATION;
   }
 
   /** Velocidad que corresponde a una puntuación, sin contar el viento. */
@@ -31,6 +46,7 @@ export class Difficulty {
   /** Crece deprisa al principio y se suaviza al acercarse al máximo. */
   #grow(start, maxName, points) {
     const { NARROW, WIDE, MAX_AT_SCORE, EASING } = DIFFICULTY;
+    if (this.#fixedProgress !== null) return lerp(start, WIDE[maxName], this.#fixedProgress);
     const max = NARROW[maxName] + (WIDE[maxName] - NARROW[maxName]) * this.#wideness;
     const progress = 1 - (1 - clamp(points / MAX_AT_SCORE, 0, 1)) ** EASING;
     return start + (max - start) * progress;

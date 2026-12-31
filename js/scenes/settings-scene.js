@@ -66,6 +66,7 @@ export class SettingsScene extends Scene {
         createButton: (placement) =>
           new Button({ ...placement, label: texts.languageName, onPress: () => this.#changeLanguage() }),
       },
+      this.#createSettingRow(texts.developerMode, 'developer'),
     ];
   }
 

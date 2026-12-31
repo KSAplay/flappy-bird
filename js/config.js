@@ -177,6 +177,41 @@ export const WIND = Object.freeze({
   HINT_LEAD_TIME: 1.1,
 });
 
+/** Modo desarrollador: lo que se puede fijar desde su panel durante una partida. */
+export const DEVELOPER = Object.freeze({
+  /** Vientos, del más fuerte en contra al más fuerte a favor. `icon` es su nombre en DEVELOPER_ICONS. */
+  WINDS: Object.freeze([
+    { icon: 'headStrong', level: -1 },
+    { icon: 'headNormal', level: -WIND.NORMAL_LEVEL },
+    { icon: 'calm', level: 0 },
+    { icon: 'tailNormal', level: WIND.NORMAL_LEVEL },
+    { icon: 'tailStrong', level: 1 },
+  ]),
+  /** Velocidades, en tanto por ciento de la inicial y sin contar el viento. */
+  SPEEDS: Object.freeze([100, 150, 200, 250, 350]),
+  /** Los cambios hechos a mano son más rápidos: aceleración y segundos entre un clima y otro. */
+  ACCELERATION: 90,
+  WEATHER_TRANSITION: 1.5,
+});
+
+/** Máquina que juega en el modo desarrollador. */
+export const AUTOPILOT = Object.freeze({
+  /** Segundos en «Prepárate» antes de empezar. */
+  START_DELAY: 0.6,
+  /** Segundos de antelación con los que mira el camino. */
+  LOOKAHEAD: 0.12,
+  /** Aletea al bajar esta distancia del camino: la mitad de lo que sube un aleteo. */
+  FLAP_OFFSET: 10,
+  /** No aletea mientras sube más deprisa que esto (en negativo, hacia arriba). */
+  MIN_FALL_SPEED: -40,
+  /** Velocidad con la que se corrige la altura cuando el vuelo no basta. */
+  CORRECTION_SPEED: 420,
+  /** Al jugar mal: desvío inicial en píxeles, lo que crece por segundo y cada cuánto cambia. */
+  START_ERROR: 40,
+  ERROR_GROWTH: 12,
+  ERROR_TIME: 0.7,
+});
+
 export const RANKING = Object.freeze({
   SIZE: 10,
   NAME_MAX_LENGTH: 10,

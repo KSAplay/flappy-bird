@@ -32,15 +32,17 @@ const SPARKLE_INTERVAL = 0.55;
 export class GameOverScene extends Scene {
   isOpaque = false;
 
-  constructor(game, score) {
+  /** Con `isTest`, la puntuación no cuenta: ni récord ni clasificación. */
+  constructor(game, score, { isTest }) {
     super(game);
     const { save } = game;
     this.score = score;
     this.previousBest = save.best;
-    this.isRecord = score > save.best;
+    this.isRecord = !isTest && score > save.best;
     this.medal = MEDALS.findLast(({ minScore }) => score >= minScore);
     // Se guarda ya con el último nombre usado, por si el jugador cierra antes de escribirlo.
-    this.rankingEntry = save.isRankingScore(score) ? save.addToRanking(save.playerName, score) : null;
+    const isRanked = !isTest && save.isRankingScore(score);
+    this.rankingEntry = isRanked ? save.addToRanking(save.playerName, score) : null;
 
     this.sparkles = new Sparkles();
     this.time = 0;
@@ -131,7 +133,7 @@ export class GameOverScene extends Scene {
     const label = { color: COLORS.LABEL, shadow: COLORS.SAND_LIGHT, align: 'center' };
     const isRevealed = this.time >= COUNT_END;
     const counted = clamp((this.time - PANEL_END) / (COUNT_END - PANEL_END), 0, 1);
-    const best = isRevealed ? Math.max(this.previousBest, this.score) : this.previousBest;
+    const best = isRevealed && this.isRecord ? this.score : this.previousBest;
 
     graphics.sprite(SPRITES.panelScore, PANEL.x, PANEL.y);
     fonts.text.draw(graphics, texts.score, SCORE_X, LABEL_Y, label);

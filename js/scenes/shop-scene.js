@@ -21,10 +21,10 @@ const GRIDS = Object.freeze({
   birds: { Cell: BirdCell, x: 22, y: 97, w: 32, h: 30, stepX: 34, stepY: 33, columns: 3 },
   pipes: { Cell: PipeCell, x: 22, y: 97, w: 49, h: 46, stepX: 51, stepY: 49, columns: 2 },
 });
-const DECOR_GRID = Object.freeze({ Cell: DecorCell, x: 22, y: 107, w: 32, h: 43, stepX: 34, stepY: 45, columns: 3 });
+const DECOR_GRID = Object.freeze({ Cell: DecorCell, x: 22, y: 97, w: 32, h: 43, stepX: 34, stepY: 45, columns: 3 });
 
-/** Cabecera con el nombre de la categoría y una flecha a cada lado. */
-const HEADER = Object.freeze({ textY: 98, arrowY: 96, arrowWidth: 16, arrowHeight: 9 });
+/** Selector de colección, debajo de la rejilla: su nombre y una flecha a cada lado. */
+const SELECTOR = Object.freeze({ textY: 190, arrowY: 188, arrowWidth: 16, arrowHeight: 9 });
 
 /** Tiempo y amplitud con que tiemblan las monedas cuando no alcanzan. */
 const SHAKE_TIME = 0.35;
@@ -77,7 +77,7 @@ export class ShopScene extends Scene {
       drawPanel(graphics, PANEL.x, PANEL.y, PANEL.w, PANEL.h);
       if (!this.#hasPages()) return;
       const style = { color: COLORS.OUTLINE, align: 'center' };
-      fonts.text.draw(graphics, texts.collections[this.collection], PANEL.x + PANEL.w / 2, HEADER.textY, style);
+      fonts.text.draw(graphics, texts.collections[this.collection], PANEL.x + PANEL.w / 2, SELECTOR.textY, style);
     });
     this.drawButtons(graphics);
     drawCoins(graphics, fonts.score, save.coins, view, this.#getShake());
@@ -109,7 +109,7 @@ export class ShopScene extends Scene {
 
   #createArrows() {
     if (!this.#hasPages()) return [];
-    const { arrowY, arrowWidth: w, arrowHeight: h } = HEADER;
+    const { arrowY, arrowWidth: w, arrowHeight: h } = SELECTOR;
     const createArrow = (direction, x) =>
       new ArrowButton({ ...this.atMiddle(x, arrowY), w, h, direction, onPress: () => this.#turnPage(direction) });
     const grid = DECOR_GRID;

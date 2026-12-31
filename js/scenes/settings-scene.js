@@ -1,4 +1,4 @@
-import { canUseFullscreen, isFullscreen, toggleFullscreen } from '../core/fullscreen.js';
+import { canUseFullscreen, isFullscreen, toggleFullscreen } from '../core/screen-mode.js';
 import { COLORS } from '../data/colors.js';
 import { LANGUAGES } from '../data/texts.js';
 import { Button, chooseTextButton, ToggleButton } from '../ui/button.js';

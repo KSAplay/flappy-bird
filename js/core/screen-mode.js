@@ -1,4 +1,9 @@
-/** Pantalla completa. No se guarda como los demás ajustes: el navegador solo deja activarla al pulsar algo. */
+/**
+ * Pantalla completa. No se guarda como los demás ajustes: el navegador solo deja activarla al pulsar algo.
+ *
+ * Este archivo no se puede llamar «fullscreen.js»: los bloqueadores de anuncios impiden cargar
+ * cualquiera con ese nombre en github.io, y sin él no arranca el juego.
+ */
 
 /** En iPhone, por ejemplo, las páginas no pueden ponerse a pantalla completa. */
 export const canUseFullscreen = Boolean(document.fullscreenEnabled);

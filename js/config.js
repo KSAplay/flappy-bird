@@ -90,13 +90,13 @@ export const COLLECTIBLES = Object.freeze({
   COIN_FRAME_TIME: 0.09,
 });
 
-/** Power-ups: poco frecuentes y siempre en el centro de un hueco. Se pueden llevar varios a la vez. */
+/** Power-ups: siempre en el centro de un hueco. Se pueden llevar varios a la vez. */
 export const POWER_UPS = Object.freeze({
-  /** Tuberías entre uno y el siguiente, como mínimo y como máximo: uno cada 16 de media. */
-  PIPES_BETWEEN: [10, 22],
+  /** Tuberías entre uno y el siguiente, como mínimo y como máximo: uno cada 7 u 8 de media. */
+  PIPES_BETWEEN: [5, 10],
   RADIUS: 7,
   /** Segundos que dura cada uno. El escudo termina antes si se usa en un choque. */
-  DURATIONS: Object.freeze({ shield: 20, giant: 8, glide: 8, magnet: 12, turbo: 10, double: 15 }),
+  DURATIONS: Object.freeze({ shield: 20, giant: 8, glide: 8, magnet: 12, turbo: 18, double: 15 }),
   /** Segundos de protección al terminar, y antelación con la que se avisa del final. */
   GRACE_TIME: 1,
   WARNING_TIME: 1.2,

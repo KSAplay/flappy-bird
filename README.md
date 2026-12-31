@@ -4,7 +4,7 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
 
 **[Jugar en el navegador](https://ksaplay.github.io/flappy-bird/)**
 
-![Partida de día en un ordenador](docs/capturas/pc-dia.png)
+![Cuatro momentos del juego en franjas, con el título encima: de día entre cerezos, al atardecer en la playa, de noche con linterna y farola, y en una ventisca entre pinos](docs/capturas/portada.png)
 
 ## Capturas
 

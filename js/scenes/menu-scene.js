@@ -12,6 +12,7 @@ const BIRD_POSITION = { x: 72.5, y: 73 };
 export class MenuScene extends Scene {
   enter() {
     super.enter();
+    this.game.audio.playGameMusic();
     this.bird = new Bird(this.game.save.birds.selected, BIRD_POSITION.x, BIRD_POSITION.y);
   }
 

@@ -46,6 +46,11 @@ export class GameOverScene extends Scene {
     this.sparkleTimer = 0;
   }
 
+  enter() {
+    super.enter();
+    this.game.audio.playGameOverMusic();
+  }
+
   createButtons() {
     if (this.time < BUTTONS_START) return [];
     const { game } = this;

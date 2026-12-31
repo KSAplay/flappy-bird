@@ -1,3 +1,4 @@
+import { GAME_OVER_SONG, GAME_SONGS } from '../data/songs.js';
 import { Ambience } from './ambience.js';
 import { EFFECTS } from './effects.js';
 import { Music } from './music.js';
@@ -14,6 +15,10 @@ export class AudioManager {
   constructor(settings) {
     this.settings = settings;
     this.context = null;
+    /** Posición en GAME_SONGS. Empieza al azar para no repetir siempre la misma. */
+    this.songIndex = Math.floor(Math.random() * GAME_SONGS.length);
+    /** Canción que toca ahora, o null si hay silencio. */
+    this.song = null;
     for (const type of UNLOCK_EVENTS) window.addEventListener(type, this.#unlock);
     document.addEventListener('visibilitychange', this.#onVisibilityChange);
   }
@@ -21,6 +26,21 @@ export class AudioManager {
   play(name) {
     if (!this.settings.effects || this.context?.state !== 'running') return;
     EFFECTS[name](this.context, this.effectsGain, this.context.currentTime);
+  }
+
+  /** Música del menú y de la partida. Si ya suena sigue igual; tras una derrota, pasa a la siguiente. */
+  playGameMusic() {
+    if (GAME_SONGS.includes(this.song)) return;
+    this.songIndex = (this.songIndex + 1) % GAME_SONGS.length;
+    this.#changeSong(GAME_SONGS[this.songIndex]);
+  }
+
+  playGameOverMusic() {
+    this.#changeSong(GAME_OVER_SONG);
+  }
+
+  stopMusic() {
+    this.#changeSong(null);
   }
 
   vibrate(milliseconds) {
@@ -34,6 +54,11 @@ export class AudioManager {
     const volume = this.settings.music ? MUSIC_VOLUME : 0;
     this.musicGain.gain.setTargetAtTime(volume, this.context.currentTime, MUSIC_FADE);
     if (this.settings.music) this.music.update();
+  }
+
+  #changeSong(song) {
+    this.song = song;
+    this.music?.play(song);
   }
 
   /** Los navegadores solo permiten sonido después de que el jugador interactúe. */
@@ -59,6 +84,7 @@ export class AudioManager {
     this.musicGain.gain.value = 0;
     this.musicGain.connect(limiter);
     this.music = new Music(this.context, this.musicGain);
+    this.music.play(this.song);
   }
 
   #onVisibilityChange = () => {

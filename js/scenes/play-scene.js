@@ -45,6 +45,11 @@ export class PlayScene extends Scene {
     this.isFinished = false;
   }
 
+  enter() {
+    super.enter();
+    this.game.audio.playGameMusic();
+  }
+
   createButtons() {
     const { view } = this.game;
     return [createIconButton('pause', { x: 8, y: view.safeTop + 8 }, () => this.pause())];
@@ -117,6 +122,7 @@ export class PlayScene extends Scene {
       },
       onInk: () => audio.play('ink'),
       onHit: (target) => {
+        audio.stopMusic();
         audio.play('hit');
         audio.vibrate(80);
         if (!this.game.reducedMotion.matches) this.flash = 1;

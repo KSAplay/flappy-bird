@@ -6,8 +6,8 @@ import { Difficulty } from './difficulty.js';
 import { Particles } from './particles.js';
 import { scatterPipe } from './pipe-debris.js';
 import { PipeField } from './pipe-field.js';
-import { isBlinkedOff, PowerUpEffects } from './power-up-effects.js';
-import { PowerUps } from './power-ups.js';
+import { PowerUpEffects } from './power-up-effects.js';
+import { isBlinkedOff, PowerUps } from './power-ups.js';
 import { drawBirdShadow } from './shadows.js';
 import { Sparkles } from './sparkles.js';
 import { PipeWater } from './weather/pipe-water.js';
@@ -19,7 +19,7 @@ const PROTECTED_ALPHA = 0.45;
 
 /**
  * Una partida: reúne pájaro, tuberías, objetos y power-ups, y avisa de lo que ocurre con `events`:
- * onScore, onCoin, onPowerUp(tipo), onPowerUpEnd, onShieldBreak, onSmash,
+ * onScore(puntos), onCoin, onPowerUp(tipo), onPowerUpEnd, onShieldBreak, onSmash,
  * onHit('pipe' | 'ground') y onLand.
  *
  * Trabaja en coordenadas del diseño, donde la columna central va de 0 a 144 y el suelo
@@ -59,7 +59,7 @@ export class World {
   /** Aletea y devuelve si lo ha hecho: planeando, el pájaro vuela solo. */
   flap() {
     if (this.state === 'ready') this.state = 'playing';
-    if (this.state !== 'playing' || this.powerUps.active === 'glide') return false;
+    if (this.state !== 'playing' || this.powerUps.has('glide')) return false;
     this.bird.flap();
     this.bird.coating.shake(this.bird, this.weather, this.particles);
     return true;
@@ -107,23 +107,22 @@ export class World {
   }
 
   #onPipeSpawn(pair, previous) {
-    this.collectibles.onPipeSpawn(pair, previous, this.powerUps.active !== null);
+    this.collectibles.onPipeSpawn(pair, previous);
     if (previous) this.background.offerSpace(previous.x + PIPES.WIDTH, pair.x);
   }
 
   #play(dt, edges) {
     const { bird, pipes, powerUps } = this;
     this.pace = approach(this.pace, this.difficulty.getSpeed(this.score), DIFFICULTY.ACCELERATION * dt);
-    const distance = this.speed * dt;
     this.#moveBird(dt, edges);
 
     const passed = pipes.update(dt, this.speed, bird.x, edges);
     for (let i = 0; i < passed; i++) {
       this.score += 1;
-      this.events.onScore();
+      this.events.onScore(this.score);
     }
-    const magnet = { leftEdge: edges.left, hasMagnet: powerUps.active === 'magnet' };
-    for (const item of this.collectibles.update(dt, distance, bird, magnet)) this.#collect(item);
+    const surroundings = { bird, leftEdge: edges.left, hasMagnet: powerUps.has('magnet') };
+    for (const item of this.collectibles.update(dt, this.speed, surroundings)) this.#collect(item);
 
     const hit = pipes.findHit(bird.x, bird.y, bird.radius);
     if (powerUps.update(dt, hit !== null)) this.events.onPowerUpEnd();
@@ -134,54 +133,52 @@ export class World {
 
   #moveBird(dt, edges) {
     const { bird, powerUps } = this;
-    bird.isGliding = powerUps.active === 'glide';
-    bird.resize(dt, powerUps.active === 'giant' ? POWER_UPS.GIANT_SIZE : 1);
+    bird.isGliding = powerUps.has('glide');
+    bird.resize(dt, powerUps.has('giant') ? POWER_UPS.GIANT_SIZE : 1);
     if (bird.isGliding) bird.glide(dt, this.pipes.getPathY(bird.x));
     else bird.fall(dt, edges.top + bird.radius, getFloor(bird));
     bird.blow(dt, this.weather.wind);
   }
 
   #touchGround() {
-    const { bird, powerUps } = this;
-    if (powerUps.active === 'shield') this.#breakShield();
-    // Protegido, rebota en vez de perder.
-    if (powerUps.isInvulnerable) {
-      bird.flap();
+    if (this.#isProtected()) {
+      // Rebota en vez de perder.
+      this.bird.flap();
       return;
     }
     this.state = 'landed';
-    this.#dropPowerUp();
+    this.#dropPowerUps();
     this.events.onHit('ground');
     this.events.onLand();
   }
 
   #touchPipe(hit, edges) {
     const { bird, powerUps } = this;
-    if (powerUps.active === 'giant') {
+    if (powerUps.has('giant')) {
       hit.pair.broken[hit.part] = true;
       const { pipeColor } = this;
       scatterPipe(this.particles, this.background.lighting, hit, { pipeColor, topEdge: edges.top });
       this.events.onSmash();
       return;
     }
-    if (powerUps.active === 'shield') this.#breakShield();
-    if (powerUps.isInvulnerable) return;
+    if (this.#isProtected()) return;
     this.state = 'falling';
-    this.#dropPowerUp();
+    this.#dropPowerUps();
     bird.speed = Math.max(bird.speed, 0);
     this.events.onHit('pipe');
   }
 
-  #breakShield() {
-    this.powerUps.end();
+  /** Indica si el pájaro aguanta un choque. El escudo solo se gasta cuando no hay otra protección. */
+  #isProtected() {
+    if (this.powerUps.isInvulnerable) return true;
+    if (!this.powerUps.useShield()) return false;
     this.sparkles.add('white', this.bird.x, this.bird.y);
     this.events.onShieldBreak();
+    return true;
   }
 
-  /** Al perder se queda sin power-up ni protección. */
-  #dropPowerUp() {
-    this.powerUps.active = null;
-    this.powerUps.grace = 0;
+  #dropPowerUps() {
+    this.powerUps.clear();
     this.bird.isGliding = false;
   }
 
@@ -194,7 +191,7 @@ export class World {
 
   #drawBird(graphics) {
     const { bird, powerUps, powerUpEffects } = this;
-    const isFaded = powerUps.grace > 0 && isBlinkedOff(powerUps.grace);
+    const isFaded = powerUps.isInGrace && isBlinkedOff(powerUps.grace);
     graphics.faded(isFaded ? PROTECTED_ALPHA : 1, () => bird.draw(graphics));
     powerUpEffects.draw(graphics, powerUps, bird);
   }

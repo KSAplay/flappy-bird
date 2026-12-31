@@ -2,7 +2,7 @@ import { ARROW_TAGS, SPRITES } from '../data/sprites.js';
 import { COLORS } from '../data/colors.js';
 import { createIconButton } from '../ui/button.js';
 import { GapHint } from '../ui/gap-hint.js';
-import { drawCoins, drawPowerUp, drawScore } from '../ui/hud.js';
+import { drawCoins, drawPowerUps, drawScore } from '../ui/hud.js';
 import { drawTitle } from '../ui/title.js';
 import { World } from '../world/world.js';
 import { GameOverScene } from './game-over-scene.js';
@@ -111,7 +111,7 @@ export class PlayScene extends Scene {
     if (this.isFinished) return;
 
     drawScore(graphics, game.fonts.score, world.score, view);
-    drawPowerUp(graphics, world.powerUps, view);
+    drawPowerUps(graphics, world.powerUps, view);
     if (world.state === 'ready' || world.state === 'playing') this.drawButtons(graphics);
   }
 
@@ -130,7 +130,7 @@ export class PlayScene extends Scene {
   #createEvents() {
     const { audio, save } = this.game;
     return {
-      onScore: () => audio.play('score'),
+      onScore: (score) => audio.play('score', score),
       onCoin: () => {
         save.addCoin();
         audio.play('coin');

@@ -70,6 +70,9 @@ export const DIFFICULTY = Object.freeze({
 export const COLLECTIBLES = Object.freeze({
   /** Tuberías entre un grupo de monedas y el siguiente, como mínimo y como máximo. */
   PIPES_PER_GROUP: [4, 9],
+  /** Igual, pero en las tuberías que siguen a un imán: así siempre hay monedas que atraer. */
+  PIPES_PER_GROUP_WITH_MAGNET: [1, 2],
+  PIPES_WITH_MAGNET: 9,
   /** Monedas de cada grupo. Si no caben todas salen menos, y con menos del mínimo no sale. */
   GROUP_SIZE: [3, 5],
   MIN_GROUP_SIZE: 2,
@@ -82,13 +85,13 @@ export const COLLECTIBLES = Object.freeze({
   COIN_FRAME_TIME: 0.09,
 });
 
-/** Power-ups: raros, uno como mucho a la vez y siempre en el centro de un hueco. */
+/** Power-ups: poco frecuentes y siempre en el centro de un hueco. Se pueden llevar varios a la vez. */
 export const POWER_UPS = Object.freeze({
-  /** Tuberías entre uno y el siguiente, como mínimo y como máximo: uno cada 25 de media. */
-  PIPES_BETWEEN: [18, 32],
+  /** Tuberías entre uno y el siguiente, como mínimo y como máximo: uno cada 16 de media. */
+  PIPES_BETWEEN: [10, 22],
   RADIUS: 7,
-  /** Segundos que dura cada uno. El escudo no está porque dura hasta el primer choque. */
-  DURATIONS: Object.freeze({ giant: 5, glide: 5, magnet: 8 }),
+  /** Segundos que dura cada uno. El escudo termina antes si se usa en un choque. */
+  DURATIONS: Object.freeze({ shield: 20, giant: 8, glide: 8, magnet: 12 }),
   /** Segundos de protección al terminar, y antelación con la que se avisa del final. */
   GRACE_TIME: 1,
   WARNING_TIME: 1.2,
@@ -99,9 +102,13 @@ export const POWER_UPS = Object.freeze({
   GROWTH_SPEED: 5,
   /** Velocidad a la que se coloca el pájaro al planear. */
   GLIDE_SPEED: 230,
-  /** Distancia desde la que el imán atrae monedas, y velocidad con que se acercan. */
-  MAGNET_RANGE: 78,
-  MAGNET_SPEED: 210,
+  /**
+   * Distancia desde la que el imán atrae monedas y velocidad con que se acercan. A las dos se suma
+   * la velocidad de la partida: la distancia crece lo que se avanza en MAGNET_LEAD_TIME segundos.
+   */
+  MAGNET_RANGE: 70,
+  MAGNET_LEAD_TIME: 0.25,
+  MAGNET_SPEED: 180,
 });
 
 /** Sombrilla del pájaro: se abre sola con lluvia o nieve y lo protege. */

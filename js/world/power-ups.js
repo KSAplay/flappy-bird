@@ -1,54 +1,84 @@
 import { POWER_UPS } from '../config.js';
 
+/** Con estos se atraviesa o se rompe lo que se toque. Al terminar dejan un momento de protección. */
+const INVULNERABLE_TYPES = Object.freeze(['giant', 'glide']);
+
 /**
- * Power-up que lleva el pájaro. Solo hay uno activo a la vez, y al terminar deja un momento
- * de protección para que el cambio no haga perder la partida.
+ * Power-ups que lleva el pájaro. Se pueden llevar varios a la vez, cada uno con su tiempo;
+ * recoger otro igual lo reinicia.
  */
 export class PowerUps {
   constructor() {
-    /** 'shield', 'giant', 'glide', 'magnet' o null. */
-    this.active = null;
-    /** Segundos que le quedan. El escudo dura hasta que se usa. */
-    this.timeLeft = 0;
-    /** Segundos de protección después de un power-up. */
+    /** Segundos que le quedan a cada uno, en el orden en que se recogieron. */
+    this.timeLeft = new Map();
+    /** Segundos de protección, sin perder por tocar nada. */
     this.grace = 0;
+  }
+
+  /** Nombres de los que lleva: 'shield', 'giant', 'glide' o 'magnet'. */
+  get active() {
+    return this.timeLeft.keys();
+  }
+
+  has(type) {
+    return this.timeLeft.has(type);
   }
 
   /** Atraviesa o rompe lo que toque, sin perder. */
   get isInvulnerable() {
-    return this.active === 'giant' || this.active === 'glide' || this.grace > 0;
+    return this.grace > 0 || INVULNERABLE_TYPES.some((type) => this.has(type));
   }
 
-  /** Parte del tiempo que queda, de 0 a 1. */
-  get share() {
-    return this.active === 'shield' ? 1 : this.timeLeft / POWER_UPS.DURATIONS[this.active];
+  /** Está protegido solo por el margen que queda al terminar un power-up. */
+  get isInGrace() {
+    return this.grace > 0 && !INVULNERABLE_TYPES.some((type) => this.has(type));
   }
 
-  /** Está a punto de terminar. */
-  get isEnding() {
-    return this.timeLeft < POWER_UPS.WARNING_TIME;
+  /** Parte del tiempo que le queda, de 0 a 1. */
+  getShare(type) {
+    return this.timeLeft.get(type) / POWER_UPS.DURATIONS[type];
+  }
+
+  /** En los últimos momentos parpadea: indica si toca ocultarlo. */
+  isBlinkedOff(type) {
+    const seconds = this.timeLeft.get(type);
+    return seconds < POWER_UPS.WARNING_TIME && isBlinkedOff(seconds);
   }
 
   collect(type) {
-    this.active = type;
-    this.timeLeft = POWER_UPS.DURATIONS[type] ?? Infinity;
-    this.grace = 0;
+    this.timeLeft.set(type, POWER_UPS.DURATIONS[type]);
   }
 
-  /** `isTouching` indica si el pájaro está dentro de una tubería. Devuelve si se acaba el power-up. */
+  /** `isTouching` indica si el pájaro está dentro de una tubería. Devuelve si ha terminado alguno. */
   update(dt, isTouching) {
     // La protección no se retira hasta salir de la tubería que se está atravesando.
     if (this.grace > dt || !isTouching) this.grace = Math.max(0, this.grace - dt);
-    if (!this.active) return false;
-    this.timeLeft -= dt;
-    if (this.timeLeft > 0) return false;
-    this.end();
+    let hasEnded = false;
+    for (const [type, seconds] of this.timeLeft) {
+      this.timeLeft.set(type, seconds - dt);
+      if (seconds > dt) continue;
+      this.timeLeft.delete(type);
+      if (INVULNERABLE_TYPES.includes(type)) this.grace = POWER_UPS.GRACE_TIME;
+      hasEnded = true;
+    }
+    return hasEnded;
+  }
+
+  /** Gasta el escudo en un choque. Devuelve si lo llevaba. */
+  useShield() {
+    if (!this.timeLeft.delete('shield')) return false;
+    this.grace = POWER_UPS.GRACE_TIME;
     return true;
   }
 
-  end() {
-    this.active = null;
-    this.timeLeft = 0;
-    this.grace = POWER_UPS.GRACE_TIME;
+  /** Al perder se queda sin nada. */
+  clear() {
+    this.timeLeft.clear();
+    this.grace = 0;
   }
+}
+
+/** Parpadeo común a todo lo que está a punto de terminar. */
+export function isBlinkedOff(seconds) {
+  return (seconds * POWER_UPS.BLINK_RATE) % 1 < 0.45;
 }

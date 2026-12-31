@@ -23,9 +23,10 @@ export class AudioManager {
     document.addEventListener('visibilitychange', this.#onVisibilityChange);
   }
 
-  play(name) {
+  /** Algunos efectos cambian según `detail`; está explicado en cada uno. */
+  play(name, detail) {
     if (!this.settings.effects || this.context?.state !== 'running') return;
-    EFFECTS[name](this.context, this.effectsGain, this.context.currentTime);
+    EFFECTS[name](this.context, this.effectsGain, this.context.currentTime, detail);
   }
 
   /** Música del menú y de la partida. Si ya suena sigue igual; tras una derrota, pasa a la siguiente. */

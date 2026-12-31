@@ -36,32 +36,40 @@ export class Collectibles {
     this.pipesUntilPowerUp = randomInteger(...POWER_UPS.PIPES_BETWEEN);
     /** Última pareja que lleva un power-up: a su lado no hay monedas. */
     this.powerUpPair = null;
+    /** Tuberías que faltan para que se acaben los grupos seguidos que acompañan a un imán. */
+    this.pipesWithMagnet = 0;
+  }
+
+  /** Se llama con cada pareja de tuberías creada y con la anterior, que falta en la primera. */
+  onPipeSpawn(pair, previous) {
+    this.pipesUntilCoins -= 1;
+    this.pipesUntilPowerUp -= 1;
+    this.pipesWithMagnet -= 1;
+    if (this.pipesUntilPowerUp <= 0) this.#placePowerUp(pair);
+    if (this.pipesUntilCoins > 0 || !previous) return;
+    if (this.powerUpPair === pair || this.powerUpPair === previous) return;
+
+    const hasMagnet = this.pipesWithMagnet > 0;
+    let coins = createCoinGroup(previous, pair);
+    // Con las tuberías muy juntas no cabe un grupo: se intenta en el siguiente espacio,
+    // salvo tras un imán, que siempre tiene que encontrar monedas.
+    if (coins.length === 0 && hasMagnet) coins = createCoinTrail(previous, pair);
+    if (coins.length === 0) return;
+    this.items.push(...coins);
+    const { PIPES_PER_GROUP, PIPES_PER_GROUP_WITH_MAGNET } = COLLECTIBLES;
+    this.pipesUntilCoins = randomInteger(...(hasMagnet ? PIPES_PER_GROUP_WITH_MAGNET : PIPES_PER_GROUP));
   }
 
   /**
-   * Se llama con cada pareja de tuberías creada y con la anterior, que falta en la primera.
-   * `hasPowerUp` indica si el pájaro lleva ya un power-up.
+   * Mueve los objetos a la velocidad del suelo y devuelve los que ha recogido el pájaro.
+   * Con `hasMagnet`, las monedas van hacia él.
    */
-  onPipeSpawn(pair, previous, hasPowerUp) {
-    this.pipesUntilCoins -= 1;
-    this.pipesUntilPowerUp -= 1;
-    if (this.pipesUntilPowerUp <= 0 && !hasPowerUp) this.#placePowerUp(pair);
-    if (this.pipesUntilCoins > 0 || !previous) return;
-    if (this.powerUpPair === pair || this.powerUpPair === previous) return;
-    const coins = createCoinGroup(previous, pair);
-    // Con las tuberías muy juntas no cabe un grupo: se intenta en el siguiente espacio.
-    if (coins.length === 0) return;
-    this.items.push(...coins);
-    this.pipesUntilCoins = randomInteger(...COLLECTIBLES.PIPES_PER_GROUP);
-  }
-
-  /** Mueve los objetos y devuelve los que ha recogido el pájaro. Con `hasMagnet`, las monedas van hacia él. */
-  update(dt, distance, bird, { leftEdge, hasMagnet }) {
+  update(dt, speed, { bird, leftEdge, hasMagnet }) {
     this.time += dt;
     const collected = [];
     this.items = this.items.filter((item) => {
-      item.x -= distance;
-      if (hasMagnet && item.type === 'coin') attract(item, bird, dt);
+      item.x -= speed * dt;
+      if (hasMagnet && item.type === 'coin') attract(item, bird, dt, speed);
       const radius = item.type === 'coin' ? COLLECTIBLES.COIN_RADIUS : POWER_UPS.RADIUS;
       if (circlesTouch(bird.x, bird.y, bird.radius, item.x, item.y, radius)) {
         collected.push(item);
@@ -87,6 +95,10 @@ export class Collectibles {
     this.pipesUntilPowerUp = randomInteger(...POWER_UPS.PIPES_BETWEEN);
     const type = pickRandom(Object.keys(POWER_UP_SHEET.sprites));
     this.items.push({ type, x: pair.x + PIPES.WIDTH / 2, y: pair.center });
+    if (type !== 'magnet') return;
+    this.pipesWithMagnet = COLLECTIBLES.PIPES_WITH_MAGNET;
+    // El primer grupo va en cuanto se deja atrás el imán.
+    this.pipesUntilCoins = 2;
   }
 
   /** Con un anillo que se abre, para que se distinga de lejos. */
@@ -99,13 +111,14 @@ export class Collectibles {
   }
 }
 
-/** Acerca una moneda al pájaro si está al alcance del imán. */
-function attract(coin, bird, dt) {
+/** Acerca una moneda al pájaro si está al alcance del imán. `speed` es la velocidad de la partida. */
+function attract(coin, bird, dt, speed) {
+  const { MAGNET_RANGE, MAGNET_LEAD_TIME, MAGNET_SPEED } = POWER_UPS;
   const dx = bird.x - coin.x;
   const dy = bird.y - coin.y;
   const distance = Math.hypot(dx, dy);
-  if (distance === 0 || distance > POWER_UPS.MAGNET_RANGE) return;
-  const step = Math.min((POWER_UPS.MAGNET_SPEED * dt) / distance, 1);
+  if (distance === 0 || distance > MAGNET_RANGE + speed * MAGNET_LEAD_TIME) return;
+  const step = Math.min(((MAGNET_SPEED + speed) * dt) / distance, 1);
   coin.x += dx * step;
   coin.y += dy * step;
 }
@@ -128,5 +141,18 @@ function createCoinGroup(previous, pair) {
     const x = start + spacing * i;
     const path = lerp(previous.center, pair.center, smoothstep((x - left) / width));
     return { type: 'coin', x, y: Math.round(clamp(path + getOffset(i / (count - 1)), ...COIN_HEIGHTS)) };
+  });
+}
+
+/** Hilera de monedas que cruza el hueco de `pair`, para cuando no caben entre las tuberías. */
+function createCoinTrail(previous, pair) {
+  const step = pair.x - previous.x;
+  const count = Math.floor(step / COLLECTIBLES.COIN_SPACING.MIN);
+  const start = previous.x + PIPES.WIDTH / 2;
+  const free = step - PIPES.WIDTH;
+  return Array.from({ length: count }, (_, i) => {
+    const x = start + ((i + 0.5) * step) / count;
+    const path = lerp(previous.center, pair.center, smoothstep((x - previous.x - PIPES.WIDTH) / free));
+    return { type: 'coin', x, y: Math.round(path) };
   });
 }

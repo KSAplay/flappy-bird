@@ -41,7 +41,7 @@ export class World {
     this.powerUpEffects = new PowerUpEffects(this.particles);
     this.difficulty = new Difficulty();
     this.pipes = new PipeField(pipeColor, {
-      getSpacing: (number, x) => this.#getSpacing(number, x),
+      planNext: (number, x) => this.#planPipe(number, x),
       onSpawn: (pair, previous) => this.#onPipeSpawn(pair, previous),
     });
     this.score = 0;
@@ -95,11 +95,15 @@ export class World {
     this.weather.drawInFront(graphics);
   }
 
-  /** Separación con el viento que hará cuando el pájaro llegue a esa altura del camino. */
-  #getSpacing(number, x) {
+  /** Distancia hasta la próxima tubería y velocidad con la que se recorrerá, según el viento que hará entonces. */
+  #planPipe(number, x) {
     const seconds = (x - this.bird.x) / this.speed;
-    // Entero, para que todas las tuberías se muevan a la vez de píxel en píxel.
-    return Math.round(this.difficulty.getSpacing(number) * this.weather.getSpacingFactor(seconds));
+    const wind = this.weather.getWindEffectIn(seconds);
+    return {
+      // Entero, para que todas las tuberías se muevan a la vez de píxel en píxel.
+      spacing: Math.round(this.difficulty.getSpacing(number) * wind.spacing),
+      speed: this.difficulty.getSpeed(number) * wind.speed,
+    };
   }
 
   #onPipeSpawn(pair, previous) {
@@ -113,7 +117,7 @@ export class World {
     const distance = this.speed * dt;
     this.#moveBird(dt, edges);
 
-    const passed = pipes.update(distance, bird.x, edges.left, edges.right);
+    const passed = pipes.update(dt, this.speed, bird.x, edges);
     for (let i = 0; i < passed; i++) {
       this.score += 1;
       this.events.onScore();

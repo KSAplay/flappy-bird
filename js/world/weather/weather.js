@@ -48,9 +48,9 @@ export class Weather {
     return getWindEffect(this.wind).speed;
   }
 
-  /** Por cuánto multiplica la separación de las tuberías que se alcanzarán dentro de `seconds`. */
-  getSpacingFactor(seconds) {
-    return getWindEffect(this.forecast.getWindIn(seconds)).spacing;
+  /** Por cuánto multiplicará el viento la velocidad y la separación dentro de `seconds`: { speed, spacing }. */
+  getWindEffectIn(seconds) {
+    return getWindEffect(this.forecast.getWindIn(seconds));
   }
 
   /** Lo despejado que está el cielo, de 0 a 1: decide si se ven el sol, la luna y sus sombras. */

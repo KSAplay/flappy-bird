@@ -44,29 +44,27 @@ export const PIPES = Object.freeze({
   MIN_CENTER: 54,
   MAX_CENTER: 150,
   MAX_STEP: 70,
-  /** Espacio libre entre dos parejas con el que se permite el salto máximo; con menos, se reduce. */
-  FULL_STEP_SPACE: 47,
-  /** Distancia por delante del pájaro hasta la que siempre hay parejas creadas. */
-  LOOKAHEAD: 300,
+  /** Segundos libres entre dos parejas con los que se permite el salto máximo; con menos, se reduce. */
+  FULL_STEP_TIME: 0.78,
 });
 
 /**
- * La partida se acelera hasta los 50 puntos y las tuberías se separan a la vez, para que siempre
- * quede tiempo entre una y otra. El máximo se calcula entre NARROW y WIDE según lo que se ve
+ * La partida se acelera hasta los 30 puntos y las tuberías se separan a la vez, para que siempre
+ * quede algo más de un segundo entre una y otra. El máximo se calcula entre NARROW y WIDE según lo que se ve
  * por delante del pájaro: en un móvil las tuberías asoman mucho más tarde que en un ordenador.
  */
 export const DIFFICULTY = Object.freeze({
   /** Puntuación en la que deja de aumentar. */
-  MAX_AT_SCORE: 50,
+  MAX_AT_SCORE: 30,
   /** Mayor que 1: la velocidad sube más deprisa al principio. */
   EASING: 1.5,
   START_SPEED: 60,
   /** Distancia entre el inicio de una pareja y el de la siguiente. */
   START_SPACING: 84,
-  NARROW: Object.freeze({ VISIBLE: 100, MAX_SPEED: 96, MAX_SPACING: 124 }),
-  WIDE: Object.freeze({ VISIBLE: 300, MAX_SPEED: 144, MAX_SPACING: 180 }),
+  NARROW: Object.freeze({ VISIBLE: 100, MAX_SPEED: 150, MAX_SPACING: 172 }),
+  WIDE: Object.freeze({ VISIBLE: 300, MAX_SPEED: 210, MAX_SPACING: 240 }),
   /** Cuánto cambia la velocidad por segundo, para que cada punto no dé un tirón. */
-  ACCELERATION: 4,
+  ACCELERATION: 12,
 });
 
 export const COLLECTIBLES = Object.freeze({

@@ -1,4 +1,4 @@
-import { BIRD, DESIGN, PIPES } from '../config.js';
+import { BIRD, DESIGN, PIPES, WIND } from '../config.js';
 import { clamp, lerp, randomBetween, smoothstep } from '../core/math.js';
 import { WORLD_PIPE_SPRITES } from '../data/sprites.js';
 import { circleTouchesRect } from './collisions.js';
@@ -6,7 +6,10 @@ import { drawPipeShadow } from './shadows.js';
 
 /** El cuerpo de la tubería es un píxel más estrecho por lado que su boca. */
 const BODY_INSET = 1;
-/** Las parejas se crean un poco antes de que asomen por la derecha. */
+/**
+ * Las parejas se crean antes de que asomen por la derecha: estos píxeles y, además,
+ * lo que avanzan durante la antelación con la que se avisa de su hueco.
+ */
 const SPAWN_MARGIN = 20;
 /** Los haces de luz son más anchos que su tubería: se dibujan aunque ella no se vea. */
 const LIGHT_MARGIN = 40;
@@ -21,12 +24,13 @@ const MIN_STEP_SHARE = 0.3;
  */
 export class PipeField {
   /**
-   * `getSpacing(número, x)` da la distancia desde la pareja que está en `x` hasta la siguiente,
-   * y `onSpawn(pareja, anterior)` avisa de cada pareja creada.
+   * `planNext(número, x)` da { spacing, speed }: la distancia desde la pareja que está en `x` hasta
+   * la siguiente y la velocidad con la que se recorrerá. `onSpawn(pareja, anterior)` avisa de cada
+   * pareja creada.
    */
-  constructor(color, { getSpacing, onSpawn }) {
+  constructor(color, { planNext, onSpawn }) {
     this.sprites = WORLD_PIPE_SPRITES[color];
-    this.getSpacing = getSpacing;
+    this.planNext = planNext;
     this.onSpawn = onSpawn;
     this.pairs = [];
     /** Parejas creadas desde el principio de la partida. */
@@ -37,7 +41,8 @@ export class PipeField {
    * Avanza las tuberías, crea las que entran por la derecha y quita las que salen.
    * Devuelve cuántas parejas acaba de superar el pájaro.
    */
-  update(distance, birdX, leftEdge, rightEdge) {
+  update(dt, speed, birdX, { left: leftEdge, right: rightEdge }) {
+    const distance = speed * dt;
     let passed = 0;
     for (const pair of this.pairs) {
       pair.x -= distance;
@@ -47,21 +52,30 @@ export class PipeField {
       }
     }
     if (this.pairs.length > 0 && this.pairs[0].x + PIPES.WIDTH < leftEdge) this.pairs.shift();
-    this.fill(rightEdge);
+    this.fill(rightEdge + SPAWN_MARGIN + speed * WIND.HINT_LEAD_TIME);
     return passed;
   }
 
-  /** Crea parejas hasta pasar el borde derecho visible, o algo más allá en pantallas estrechas. */
-  fill(rightEdge) {
-    const end = Math.max(rightEdge + SPAWN_MARGIN, BIRD.START_X + PIPES.LOOKAHEAD);
+  /** Crea parejas hasta pasar de `end`. */
+  fill(end) {
     while ((this.pairs.at(-1)?.x ?? -Infinity) < end) {
       const previous = this.pairs.at(-1);
-      const x = previous ? previous.x + this.getSpacing(this.count, previous.x) : BIRD.START_X + PIPES.FIRST_DISTANCE;
-      const pair = { x, center: chooseCenter(previous, x), passed: false, broken: {} };
+      const pair = { ...this.#placeNext(previous), passed: false, broken: {} };
       this.pairs.push(pair);
       this.count += 1;
       this.onSpawn(pair, previous);
     }
+  }
+
+  /** Sitio y altura del hueco de la pareja que sigue a `previous`, que falta en la primera. */
+  #placeNext(previous) {
+    const { MIN_CENTER, MAX_CENTER, FIRST_DISTANCE } = PIPES;
+    if (!previous) {
+      return { x: BIRD.START_X + FIRST_DISTANCE, center: Math.round(randomBetween(MIN_CENTER, MAX_CENTER)) };
+    }
+    const { spacing, speed } = this.planNext(this.count, previous.x);
+    const seconds = (spacing - PIPES.WIDTH - BIRD.RADIUS * 2) / speed;
+    return { x: previous.x + spacing, center: chooseCenter(previous.center, seconds) };
   }
 
   /** Tubería que toca un círculo, como { pair, part }, donde `part` es 'top' o 'bottom'; o null. */
@@ -142,15 +156,13 @@ export class PipeField {
 }
 
 /**
- * Elige la altura del hueco de una pareja situada en `x` sin alejarse demasiado del anterior:
- * cuanto menos espacio hay entre las dos, menor es el salto.
+ * Elige la altura de un hueco sin alejarse demasiado del anterior: cuanto menos tiempo
+ * (`seconds`) hay para ir de uno a otro, menor es el salto.
  */
-function chooseCenter(previous, x) {
-  const { MIN_CENTER, MAX_CENTER, MAX_STEP, FULL_STEP_SPACE, WIDTH } = PIPES;
-  if (!previous) return Math.round(randomBetween(MIN_CENTER, MAX_CENTER));
-  const space = x - previous.x - WIDTH - BIRD.RADIUS * 2;
-  const step = MAX_STEP * clamp(space / FULL_STEP_SPACE, MIN_STEP_SHARE, 1);
-  const min = Math.max(MIN_CENTER, previous.center - step);
-  const max = Math.min(MAX_CENTER, previous.center + step);
+function chooseCenter(previousCenter, seconds) {
+  const { MIN_CENTER, MAX_CENTER, MAX_STEP, FULL_STEP_TIME } = PIPES;
+  const step = MAX_STEP * clamp(seconds / FULL_STEP_TIME, MIN_STEP_SHARE, 1);
+  const min = Math.max(MIN_CENTER, previousCenter - step);
+  const max = Math.min(MAX_CENTER, previousCenter + step);
   return Math.round(randomBetween(min, max));
 }

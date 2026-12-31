@@ -1,0 +1,10 @@
+{
+  "name": "flappy-bird",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clon de Flappy Bird en pixel art hecho con HTML, Canvas y JavaScript puro.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/dev-server.js"
+  }
+}

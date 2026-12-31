@@ -212,6 +212,11 @@ export const DEVELOPER = Object.freeze({
   ]),
   /** Velocidades, en tanto por ciento de la inicial y sin contar el viento. */
   SPEEDS: Object.freeze([100, 150, 200, 250, 350]),
+  /** Power-ups iguales que se pueden pedir a la vez, para que no quede una cola interminable. */
+  MAX_REQUESTS: 5,
+  /** Los pedidos salen por delante del pájaro, al menos a esta distancia y a estos segundos. */
+  REQUEST_DISTANCE: 45,
+  REQUEST_LEAD_TIME: 0.9,
   /** Los cambios hechos a mano son más rápidos: aceleración y segundos entre un clima y otro. */
   ACCELERATION: 90,
   WEATHER_TRANSITION: 1.5,

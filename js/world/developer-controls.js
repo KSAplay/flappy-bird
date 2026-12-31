@@ -1,8 +1,10 @@
+import { DEVELOPER } from '../config.js';
 import { Autopilot } from './autopilot.js';
 
 /**
  * Pone una partida en modo desarrollador: la juega la máquina, y el clima, el viento y la velocidad
- * se pueden fijar. Lo que no se fija sigue cambiando solo, como en cualquier partida.
+ * se pueden fijar. Lo que no se fija sigue cambiando solo, como en cualquier partida. También se
+ * pueden pedir power-ups.
  */
 export class DeveloperControls {
   /** Lo que se ha fijado: tipo de clima, viento de -1 a 1 y velocidad en tanto por ciento. */
@@ -22,11 +24,25 @@ export class DeveloperControls {
     this.#fix(name, this.isFixed(name, value) ? null : value);
   }
 
+  /** Hace salir un power-up más adelante, si no hay ya demasiados iguales en camino ni toca perder. */
+  requestPowerUp(type) {
+    if (this.isLosing || this.countRequested(type) >= DEVELOPER.MAX_REQUESTS) return;
+    this.world.collectibles.request(type);
+  }
+
+  /** Power-ups pedidos de un tipo a los que el pájaro aún no ha llegado. */
+  countRequested(type) {
+    const { bird, collectibles } = this.world;
+    return collectibles.countRequested(type, bird.x);
+  }
+
   get isLosing() {
     return this.world.autopilot.isClumsy;
   }
 
+  /** Sin power-ups, para que nada proteja a la máquina. */
   lose() {
+    this.world.removePowerUps();
     this.world.autopilot.makeClumsy();
   }
 

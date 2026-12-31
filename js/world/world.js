@@ -1,4 +1,4 @@
-import { BIRD, DESIGN, DIFFICULTY, PIPES, POWER_UPS } from '../config.js';
+import { BIRD, DESIGN, DEVELOPER, DIFFICULTY, PIPES, POWER_UPS } from '../config.js';
 import { approach } from '../core/math.js';
 import { Bird } from './bird.js';
 import { Collectibles } from './collectibles.js';
@@ -82,6 +82,12 @@ export class World {
     this.#updateWeatherEffects(dt, edges);
   }
 
+  /** Quita los power-ups que lleva el pájaro y los que tiene por delante. */
+  removePowerUps() {
+    this.#dropPowerUps();
+    this.collectibles.clearPowerUps();
+  }
+
   draw(graphics, view) {
     const { background, bird } = this;
     const edges = getVisibleEdges(view);
@@ -140,6 +146,9 @@ export class World {
     }
     const surroundings = { bird, leftEdge: edges.left, hasMagnet: powerUps.has('magnet') };
     for (const item of this.collectibles.update(dt, this.speed, surroundings)) this.#collect(item);
+
+    const requestDistance = Math.max(DEVELOPER.REQUEST_DISTANCE, this.speed * DEVELOPER.REQUEST_LEAD_TIME);
+    this.collectibles.placeRequests(pipes.pairs, bird.x + requestDistance);
 
     const hit = pipes.findHit(bird.x, bird.y, bird.radius);
     if (powerUps.update(dt, hit !== null)) this.events.onPowerUpEnd();

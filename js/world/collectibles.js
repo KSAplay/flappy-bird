@@ -21,13 +21,17 @@ const GROUP_SHAPES = Object.freeze({
 /** Power-ups que no sirven de nada sin monedas: tras ellos salen casi seguidas. */
 const COIN_POWER_UPS = Object.freeze(['magnet', 'double']);
 
+/** Espacio sin monedas alrededor de un power-up que se coloca en una tubería ya creada. */
+const POWER_UP_CLEARANCE = 16;
+
 /** Vaivén de los power-ups: píxeles y veces por segundo. */
 const BOB_HEIGHT = 2;
 const BOB_RATE = 0.9;
 
 /**
  * Objetos que se recogen al vuelo. `x` e `y` marcan el centro de cada uno y `type` es 'coin'
- * o el nombre de un power-up.
+ * o el nombre de un power-up. Los power-ups guardan además la pareja de tuberías (`pair`) en la que
+ * están, porque en cada una solo cabe uno.
  */
 export class Collectibles {
   constructor() {
@@ -36,8 +40,8 @@ export class Collectibles {
     /** Tuberías que faltan para el próximo grupo de monedas. */
     this.pipesUntilCoins = randomInteger(...COLLECTIBLES.PIPES_PER_GROUP);
     this.pipesUntilPowerUp = randomInteger(...POWER_UPS.PIPES_BETWEEN);
-    /** Última pareja que lleva un power-up: a su lado no hay monedas. */
-    this.powerUpPair = null;
+    /** Power-ups pedidos desde el modo desarrollador que aún no tienen sitio. */
+    this.requests = [];
     /** Tuberías que faltan para que se acaben los grupos seguidos tras un power-up de monedas. */
     this.boostedPipes = 0;
   }
@@ -47,9 +51,13 @@ export class Collectibles {
     this.pipesUntilCoins -= 1;
     this.pipesUntilPowerUp -= 1;
     this.boostedPipes -= 1;
-    if (this.pipesUntilPowerUp <= 0) this.#placePowerUp(pair);
+    if (this.pipesUntilPowerUp <= 0) {
+      this.pipesUntilPowerUp = randomInteger(...POWER_UPS.PIPES_BETWEEN);
+      this.#placePowerUp(pair, pickRandom(Object.keys(POWER_UP_SPRITES)));
+    }
     if (this.pipesUntilCoins > 0 || !previous) return;
-    if (this.powerUpPair === pair || this.powerUpPair === previous) return;
+    // Junto a un power-up no hay monedas.
+    if (this.#hasPowerUp(pair) || this.#hasPowerUp(previous)) return;
 
     const isBoosted = this.boostedPipes > 0;
     let coins = createCoinGroup(previous, pair);
@@ -82,6 +90,38 @@ export class Collectibles {
     return collected;
   }
 
+  /** Pide un power-up, que saldrá en el primer hueco libre. */
+  request(type) {
+    this.requests.push(type);
+  }
+
+  /** Power-ups pedidos de un tipo que esperan sitio o que están más allá de `x`. */
+  countRequested(type, x) {
+    let count = 0;
+    for (const request of this.requests) if (request === type) count += 1;
+    for (const item of this.items) if (item.isRequested && item.type === type && item.x > x) count += 1;
+    return count;
+  }
+
+  /** Coloca los pedidos, uno por pareja, a partir de `minX`. Los que no caben esperan a las siguientes. */
+  placeRequests(pairs, minX) {
+    while (this.requests.length > 0) {
+      const pair = pairs.find((candidate) => candidate.x >= minX && !this.#hasPowerUp(candidate));
+      if (!pair) return;
+      const powerUp = this.#placePowerUp(pair, this.requests.shift());
+      powerUp.isRequested = true;
+      this.items = this.items.filter(
+        ({ type, x }) => type !== 'coin' || Math.abs(x - powerUp.x) >= POWER_UP_CLEARANCE,
+      );
+    }
+  }
+
+  /** Quita los power-ups que hay por delante y los pedidos. */
+  clearPowerUps() {
+    this.requests = [];
+    this.items = this.items.filter(({ type }) => type === 'coin');
+  }
+
   draw(graphics, rightEdge) {
     const coinFrame = Math.floor(this.time / COLLECTIBLES.COIN_FRAME_TIME) % COIN_FRAMES.length;
     const bob = Math.round(BOB_HEIGHT * Math.sin(this.time * BOB_RATE * Math.PI * 2));
@@ -92,15 +132,20 @@ export class Collectibles {
     }
   }
 
-  #placePowerUp(pair) {
-    this.powerUpPair = pair;
-    this.pipesUntilPowerUp = randomInteger(...POWER_UPS.PIPES_BETWEEN);
-    const type = pickRandom(Object.keys(POWER_UP_SPRITES));
-    this.items.push({ type, x: pair.x + PIPES.WIDTH / 2, y: pair.center });
-    if (!COIN_POWER_UPS.includes(type)) return;
-    this.boostedPipes = COLLECTIBLES.PIPES_BOOSTED;
-    // El primer grupo va en cuanto se deja atrás el power-up.
-    this.pipesUntilCoins = 2;
+  #hasPowerUp(pair) {
+    return this.items.some((item) => item.pair === pair);
+  }
+
+  /** Pone un power-up en el centro de un hueco y lo devuelve. */
+  #placePowerUp(pair, type) {
+    const powerUp = { type, pair, x: pair.x + PIPES.WIDTH / 2, y: pair.center };
+    this.items.push(powerUp);
+    if (COIN_POWER_UPS.includes(type)) {
+      this.boostedPipes = COLLECTIBLES.PIPES_BOOSTED;
+      // El primer grupo va en cuanto se deja atrás el power-up.
+      this.pipesUntilCoins = 2;
+    }
+    return powerUp;
   }
 
   /** Con un anillo que se abre, para que se distinga de lejos. */

@@ -1,16 +1,29 @@
 import { DESIGN, DEVELOPER } from '../config.js';
 import { COLORS } from '../data/colors.js';
-import { BIRD_FRAMES, DEVELOPER_ICONS, LOSE_BUTTON, OPTION_BUTTON, WIDE_OPTION_BUTTON } from '../data/sprites.js';
+import {
+  BIRD_FRAMES,
+  DEVELOPER_ICONS,
+  LOSE_BUTTON,
+  OPTION_BUTTON,
+  POWER_UP_SPRITES,
+  WIDE_OPTION_BUTTON,
+} from '../data/sprites.js';
 import { WEATHER_TYPES } from '../data/weather-types.js';
 import { Button } from './button.js';
+import { PowerUpButton } from './power-up-button.js';
 
-/** Medidas del panel: tres filas de casillas y, a la derecha de las dos primeras, el botón de perder. */
-const PANEL = Object.freeze({ x: 2, height: 47, minMargin: 3 });
+/**
+ * Medidas del panel: tres filas de casillas, con el botón de perder a la derecha de las dos primeras,
+ * y debajo una fila de power-ups.
+ */
+const PANEL = Object.freeze({ x: 2, height: 65, margin: 1 });
 const COLUMN_STEP = 21;
 const ROW_STEP = 16;
 const COLUMNS = 5;
 /** Última columna, más ancha: el botón de perder y, debajo, la casilla que no cabe en su fila. */
 const WIDE_X = 106;
+/** Separación entre los power-ups, que deja sitio para un número junto a cada uno. */
+const POWER_UP_STEP = 24;
 /** Distancia desde la parte de arriba de una casilla hasta su texto o su icono. */
 const TEXT_OFFSET_Y = 4;
 const ICON_OFFSET_Y = 3;
@@ -73,11 +86,11 @@ class LoseButton extends Button {
   }
 }
 
-/** Posición del panel en la vista: centrado en la franja del suelo. */
+/** Posición del panel en la vista: centrado en la franja del suelo o, si no cabe, pegado al borde de abajo. */
 export function getDeveloperPanelPosition({ left, top, height }) {
   const groundY = top + DESIGN.GROUND_Y;
-  const margin = Math.floor((height - groundY - PANEL.height) / 2);
-  return { x: left + PANEL.x, y: groundY + Math.max(margin, PANEL.minMargin) };
+  const space = height - groundY - PANEL.height;
+  return { x: left + PANEL.x, y: groundY + Math.floor(Math.min(space / 2, space - PANEL.margin)) };
 }
 
 /** `controls` es el DeveloperControls de la partida y `position`, la del panel. */
@@ -107,13 +120,23 @@ export function createDeveloperButtons(controls, { texts, birdColor, position })
     isLosing: () => controls.isLosing,
     onPress: () => controls.lose(),
   });
-  return [...options, loseButton];
+  const powerUps = Object.keys(POWER_UP_SPRITES).map(
+    (type, column) =>
+      new PowerUpButton({
+        type,
+        x: x + column * POWER_UP_STEP,
+        y: y + ROWS.length * ROW_STEP,
+        getCount: () => controls.countRequested(type),
+        onPress: () => controls.requestPowerUp(type),
+      }),
+  );
+  return [...options, loseButton, ...powerUps];
 }
 
 /** Nombre de cada fila, a la izquierda del panel. En pantallas estrechas no cabe. */
 export function drawDeveloperLabels(graphics, font, texts, { x, y }) {
   if (x < LABEL_SPACE) return;
-  ROWS.forEach(({ name }, row) => {
+  [...ROWS.map(({ name }) => name), 'powerUps'].forEach((name, row) => {
     drawLabel(graphics, font, texts.developer[name], x - LABEL_GAP, y + row * ROW_STEP + TEXT_OFFSET_Y, 'right');
   });
 }

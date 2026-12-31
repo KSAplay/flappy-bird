@@ -37,6 +37,12 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* js/ui/cursor.js dibuja su propio cursor dentro del lienzo. */
+.has-hand-cursor #game,
+.has-hand-cursor #name-form input {
+  cursor: none;
+}
+
 /* js/ui/name-input.js lo coloca encima de la casilla dibujada. */
 #name-form {
   position: fixed;

@@ -7,6 +7,7 @@ import { SceneManager } from './core/scene-manager.js';
 import { Viewport } from './core/viewport.js';
 import { TEXTS } from './data/texts.js';
 import { ROUTES } from './scenes/routes.js';
+import { Cursor } from './ui/cursor.js';
 import { createFonts } from './ui/fonts.js';
 import { NameInput } from './ui/name-input.js';
 import { RotateNotice } from './ui/rotate-notice.js';
@@ -33,6 +34,7 @@ export class Game {
     this.scenes = new SceneManager();
     this.viewport = new Viewport(canvas, () => this.#onResize());
     this.input = new Input(canvas, this.viewport, this.scenes);
+    this.cursor = new Cursor(this.viewport);
     this.loop = new GameLoop((dt) => this.#update(dt), () => this.#draw());
     this.isStarted = false;
     document.addEventListener('visibilitychange', () => {
@@ -90,10 +92,12 @@ export class Game {
   #update(dt) {
     this.audio.update(this.scenes.current?.isFrozen ? SILENCE : this.background.weather.sound);
     this.scenes.update(dt);
+    this.cursor.update(dt);
   }
 
   #draw() {
     this.graphics.begin(this.view);
     this.scenes.draw(this.graphics);
+    this.cursor.draw(this.graphics);
   }
 }

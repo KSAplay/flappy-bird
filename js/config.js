@@ -38,15 +38,28 @@ export const PIPES = Object.freeze({
   CAP_HEIGHT: 12,
   /** Alto del hueco entre la tubería de arriba y la de abajo. */
   GAP: 55,
-  /** Distancia entre el inicio de una pareja y el de la siguiente. */
-  SPACING: 73,
-  SPEED: 60,
   /** Distancia desde el pájaro hasta la primera pareja. */
   FIRST_DISTANCE: 140,
   /** Límites del centro del hueco y salto máximo entre dos parejas seguidas. */
   MIN_CENTER: 54,
   MAX_CENTER: 150,
   MAX_STEP: 70,
+});
+
+/**
+ * La partida se acelera poco a poco hasta los 50 puntos. Las tuberías se separan a la vez,
+ * para que siempre quede casi el mismo tiempo entre una y otra (de 1,40 a 1,31 s).
+ */
+export const DIFFICULTY = Object.freeze({
+  /** Puntuación en la que deja de aumentar. */
+  MAX_AT_SCORE: 50,
+  START_SPEED: 60,
+  MAX_SPEED: 90,
+  /** Distancia entre el inicio de una pareja y el de la siguiente. */
+  START_SPACING: 84,
+  MAX_SPACING: 118,
+  /** Cuánto cambia la velocidad por segundo, para que cada punto no dé un tirón. */
+  ACCELERATION: 1.5,
 });
 
 export const COLLECTIBLES = Object.freeze({

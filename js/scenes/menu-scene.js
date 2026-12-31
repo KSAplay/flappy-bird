@@ -1,4 +1,4 @@
-import { DESIGN, PIPES } from '../config.js';
+import { DESIGN, DIFFICULTY } from '../config.js';
 import { SPRITES } from '../data/sprites.js';
 import { createButtonRow, createIconButton } from '../ui/button.js';
 import { drawTitle } from '../ui/title.js';
@@ -30,7 +30,7 @@ export class MenuScene extends Scene {
   }
 
   update(dt) {
-    this.game.background.update(dt, PIPES.SPEED);
+    this.game.background.update(dt, DIFFICULTY.START_SPEED);
     this.bird.hover(dt);
   }
 

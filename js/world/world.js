@@ -1,6 +1,7 @@
-import { BIRD, DESIGN, PIPES } from '../config.js';
+import { BIRD, DESIGN, DIFFICULTY } from '../config.js';
 import { Bird } from './bird.js';
 import { Collectibles } from './collectibles.js';
+import { getSpeed } from './difficulty.js';
 import { PipeField } from './pipe-field.js';
 import { Sparkles } from './sparkles.js';
 
@@ -22,13 +23,15 @@ export class World {
     this.sparkles = new Sparkles();
     this.pipes = new PipeField(pipeColor, (pair) => this.collectibles.spawnInGap(pair, this.bird.color));
     this.score = 0;
+    /** Velocidad de avance; sigue a la que toca por puntuación. */
+    this.pace = DIFFICULTY.START_SPEED;
     /** 'ready', 'playing', 'falling' (ha chocado y cae) o 'landed'. */
     this.state = 'ready';
   }
 
-  /** Velocidad a la que avanza el suelo. */
+  /** Velocidad del suelo: se detiene al chocar. */
   get speed() {
-    return this.state === 'ready' || this.state === 'playing' ? PIPES.SPEED : 0;
+    return this.state === 'ready' || this.state === 'playing' ? this.pace : 0;
   }
 
   flap() {
@@ -59,7 +62,8 @@ export class World {
 
   #play(dt, edges) {
     const { bird } = this;
-    const distance = PIPES.SPEED * dt;
+    this.pace = Math.min(this.pace + DIFFICULTY.ACCELERATION * dt, getSpeed(this.score));
+    const distance = this.pace * dt;
     bird.fall(dt, edges.top + BIRD.RADIUS, BIRD_FLOOR);
 
     const passed = this.pipes.update(distance, bird.x, edges.left, edges.right);

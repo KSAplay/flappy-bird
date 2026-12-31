@@ -1,6 +1,10 @@
 import { BIRD, DESIGN, PIPES } from '../config.js';
 import { PIPE_SPRITES } from '../data/sprites.js';
 import { circleTouchesRect } from './collisions.js';
+import { getSpacing } from './difficulty.js';
+
+/** Las parejas se crean un poco antes de que asomen por la derecha. */
+const SPAWN_MARGIN = 20;
 
 /**
  * Parejas de tuberías. Cada una guarda la `x` de su borde izquierdo y el centro de su hueco,
@@ -12,6 +16,8 @@ export class PipeField {
     this.sprites = PIPE_SPRITES[color];
     this.onSpawn = onSpawn;
     this.pairs = [];
+    /** Parejas creadas desde el principio de la partida. */
+    this.count = 0;
   }
 
   /**
@@ -32,12 +38,13 @@ export class PipeField {
     return passed;
   }
 
-  /** Crea parejas hasta pasar el borde derecho visible, siempre a la misma distancia. */
+  /** Crea parejas hasta pasar el borde derecho visible. */
   fill(rightEdge) {
-    while (this.#getNextX() < rightEdge + PIPES.SPACING) {
+    while (this.#getNextX() < rightEdge + SPAWN_MARGIN) {
       const previous = this.pairs.at(-1);
       const pair = { x: this.#getNextX(), center: chooseCenter(previous?.center), passed: false };
       this.pairs.push(pair);
+      this.count += 1;
       this.onSpawn(pair);
     }
   }
@@ -78,7 +85,7 @@ export class PipeField {
 
   #getNextX() {
     const last = this.pairs.at(-1);
-    return last ? last.x + PIPES.SPACING : BIRD.START_X + PIPES.FIRST_DISTANCE;
+    return last ? last.x + getSpacing(this.count) : BIRD.START_X + PIPES.FIRST_DISTANCE;
   }
 }
 

@@ -1,3 +1,5 @@
+import { LIGHT_GLASSES, SCENERY_DRAWINGS } from '../data/scenery.js';
+
 /** Color cálido de las farolas, con poco azul para que no se vuelva rosado sobre el cielo morado. */
 const LAMP_COLOR = Object.freeze([255, 230, 76]);
 /** El foco del casco es casi blanco, para que se vean los colores de verdad. */
@@ -12,8 +14,8 @@ const HAZE = Object.freeze({ blend: 'screen', strength: 0.48 });
 /** Farola: halo alrededor del cristal, haz hacia abajo y charco de luz en el suelo. */
 const LAMP = Object.freeze({
   halfWidth: 40,
-  /** Altura del cristal sobre el suelo. */
-  height: 29,
+  /** Altura del centro del cristal sobre el suelo. */
+  height: SCENERY_DRAWINGS.lamp.h - LIGHT_GLASSES.lamp.y - Math.floor(LIGHT_GLASSES.lamp.h / 2),
   glowRadius: 20,
   glowBands: 5,
   coneMouth: 4,
@@ -50,7 +52,8 @@ const BEAM_STEP = 4;
  * Luces que se encienden al oscurecer: las farolas y el foco del casco.
  *
  * Se juntan en una capa por pasada quedándose en cada píxel con la más intensa, y no con la
- * suma: así, aunque se crucen varias, nunca deslumbran.
+ * suma: así, aunque se crucen varias, nunca deslumbran. Las capas tienen la resolución de la
+ * pantalla para que cada luz siga a su sprite, y cada tubería la tape, sin desfases.
  */
 export class NightLights {
   constructor() {
@@ -64,10 +67,12 @@ export class NightLights {
     this.isEmpty = true;
   }
 
-  resize(width, height) {
+  resize({ width, height, scale }) {
+    this.scale = scale;
     for (const { canvas, context } of this.layers) {
-      canvas.width = Math.ceil(width) + 1;
-      canvas.height = Math.ceil(height);
+      canvas.width = Math.ceil(width * scale);
+      canvas.height = Math.ceil(height * scale);
+      context.setTransform(scale, 0, 0, scale, 0, 0);
       context.imageSmoothingEnabled = false;
     }
   }
@@ -77,40 +82,50 @@ export class NightLights {
     this.isEmpty = true;
   }
 
-  /** Luz de una farola con el cristal en (x, y). */
+  /** Luz de una farola. (x, y) es el píxel del centro de su cristal. */
   addLamp(x, y) {
-    if (!this.#prepare(x)) return;
-    const left = Math.round(x - this.offset) - LAMP.halfWidth;
-    for (const { context, lamp } of this.layers) context.drawImage(lamp, left, Math.round(y) - LAMP.glowRadius);
+    if (!this.#prepare()) return;
+    const left = this.#snap(x) - LAMP.halfWidth;
+    const top = this.#snap(y) - LAMP.glowRadius;
+    for (const { context, lamp } of this.layers) context.drawImage(lamp, left, top);
+  }
+
+  /** Quita la luz añadida hasta ahora de un rectángulo: algo que la tapa porque está delante. */
+  block(x, y, width, height) {
+    if (this.isEmpty) return;
+    for (const { context } of this.layers) {
+      context.globalCompositeOperation = 'source-over';
+      context.fillStyle = '#000';
+      context.fillRect(this.#snap(x), this.#snap(y), width, height);
+      context.globalCompositeOperation = 'lighten';
+    }
   }
 
   /** Luz del foco del casco, con el centro en (x, y). */
   addHalo(x, y) {
-    if (!this.#prepare(x)) return;
-    const left = Math.round(x - this.offset) - HALO.radius;
-    for (const { context, halo } of this.layers) context.drawImage(halo, left, Math.round(y) - HALO.radius);
+    if (!this.#prepare()) return;
+    const left = this.#snap(x) - HALO.radius;
+    const top = this.#snap(y) - HALO.radius;
+    for (const { context, halo } of this.layers) context.drawImage(halo, left, top);
   }
 
   draw(graphics) {
     if (this.isEmpty || this.level <= 0) return;
     const { context } = graphics;
-    const x = graphics.snap(this.offset);
     context.save();
     for (const { canvas, blend, strength } of this.layers) {
       context.globalCompositeOperation = blend;
       context.globalAlpha = strength * this.level;
-      context.drawImage(canvas, x, 0);
+      context.drawImage(canvas, 0, 0, canvas.width / this.scale, canvas.height / this.scale);
     }
     context.restore();
   }
 
   /** Deja las capas listas para la primera luz del fotograma. Devuelve si hay que dibujarla. */
-  #prepare(x) {
+  #prepare() {
     if (this.level <= 0) return false;
     if (!this.isEmpty) return true;
     this.isEmpty = false;
-    // Las capas tienen píxeles lógicos enteros: se desplazan la fracción que lleve el suelo.
-    this.offset = x - Math.floor(x) - 1;
     for (const { context, canvas } of this.layers) {
       context.globalCompositeOperation = 'source-over';
       context.fillStyle = '#000';
@@ -119,24 +134,29 @@ export class NightLights {
     }
     return true;
   }
+
+  /** Ajusta al píxel de la pantalla, igual que Graphics con los sprites. */
+  #snap(value) {
+    return Math.round(value * this.scale) / this.scale;
+  }
 }
 
 function createLampLight() {
   const { halfWidth, height, glowRadius, glowBands, coneMouth, coneSpread, coneLevel, poolRows } = LAMP;
-  const { canvas, context } = createLayer(halfWidth * 2, glowRadius + height + poolRows);
+  const { canvas, context } = createLayer(halfWidth * 2 + 1, glowRadius + height + poolRows);
   context.globalCompositeOperation = 'lighten';
 
   for (const { width, level } of BEAM_BANDS) {
     for (let y = 0; y < height; y += BEAM_STEP) {
       const reach = Math.round((coneMouth + coneSpread * y) * width);
       context.fillStyle = shade(LAMP_COLOR, coneLevel * level * (1 - (y / height) * 0.55));
-      context.fillRect(halfWidth - reach, glowRadius + y, reach * 2, BEAM_STEP);
+      context.fillRect(halfWidth - reach, glowRadius + y, reach * 2 + 1, BEAM_STEP);
     }
     // El charco sigue por el suelo, cada fila más estrecha.
     for (let row = 0; row < poolRows; row++) {
       const reach = Math.round((coneMouth + coneSpread * height) * width * Math.sqrt(1 - (row / poolRows) ** 2));
       context.fillStyle = shade(LAMP_COLOR, coneLevel * level * 0.8);
-      context.fillRect(halfWidth - reach, glowRadius + height + row, reach * 2, 1);
+      context.fillRect(halfWidth - reach, glowRadius + height + row, reach * 2 + 1, 1);
     }
   }
   for (let band = 1; band <= glowBands; band++) {
@@ -150,7 +170,7 @@ function createLampLight() {
 /** `brightness` es el brillo del centro, de 0 a 1. */
 function createHalo(brightness) {
   const { radius, rings } = HALO;
-  const { canvas, context } = createLayer(radius * 2, radius * 2);
+  const { canvas, context } = createLayer(radius * 2 + 1, radius * 2 + 1);
   for (const { size, level } of rings) {
     context.fillStyle = shade(HALO_COLOR, brightness * level);
     fillCircle(context, radius, radius, Math.round(radius * size));
@@ -158,11 +178,11 @@ function createHalo(brightness) {
   return canvas;
 }
 
-/** Círculo sin suavizado, fila a fila. */
+/** Círculo sin suavizado, fila a fila, alrededor de un píxel. */
 function fillCircle(context, centerX, centerY, radius) {
-  for (let row = -radius; row < radius; row++) {
-    const half = Math.round(Math.sqrt(radius * radius - (row + 0.5) ** 2));
-    context.fillRect(centerX - half, centerY + row, half * 2, 1);
+  for (let row = -radius; row <= radius; row++) {
+    const half = Math.floor(Math.sqrt((radius + 0.5) ** 2 - row ** 2));
+    context.fillRect(centerX - half, centerY + row, half * 2 + 1, 1);
   }
 }
 

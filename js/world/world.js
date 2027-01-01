@@ -105,6 +105,8 @@ export class World {
       this.particles.draw(graphics);
       this.sparkles.draw(graphics);
     });
+    // Las farolas están detrás de las tuberías; el foco del casco, delante.
+    this.pipes.blockLights(background.nightLights, edges, view.left, view.top);
     bird.addLight(background.nightLights, view.left, view.top);
     background.drawLights(graphics);
     this.weather.drawInFront(graphics);

@@ -159,7 +159,8 @@ export class Scenery {
   addLights(lights) {
     const glass = LIGHT_GLASSES.lamp;
     for (const { type, x, y } of this.items) {
-      if (type === 'lamp') lights.addLamp(x + glass.x + glass.w / 2, y + glass.y + glass.h / 2);
+      if (type !== 'lamp') continue;
+      lights.addLamp(x + glass.x + Math.floor(glass.w / 2), y + glass.y + Math.floor(glass.h / 2));
     }
   }
 

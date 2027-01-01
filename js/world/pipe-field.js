@@ -126,6 +126,25 @@ export class PipeField {
     }
   }
 
+  /** Tapa con las tuberías las luces que tienen detrás. (`offsetX`, `offsetY`) pasa a la vista. */
+  blockLights(lights, { top: topEdge, left, right }, offsetX, offsetY) {
+    for (const { x, center, broken } of this.getVisible(left, right)) {
+      const gapTop = Math.round(center - PIPES.GAP / 2);
+      const gapBottom = gapTop + PIPES.GAP;
+      const block = (start, end, inset) => {
+        lights.block(x + inset + offsetX, start + offsetY, PIPES.WIDTH - inset * 2, end - start);
+      };
+      if (!broken.top) {
+        block(topEdge, gapTop - PIPES.CAP_HEIGHT, BODY_INSET);
+        block(gapTop - PIPES.CAP_HEIGHT, gapTop, 0);
+      }
+      if (!broken.bottom) {
+        block(gapBottom, gapBottom + PIPES.CAP_HEIGHT, 0);
+        block(gapBottom + PIPES.CAP_HEIGHT, DESIGN.GROUND_Y, BODY_INSET);
+      }
+    }
+  }
+
   drawShadows(graphics, light) {
     for (const { x, broken } of this.pairs) {
       if (broken.bottom) continue;

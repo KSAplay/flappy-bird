@@ -56,7 +56,7 @@ export class Background {
     this.clouds.resize(view.width, this.groundY);
     this.stormClouds.resize(view.width, this.groundY);
     this.weather.resize(view, this.groundY, horizonY);
-    this.nightLights.resize(view.width, view.height);
+    this.nightLights.resize(view);
     this.terrain.resize(this.groundY);
     this.scenery.resize(view.width, this.groundY);
     this.#refreshColors();
@@ -102,6 +102,7 @@ export class Background {
     const { width } = this.view;
     const { snow } = this.weather.surfaces;
     this.nightLights.clear();
+    this.scenery.addLights(this.nightLights);
     this.sky.draw(graphics, width);
     this.celestial.draw(graphics, this.dayCycle.hour, this.weather.clarity);
     this.weather.lightning.drawBolt(graphics);
@@ -120,9 +121,8 @@ export class Background {
     this.terrain.drawGround(graphics, this.view, this.weather.surfaces);
   }
 
-  /** Enciende las farolas y dibuja todas las luces, incluidas las que se hayan añadido antes. */
+  /** Dibuja la luz de las farolas y la que se haya añadido después de drawScenery. */
   drawLights(graphics) {
-    this.scenery.addLights(this.nightLights);
     this.nightLights.draw(graphics);
   }
 

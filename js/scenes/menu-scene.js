@@ -8,10 +8,21 @@ import { Bird } from '../world/bird.js';
 import { Scene } from './scene.js';
 import { SettingsScene } from './settings-scene.js';
 
-const BIRD_POSITION = { x: 72.5, y: 73 };
+/** El título, el pájaro y las dos filas de botones quedan separados 20 px entre sí. */
+const TITLE_Y = 31;
+const BIRD_POSITION = { x: 72.5, y: 79 };
 /** Aviso de que el modo desarrollador está activado, entre el pájaro y los botones. */
-const DEVELOPER_TAG_Y = 95;
+const DEVELOPER_TAG_Y = 89;
 const DEVELOPER_TEXT_OFFSET_Y = 4;
+/**
+ * «Jugar» es el principal: el más grande, verde y separado de los demás. La tienda va en medio y es
+ * más ancha porque es donde más se entra. Cada botón lleva el nombre de la pantalla que abre.
+ */
+const SCENE_ROWS = Object.freeze([
+  { y: 105, scenes: ['play'] },
+  { y: 153, scenes: ['ranking', 'shop', 'achievements'] },
+]);
+const SCENE_BUTTON_GAP = 6;
 /** Enlaces a GitHub: separación con «Ajustes» y lo que bajan de más, para quedar centrados con él. */
 const LINK_GAP = 6;
 const LINK_DROP = 2;
@@ -34,15 +45,23 @@ export class MenuScene extends Scene {
     );
     const [github, star] = this.#createLinks(settings);
     return [
-      createIconButton('play', this.atMiddle(23, 115), () => game.goTo('play')),
-      createIconButton('ranking', this.atMiddle(77, 115), () => game.goTo('ranking')),
-      createIconButton('shop', this.atMiddle(23, 148), () => game.goTo('shop')),
-      createIconButton('achievements', this.atMiddle(77, 148), () => game.goTo('achievements')),
+      ...SCENE_ROWS.flatMap((row) => this.#createSceneRow(row)),
       github,
       settings,
       star,
       createIconButton('help', { x: 8, y: game.view.safeTop + 8 }, () => this.#openHelp()),
     ];
+  }
+
+  /** Fila centrada de botones que llevan a otras pantallas. */
+  #createSceneRow({ y, scenes }) {
+    const width = scenes.reduce((total, name) => total + ICON_BUTTONS[name].normal.w + SCENE_BUTTON_GAP, -SCENE_BUTTON_GAP);
+    let x = (DESIGN.WIDTH - width) / 2;
+    return scenes.map((name) => {
+      const button = createIconButton(name, this.atMiddle(x, y), () => this.game.goTo(name));
+      x += button.w + SCENE_BUTTON_GAP;
+      return button;
+    });
   }
 
   #openHelp() {
@@ -73,7 +92,7 @@ export class MenuScene extends Scene {
   draw(graphics) {
     this.drawBackground(graphics);
     this.drawInMiddle(graphics, () => {
-      drawTitle(graphics, this.game.texts.titles.home, 35);
+      drawTitle(graphics, this.game.texts.titles.home, TITLE_Y);
       this.bird.draw(graphics);
       if (this.game.settings.developer) this.#drawDeveloperTag(graphics);
     });

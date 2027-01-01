@@ -99,13 +99,13 @@ export const SPRITES = Object.freeze({
 export const ICON_BUTTONS = Object.freeze({
   pause: states(ui(116, 91, 13, 15), ui(131, 91, 13, 14), ui(146, 91, 13, 13)),
   resume: states(ui(164, 91, 13, 15), ui(179, 91, 13, 14), ui(194, 91, 13, 13)),
-  play: states(ui(1, 130, 44, 25), ui(47, 130, 44, 25), ui(93, 130, 44, 25)),
-  ranking: states(ui(139, 130, 44, 25), ui(185, 130, 44, 25), ui(231, 130, 44, 25)),
-  shop: states(menu(0, 0, 44, 18), menu(46, 0, 44, 18), menu(92, 0, 44, 18)),
-  achievements: states(menu(0, 20, 44, 18), menu(46, 20, 44, 18), menu(92, 20, 44, 18)),
+  play: states(menu(0, 0, 50, 28), menu(52, 0, 50, 28), menu(104, 0, 50, 28)),
+  shop: states(menu(0, 30, 36, 18), menu(38, 30, 36, 18), menu(76, 30, 36, 18)),
+  ranking: states(menu(0, 50, 24, 18), menu(26, 50, 24, 18), menu(52, 50, 24, 18)),
+  achievements: states(menu(0, 70, 24, 18), menu(26, 70, 24, 18), menu(52, 70, 24, 18)),
   github: states(link(0, 0, 19, 19), link(21, 0, 19, 18), link(42, 0, 19, 17)),
   star: states(link(0, 21, 19, 19), link(21, 21, 19, 18), link(42, 21, 19, 17)),
-  help: states(menu(0, 40, 13, 15), menu(15, 40, 13, 14), menu(30, 40, 13, 13)),
+  help: states(menu(0, 90, 13, 15), menu(15, 90, 13, 14), menu(30, 90, 13, 13)),
 });
 
 /** Botones naranjas para texto, de menor a mayor ancho. */

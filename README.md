@@ -127,7 +127,7 @@ Todos los dibujos están en [`assets/sprites/`](assets/sprites) y sus recortes, 
 | [`astros.png`](assets/sprites/astros.png) | Sol y luna |
 | [`nubes.png`](assets/sprites/nubes.png), [`mar.png`](assets/sprites/mar.png) | Nubes y mar, que cambian de color con la hora |
 | [`ui.png`](assets/sprites/ui.png), [`cursor.png`](assets/sprites/cursor.png) | Títulos, paneles, botones, medallas, cursor y flechas |
-| [`menu.png`](assets/sprites/menu.png) | Botones del menú: tienda, logros y ayuda |
+| [`menu.png`](assets/sprites/menu.png) | Botones del menú: jugar, clasificación, tienda, logros y ayuda |
 | [`enlaces.png`](assets/sprites/enlaces.png) | Botones del menú que llevan a este repositorio |
 | [`logros.png`](assets/sprites/logros.png) | Los 30 iconos de los logros, su título y el trofeo. El gris de los pendientes se calcula por código |
 | [`desarrollador.png`](assets/sprites/desarrollador.png) | Botones e iconos del modo desarrollador |

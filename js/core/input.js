@@ -47,8 +47,8 @@ export class Input {
   };
 
   #onKeyDown = (event) => {
-    // Un enlace con el foco, o la página bajada: se está leyendo el texto de debajo del juego.
-    const isReading = event.target instanceof HTMLAnchorElement || window.scrollY > window.innerHeight / 2;
+    // Con la presentación abierta encima, las teclas son para ella.
+    const isReading = document.querySelector('dialog[open]') !== null;
     const isTyping = event.target instanceof HTMLInputElement;
     const hasModifier = event.ctrlKey || event.altKey || event.metaKey;
     const action = KEY_ACTIONS[event.code];

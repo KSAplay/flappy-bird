@@ -20,6 +20,7 @@ export const SHEETS = Object.freeze({
   scenery: 'assets/sprites/adornos.png',
   cursor: 'assets/sprites/cursor.png',
   links: 'assets/sprites/enlaces.png',
+  menu: 'assets/sprites/menu.png',
   developer: 'assets/sprites/desarrollador.png',
   counterFont: 'assets/sprites/fuente-marcador.png',
   scoreFont: 'assets/sprites/fuente-score.png',
@@ -29,6 +30,7 @@ export const SHEETS = Object.freeze({
 const rect = (sheet, x, y, w, h) => Object.freeze({ sheet, x, y, w, h });
 const ui = (x, y, w, h) => rect('ui', x, y, w, h);
 const link = (x, y, w, h) => rect('links', x, y, w, h);
+const menu = (x, y, w, h) => rect('menu', x, y, w, h);
 
 /** Recortes de una hoja con los dibujos en fila, uno cada `step` píxeles. `drawings` es { nombre: { w, h } }. */
 export function createRow(sheet, step, drawings) {
@@ -96,6 +98,7 @@ export const ICON_BUTTONS = Object.freeze({
   shop: states(ui(1, 157, 69, 18), ui(72, 157, 69, 18), ui(143, 157, 69, 18)),
   github: states(link(0, 0, 19, 19), link(21, 0, 19, 18), link(42, 0, 19, 17)),
   star: states(link(0, 21, 19, 19), link(21, 21, 19, 18), link(42, 21, 19, 17)),
+  help: states(menu(0, 40, 13, 15), menu(15, 40, 13, 14), menu(30, 40, 13, 13)),
 });
 
 /** Botones naranjas para texto, de menor a mayor ancho. */

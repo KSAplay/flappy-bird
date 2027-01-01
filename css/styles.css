@@ -16,19 +16,9 @@
 html,
 body {
   height: 100%;
+  overflow: hidden;
   overscroll-behavior: none;
   background: #66dbff;
-}
-
-/* Debajo del juego hay texto. La barra de desplazamiento le quitaría ancho al paisaje. */
-html {
-  scrollbar-width: none;
-}
-
-/* La pone js/ui/page-info.js en todas las pantallas menos el menú. */
-.is-locked,
-.is-locked body {
-  overflow: hidden;
 }
 
 /* El juego y sus avisos ocupan toda la ventana, sin contar la barra de direcciones del móvil. */
@@ -46,16 +36,12 @@ html {
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
-  /* En el menú, el dedo solo puede bajar la página. No hay zoom ni selección al tocar. */
-  touch-action: pan-y;
+  /* Sin desplazamiento, zoom ni selección al tocar. */
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-}
-
-.is-locked #game {
-  touch-action: none;
 }
 
 /* js/ui/cursor.js dibuja su propio cursor dentro del lienzo. */
@@ -186,14 +172,55 @@ html {
   }
 }
 
-/* Texto de debajo del juego, con los paneles de guide.css sobre tierra. */
+/* Presentación que abre el menú (js/ui/page-info.js), con los paneles de guide.css y el juego detrás. */
 #info {
-  padding-top: 40px;
-  background: #543847;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: calc(16px + var(--safe-top)) 0 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgb(8 0 8 / 0.5);
+  color: inherit;
 }
 
-#info main {
-  padding-bottom: 1px;
+#info::backdrop {
+  background: none;
+}
+
+/* Sigue a la vista al bajar por el texto. */
+#info .close-bar {
+  position: sticky;
+  top: var(--safe-top);
+  z-index: 1;
+  width: min(100% - 32px, 760px);
+  height: 0;
+  margin-inline: auto;
+  text-align: right;
+}
+
+#info .close {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #553000;
+  background: #c65200;
+  box-shadow: inset 0 0 0 4px #fff;
+  color: #fff;
+  font: 700 26px/1 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+/* Recibe el foco al abrir, para leer desde el principio. No puede quedar debajo del botón de cerrar. */
+#info h1 {
+  padding-right: 32px;
+  outline: 0;
+}
+
+#info button.play {
+  font-family: inherit;
+  cursor: pointer;
 }
 
 @media (prefers-reduced-motion: reduce) {

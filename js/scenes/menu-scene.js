@@ -1,4 +1,4 @@
-import { DESIGN, DIFFICULTY, REPOSITORY_URL } from '../config.js';
+import { DESIGN, DIFFICULTY, ENGLISH_GUIDE_URL, REPOSITORY_URL } from '../config.js';
 import { openLink } from '../core/open-link.js';
 import { COLORS } from '../data/colors.js';
 import { DEVELOPER_TAG, ICON_BUTTONS, SPRITES } from '../data/sprites.js';
@@ -18,8 +18,6 @@ const LINK_DROP = 2;
 
 /** Pantalla de inicio. */
 export class MenuScene extends Scene {
-  showsPageInfo = true;
-
   enter() {
     super.enter();
     this.game.audio.playGameMusic();
@@ -42,7 +40,14 @@ export class MenuScene extends Scene {
       github,
       settings,
       star,
+      createIconButton('help', { x: 8, y: game.view.safeTop + 8 }, () => this.#openHelp()),
     ];
+  }
+
+  #openHelp() {
+    const { pageInfo, settings } = this.game;
+    if (settings.language === 'es') pageInfo.open();
+    else openLink(ENGLISH_GUIDE_URL);
   }
 
   /** Enlaces al repositorio, a los lados de «Ajustes»: el logo a la izquierda y la estrella a la derecha. */

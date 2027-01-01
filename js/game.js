@@ -33,7 +33,7 @@ export class Game {
     });
 
     this.pageInfo = new PageInfo(info);
-    this.scenes = new SceneManager((scene) => this.pageInfo.setReachable(scene.showsPageInfo));
+    this.scenes = new SceneManager();
     this.viewport = new Viewport(canvas, () => this.#onResize());
     this.input = new Input(canvas, this.viewport, this.scenes);
     this.cursor = new Cursor(this.viewport);

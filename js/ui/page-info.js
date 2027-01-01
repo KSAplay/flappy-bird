@@ -1,19 +1,15 @@
-/** Clase de la página que impide bajar hasta el texto. */
-const LOCKED_CLASS = 'is-locked';
-
 /**
- * Texto sobre el juego que hay debajo del lienzo. Lo necesitan los buscadores, que no pueden leer
- * lo que se dibuja en él. Solo se llega desde el menú: en el resto de pantallas la página se queda
- * quieta arriba, para que ni la rueda ni el dedo ni el tabulador muevan la partida.
+ * Presentación del juego en HTML, encima del lienzo. La necesitan los buscadores, que no pueden
+ * leer lo que se dibuja en él. Se abre desde el menú; `<dialog>` se ocupa del foco y de la tecla Escape.
  */
 export class PageInfo {
-  constructor(element) {
-    this.element = element;
+  /** `dialog` es el elemento de index.html. */
+  constructor(dialog) {
+    this.dialog = dialog;
   }
 
-  setReachable(isReachable) {
-    document.documentElement.classList.toggle(LOCKED_CLASS, !isReachable);
-    this.element.inert = !isReachable;
-    if (!isReachable) window.scrollTo(0, 0);
+  open() {
+    this.dialog.showModal();
+    this.dialog.scrollTop = 0;
   }
 }

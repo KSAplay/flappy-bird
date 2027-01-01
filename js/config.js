@@ -3,10 +3,12 @@
  * los tiempos en segundos y las velocidades en píxeles lógicos por segundo.
  */
 
-/** Página del proyecto, a la que llevan los botones de las esquinas del menú. */
+/** Página del proyecto, a la que llevan los botones pequeños del menú. */
 export const REPOSITORY_URL = 'https://github.com/KSAplay/flappy-bird';
 /** Dirección para jugar, que sale en la imagen de la puntuación. */
 export const GAME_URL = 'https://ksaplay.github.io/flappy-bird/';
+/** Guía en inglés, que abre la ayuda del menú en ese idioma: la presentación de index.html está en español. */
+export const ENGLISH_GUIDE_URL = 'how-to-play/';
 
 /** Pantalla base sobre la que están diseñadas todas las posiciones. */
 export const DESIGN = Object.freeze({

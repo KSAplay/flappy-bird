@@ -3,10 +3,8 @@
  * viendo, y así la pausa y el fin del juego aparecen encima de la partida.
  */
 export class SceneManager {
-  /** `onChange(escena)` avisa de cuál queda arriba cada vez que cambia. */
-  constructor(onChange) {
+  constructor() {
     this.stack = [];
-    this.onChange = onChange;
   }
 
   get current() {
@@ -23,14 +21,12 @@ export class SceneManager {
   push(scene) {
     this.stack.push(scene);
     scene.enter();
-    this.onChange(scene);
   }
 
   /** Cierra la escena de arriba y vuelve a la anterior. */
   pop() {
     this.stack.pop()?.exit();
     this.current?.resume();
-    if (this.current) this.onChange(this.current);
   }
 
   /** Rehace los botones de todas las escenas: cambió el tamaño o el idioma. */

@@ -124,13 +124,14 @@
     </div>
 
     <!--
-      Texto visible debajo del juego. Los buscadores no pueden leer el lienzo, y una página sin texto les parece
-      vacía. js/ui/page-info.js deja bajar hasta él solo desde el menú.
+      Presentación que se abre con el botón «?» del menú (js/ui/page-info.js). Los buscadores no pueden leer el
+      lienzo, y una página sin texto les parece vacía.
     -->
-    <div id="info" lang="es">
+    <dialog id="info" lang="es" aria-labelledby="info-title">
+      <form class="close-bar" method="dialog"><button class="close" aria-label="Cerrar">✕</button></form>
       <main>
         <section class="panel">
-          <h1>Flappy Bird online gratis en pixel art</h1>
+          <h1 id="info-title" tabindex="-1" autofocus>Flappy Bird online gratis en pixel art</h1>
           <p>
             Toca la pantalla, haz clic o pulsa la barra espaciadora para que el pájaro aletee, y cruza todas las tuberías
             que puedas. Se juega en el navegador, en el móvil o en el ordenador, sin descargar nada ni registrarse.
@@ -169,7 +170,6 @@
               <figcaption>Con power-ups</figcaption>
             </figure>
           </div>
-          <p><a class="play" href="#stage">Volver al juego</a></p>
         </section>
 
         <section class="panel">
@@ -183,9 +183,10 @@
             Es un proyecto de aficionado de KSA Studios, inspirado en el juego de Dong Nguyen y sin relación con él. El
             código está en <a href="https://github.com/KSAplay/flappy-bird">GitHub</a>.
           </p>
+          <form method="dialog"><button class="play">Volver al juego</button></form>
         </section>
       </main>
-    </div>
+    </dialog>
 
     <script>
       document.getElementById('loading').ariaLabel = loadMessages.loading;

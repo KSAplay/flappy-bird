@@ -2,7 +2,7 @@ import { createRow } from './sprites.js';
 
 /** Dibujos de los adornos del fondo, en el orden de adornos.png. De `tone` sale su borde en la partida. */
 export const SCENERY_DRAWINGS = Object.freeze({
-  lamp: { w: 9, h: 34, tone: '#3a3a4a' },
+  lamp: { w: 11, h: 33, tone: '#3a3a4a' },
   bench: { w: 19, h: 12, tone: '#7d4f2b' },
   sailboat: { w: 23, h: 26, tone: '#7d4f2b' },
   steamboat: { w: 23, h: 12, tone: '#812325' },
@@ -22,7 +22,7 @@ export const WORLD_SCENERY_SPRITES = createRow('worldScenery', SCENERY_STEP, SCE
 
 /** Cristal de los adornos que se encienden de noche, dentro de su dibujo: de su centro sale la luz. */
 export const LIGHT_GLASSES = Object.freeze({
-  lamp: { x: 2, y: 3, w: 5, h: 3 },
+  lamp: { x: 2, y: 6, w: 7, h: 5 },
   lighthouse: { x: 7, y: 5, w: 3, h: 3 },
 });
 

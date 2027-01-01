@@ -12,7 +12,7 @@ const BIRD_WITH_TRAIL_SHIFT = 4;
 
 /** Dibujos que enseñan cada adorno del fondo, con su posición dentro de la muestra. */
 const EXTRA_SAMPLES = Object.freeze({
-  lamp: [{ sprite: sprites.lamp, x: 11, y: 1 }],
+  lamp: [{ sprite: sprites.lamp, x: 10, y: 0 }],
   bench: [{ sprite: sprites.bench, x: 6, y: 16 }],
   boats: [{ sprite: sprites.sailboat, x: 3, y: 4 }],
   birds: [

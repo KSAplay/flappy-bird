@@ -5,13 +5,13 @@
 
 /** Volumen casi nulo: las rampas exponenciales no admiten el cero. */
 const SILENCE = 0.0001;
-/**
- * Notas del punto, en Hz: una escala pentatónica que sube y baja (sol, la, do, re, mi, sol).
- * Todas encajan con las tres canciones de la partida.
- */
-const SCORE_NOTES = Object.freeze([392, 440, 523, 587, 659, 784, 659, 587, 523, 440]);
 /** Cada cuántos puntos suena el adorno, y sus notas. */
 const MILESTONE = Object.freeze({ every: 10, notes: [523, 659, 784] });
+/**
+ * Notas de los puntos que hay entre dos adornos, en Hz: una escala pentatónica que solo sube
+ * (la, do, re, mi, sol, la, do, re, mi). Todas encajan con las tres canciones de la partida.
+ */
+const SCORE_NOTES = Object.freeze([440, 523, 587, 659, 784, 880, 1047, 1175, 1319]);
 /** Cuánto puede subir o bajar el tono de cada aleteo: 0.06 es un 6 %, casi un semitono. */
 const FLAP_VARIATION = 0.06;
 /** Semilla del ruido: con ella los soplidos suenan igual en todas las partidas. */
@@ -126,14 +126,15 @@ export const EFFECTS = Object.freeze({
   },
 
   /**
-   * Punto: un toque de marimba corto y suave, porque suena en cada tubería. La nota depende de
-   * la puntuación (`score`), para que no se repita siempre la misma, y cada diez hay un adorno.
+   * Punto: un toque de marimba corto y suave, porque suena en cada tubería. La nota sube con
+   * la puntuación (`score`); cada diez puntos hay un adorno y la escala vuelve a empezar.
    */
   score(context, output, time, score) {
-    if (score % MILESTONE.every === 0) {
-      MILESTONE.notes.forEach((note, i) => playMarimba(context, output, time + i * 0.07, { note, volume: 0.2 }));
+    const step = score % MILESTONE.every;
+    if (step === 0) {
+      MILESTONE.notes.forEach((note, i) => playMarimba(context, output, time + i * 0.07, { note, volume: 0.3 }));
     } else {
-      playMarimba(context, output, time, { note: SCORE_NOTES[score % SCORE_NOTES.length], volume: 0.17 });
+      playMarimba(context, output, time, { note: SCORE_NOTES[step - 1], volume: 0.26 });
     }
   },
 

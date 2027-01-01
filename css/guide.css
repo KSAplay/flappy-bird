@@ -175,6 +175,12 @@ kbd {
   --y: 48;
 }
 
+.achievement {
+  --image: url('../assets/sprites/logros.png');
+  --sheet: 123;
+  --size: 16;
+}
+
 .medal {
   --image: url('../assets/sprites/ui.png');
   --sheet: 288;

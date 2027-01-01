@@ -90,9 +90,9 @@ export class Bird {
     this.x += step;
   }
 
-  /** Añade el haz del casco a las luces de la escena, cuyo origen está desplazado (left, top). */
+  /** Añade la luz del casco a las de la escena, cuyo origen está desplazado (left, top). */
   addLight(lights, left, top) {
-    this.outfit.addLight(lights, this, { angle: this.#visibleAngle, left, top });
+    this.outfit.addLight(lights, this, left, top);
   }
 
   get #visibleAngle() {

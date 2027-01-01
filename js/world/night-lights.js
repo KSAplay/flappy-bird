@@ -1,11 +1,13 @@
-/** Color cálido de la luz, con poco azul para que no se vuelva rosada sobre el cielo morado. */
-const LIGHT_COLOR = Object.freeze([255, 230, 76]);
+/** Color cálido de las farolas, con poco azul para que no se vuelva rosado sobre el cielo morado. */
+const LAMP_COLOR = Object.freeze([255, 230, 76]);
+/** El foco del casco es casi blanco, para que se vean los colores de verdad. */
+const HALO_COLOR = Object.freeze([255, 246, 226]);
 /**
  * La luz se aplica dos veces: primero devuelve el color a lo que toca, en proporción al que
- * ya tiene, y después deja una bruma suave que hace visible el haz contra el cielo.
+ * ya tiene, y después deja una bruma suave que la hace visible contra el cielo.
  */
-const REVEAL_STRENGTH = 0.3;
-const HAZE_STRENGTH = 0.48;
+const REVEAL = Object.freeze({ blend: 'color-dodge', strength: 0.3 });
+const HAZE = Object.freeze({ blend: 'screen', strength: 0.48 });
 
 /** Farola: halo alrededor del cristal, haz hacia abajo y charco de luz en el suelo. */
 const LAMP = Object.freeze({
@@ -19,41 +21,58 @@ const LAMP = Object.freeze({
   coneLevel: 0.62,
   poolRows: 7,
 });
-/** Linterna del casco: largo del haz, medio ancho al salir y cuánto se abre por cada píxel. */
-const BEAM = Object.freeze({ length: 116, mouth: 3, spread: 0.3 });
-/** Franjas de un haz: parte del ancho que ocupan y su brillo. */
+/**
+ * Foco del casco: un círculo alrededor del pájaro, igual de claro en casi todo su tamaño para que
+ * no moleste al jugar. `reveal` y `haze` son el brillo de cada pasada: casi no deja bruma, que
+ * taparía el cielo. Los anillos del borde llevan la parte del radio y del brillo que les toca.
+ */
+const HALO = Object.freeze({
+  radius: 64,
+  reveal: 0.7,
+  haze: 0.1,
+  rings: [
+    { size: 1, level: 0.4 },
+    { size: 0.94, level: 0.65 },
+    { size: 0.88, level: 0.85 },
+    { size: 0.82, level: 1 },
+  ],
+});
+/** Franjas del haz de una farola: parte del ancho que ocupan y su brillo. */
 const BEAM_BANDS = Object.freeze([
   { width: 1, level: 0.4 },
   { width: 0.7, level: 0.7 },
   { width: 0.38, level: 1 },
 ]);
-/** Los haces se ensanchan y se apagan a escalones de estos píxeles. */
+/** El haz se ensancha y se apaga a escalones de estos píxeles. */
 const BEAM_STEP = 4;
 
 /**
- * Luces que se encienden al oscurecer: las farolas y la linterna del casco.
+ * Luces que se encienden al oscurecer: las farolas y el foco del casco.
  *
- * Se juntan en una capa propia quedándose en cada píxel con la más intensa, y no con la suma:
- * así, aunque se crucen varias, nunca deslumbran.
+ * Se juntan en una capa por pasada quedándose en cada píxel con la más intensa, y no con la
+ * suma: así, aunque se crucen varias, nunca deslumbran.
  */
 export class NightLights {
   constructor() {
-    this.canvas = document.createElement('canvas');
-    this.context = this.canvas.getContext('2d');
-    this.lamp = createLampLight();
-    this.beam = createBeam();
+    const lamp = createLampLight();
+    this.layers = [
+      { ...REVEAL, ...createLayer(1, 1), lamp, halo: createHalo(HALO.reveal) },
+      { ...HAZE, ...createLayer(1, 1), lamp, halo: createHalo(HALO.haze) },
+    ];
     /** De 0 (apagadas) a 1. */
     this.level = 0;
     this.isEmpty = true;
   }
 
   resize(width, height) {
-    this.canvas.width = Math.ceil(width) + 1;
-    this.canvas.height = Math.ceil(height);
-    this.context.imageSmoothingEnabled = false;
+    for (const { canvas, context } of this.layers) {
+      canvas.width = Math.ceil(width) + 1;
+      canvas.height = Math.ceil(height);
+      context.imageSmoothingEnabled = false;
+    }
   }
 
-  /** Vacía la capa al empezar cada fotograma. */
+  /** Vacía las capas al empezar cada fotograma. */
   clear() {
     this.isEmpty = true;
   }
@@ -61,19 +80,15 @@ export class NightLights {
   /** Luz de una farola con el cristal en (x, y). */
   addLamp(x, y) {
     if (!this.#prepare(x)) return;
-    const { lamp } = this;
-    this.context.drawImage(lamp, Math.round(x - this.offset - lamp.width / 2), Math.round(y) - LAMP.glowRadius);
+    const left = Math.round(x - this.offset) - LAMP.halfWidth;
+    for (const { context, lamp } of this.layers) context.drawImage(lamp, left, Math.round(y) - LAMP.glowRadius);
   }
 
-  /** Haz que sale de (x, y) girado unos grados; con 0 apunta a la derecha y con 90, hacia abajo. */
-  addBeam(x, y, degrees) {
+  /** Luz del foco del casco, con el centro en (x, y). */
+  addHalo(x, y) {
     if (!this.#prepare(x)) return;
-    const { beam, context } = this;
-    context.save();
-    context.translate(Math.round(x - this.offset), Math.round(y));
-    context.rotate((degrees * Math.PI) / 180);
-    context.drawImage(beam, 0, -beam.height / 2);
-    context.restore();
+    const left = Math.round(x - this.offset) - HALO.radius;
+    for (const { context, halo } of this.layers) context.drawImage(halo, left, Math.round(y) - HALO.radius);
   }
 
   draw(graphics) {
@@ -81,27 +96,27 @@ export class NightLights {
     const { context } = graphics;
     const x = graphics.snap(this.offset);
     context.save();
-    context.globalCompositeOperation = 'color-dodge';
-    context.globalAlpha = REVEAL_STRENGTH * this.level;
-    context.drawImage(this.canvas, x, 0);
-    context.globalCompositeOperation = 'screen';
-    context.globalAlpha = HAZE_STRENGTH * this.level;
-    context.drawImage(this.canvas, x, 0);
+    for (const { canvas, blend, strength } of this.layers) {
+      context.globalCompositeOperation = blend;
+      context.globalAlpha = strength * this.level;
+      context.drawImage(canvas, x, 0);
+    }
     context.restore();
   }
 
-  /** Deja la capa lista para la primera luz del fotograma. Devuelve si hay que dibujarla. */
+  /** Deja las capas listas para la primera luz del fotograma. Devuelve si hay que dibujarla. */
   #prepare(x) {
     if (this.level <= 0) return false;
     if (!this.isEmpty) return true;
-    const { context, canvas } = this;
     this.isEmpty = false;
-    // La capa tiene píxeles lógicos enteros: se desplaza la fracción que lleve el suelo.
+    // Las capas tienen píxeles lógicos enteros: se desplazan la fracción que lleve el suelo.
     this.offset = x - Math.floor(x) - 1;
-    context.globalCompositeOperation = 'source-over';
-    context.fillStyle = '#000';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.globalCompositeOperation = 'lighten';
+    for (const { context, canvas } of this.layers) {
+      context.globalCompositeOperation = 'source-over';
+      context.fillStyle = '#000';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.globalCompositeOperation = 'lighten';
+    }
     return true;
   }
 }
@@ -114,45 +129,46 @@ function createLampLight() {
   for (const { width, level } of BEAM_BANDS) {
     for (let y = 0; y < height; y += BEAM_STEP) {
       const reach = Math.round((coneMouth + coneSpread * y) * width);
-      context.fillStyle = shade(coneLevel * level * (1 - (y / height) * 0.55));
+      context.fillStyle = shade(LAMP_COLOR, coneLevel * level * (1 - (y / height) * 0.55));
       context.fillRect(halfWidth - reach, glowRadius + y, reach * 2, BEAM_STEP);
     }
     // El charco sigue por el suelo, cada fila más estrecha.
     for (let row = 0; row < poolRows; row++) {
       const reach = Math.round((coneMouth + coneSpread * height) * width * Math.sqrt(1 - (row / poolRows) ** 2));
-      context.fillStyle = shade(coneLevel * level * 0.8);
+      context.fillStyle = shade(LAMP_COLOR, coneLevel * level * 0.8);
       context.fillRect(halfWidth - reach, glowRadius + height + row, reach * 2, 1);
     }
   }
   for (let band = 1; band <= glowBands; band++) {
     const radius = Math.round((glowRadius * (glowBands - band + 1)) / glowBands);
-    context.fillStyle = shade((band / glowBands) ** 1.3);
-    for (let row = -radius; row < radius; row++) {
-      const half = Math.round(Math.sqrt(radius * radius - (row + 0.5) ** 2));
-      context.fillRect(halfWidth - half, glowRadius + row, half * 2, 1);
-    }
+    context.fillStyle = shade(LAMP_COLOR, (band / glowBands) ** 1.3);
+    fillCircle(context, halfWidth, glowRadius, radius);
   }
   return canvas;
 }
 
-/** Haz horizontal: más ancho y más tenue cuanto más se aleja. */
-function createBeam() {
-  const { length, mouth, spread } = BEAM;
-  const half = Math.ceil(mouth + spread * length);
-  const { canvas, context } = createLayer(length, half * 2);
-  for (const { width, level } of BEAM_BANDS) {
-    for (let x = 0; x < length; x += BEAM_STEP) {
-      const reach = Math.round((mouth + spread * x) * width);
-      context.fillStyle = shade(level * (1 - x / length) ** 1.1);
-      context.fillRect(x, half - reach, BEAM_STEP, reach * 2);
-    }
+/** `brightness` es el brillo del centro, de 0 a 1. */
+function createHalo(brightness) {
+  const { radius, rings } = HALO;
+  const { canvas, context } = createLayer(radius * 2, radius * 2);
+  for (const { size, level } of rings) {
+    context.fillStyle = shade(HALO_COLOR, brightness * level);
+    fillCircle(context, radius, radius, Math.round(radius * size));
   }
   return canvas;
 }
 
-/** Color de la luz con un brillo de 0 a 1, sobre negro. */
-function shade(level) {
-  return `rgb(${LIGHT_COLOR.map((channel) => Math.round(channel * level)).join(', ')})`;
+/** Círculo sin suavizado, fila a fila. */
+function fillCircle(context, centerX, centerY, radius) {
+  for (let row = -radius; row < radius; row++) {
+    const half = Math.round(Math.sqrt(radius * radius - (row + 0.5) ** 2));
+    context.fillRect(centerX - half, centerY + row, half * 2, 1);
+  }
+}
+
+/** Color de una luz con un brillo de 0 a 1, sobre negro. */
+function shade(color, level) {
+  return `rgb(${color.map((channel) => Math.round(channel * level)).join(', ')})`;
 }
 
 function createLayer(width, height) {

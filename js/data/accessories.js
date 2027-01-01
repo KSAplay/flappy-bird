@@ -13,7 +13,7 @@ export const ACCESSORIES = Object.freeze({
   straw: { w: 17, h: 7, x: 0, y: -5, tone: '#b0752a' },
   topHat: { w: 13, h: 9, x: 2, y: -7, tone: '#3a3544' },
   crown: { w: 11, h: 7, x: 3, y: -5, tone: '#b5790f' },
-  helmet: { w: 14, h: 7, x: 3, y: -5, tone: '#a87410' },
+  helmet: { w: 13, h: 10, x: 2, y: -8, tone: '#a87410' },
   // Ojos
   glasses: { w: 10, h: 6, x: 6, y: 0, tone: '#d99a1c' },
   sunglasses: { w: 10, h: 5, x: 6, y: 1, tone: '#2b2b3a' },
@@ -46,5 +46,5 @@ export const ACCESSORY_STEP = 22;
 export const ACCESSORY_SPRITES = createRow('accessories', ACCESSORY_STEP, ACCESSORIES);
 export const WORLD_ACCESSORY_SPRITES = createRow('worldAccessories', ACCESSORY_STEP, ACCESSORIES);
 
-/** Cristal de la linterna dentro del dibujo del casco: de su centro sale la luz. */
-export const HELMET_GLASS = Object.freeze({ x: 11, y: 3, w: 2, h: 2 });
+/** Cristal del foco dentro del dibujo del casco: de noche se dibuja encendido. */
+export const HELMET_GLASS = Object.freeze({ x: 5, y: 1, w: 3, h: 3 });

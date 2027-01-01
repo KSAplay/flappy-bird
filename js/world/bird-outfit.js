@@ -18,11 +18,9 @@ const UMBRELLA_WIND_TILT = 12;
 
 /** Cristal del casco con sus colores originales, para dibujarlo encendido. */
 const LIT_GLASS = cropSprite(ACCESSORY_SPRITES.helmet, HELMET_GLASS);
-/** Esquina y centro del cristal respecto al centro del pájaro. */
+/** Esquina del cristal respecto al centro del pájaro. */
 const GLASS_X = ACCESSORIES.helmet.x + HELMET_GLASS.x - BIRD.WIDTH / 2;
 const GLASS_Y = ACCESSORIES.helmet.y + HELMET_GLASS.y - BIRD.HEIGHT / 2;
-const LAMP_X = GLASS_X + HELMET_GLASS.w / 2;
-const LAMP_Y = GLASS_Y + HELMET_GLASS.h / 2;
 
 /** Dibuja un accesorio en su sitio, con el origen en el centro del pájaro. */
 export function drawAccessory(graphics, name, sprites = ACCESSORY_SPRITES) {
@@ -42,12 +40,12 @@ function drawAccessorySnow(graphics, name, amount) {
 
 /**
  * Accesorios que lleva puestos el pájaro. La sombrilla se abre sola cuando llueve o nieva,
- * y la linterna del casco se enciende al oscurecer.
+ * y el foco del casco se enciende al oscurecer.
  */
 export class BirdOutfit {
   /**
    * `items` son los nombres de cada tipo, o null: { head, eyes, neck, umbrella }.
-   * En un escaparate (`isShowcase`), la sombrilla está siempre abierta y la linterna, encendida.
+   * En un escaparate (`isShowcase`), la sombrilla está siempre abierta y el foco, encendido.
    */
   constructor(items = {}, { isShowcase = false } = {}) {
     this.items = items;
@@ -57,7 +55,7 @@ export class BirdOutfit {
     this.wind = 0;
     /** Nieve acumulada en el paisaje y en la sombrilla, de 0 a 1. */
     this.umbrellaSnow = 0;
-    /** Cuánto luce la linterna, de 0 a 1. */
+    /** Cuánto luce el foco, de 0 a 1. */
     this.lampLevel = 0;
   }
 
@@ -107,13 +105,12 @@ export class BirdOutfit {
     }
   }
 
-  /** Añade el haz de la linterna, que sigue al pájaro y su giro. `left` y `top` pasan a la vista. */
-  addLight(lights, bird, { angle, left, top }) {
-    if (!this.#hasLampOn()) return;
-    const radians = (-angle * Math.PI) / 180;
-    const x = LAMP_X * Math.cos(radians) - LAMP_Y * Math.sin(radians);
-    const y = LAMP_X * Math.sin(radians) + LAMP_Y * Math.cos(radians);
-    lights.addBeam(bird.x + x * bird.size + left, bird.y + y * bird.size + top, -angle);
+  /**
+   * Añade la luz del foco. Va centrada en el pájaro, y no en el cristal, para que no se mueva
+   * de lado a lado cuando él se inclina. `left` y `top` pasan a la vista.
+   */
+  addLight(lights, bird, left, top) {
+    if (this.#hasLampOn()) lights.addHalo(bird.x + left, bird.y + top);
   }
 
   #drawLayers(graphics, isBehind) {

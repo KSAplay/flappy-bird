@@ -14,13 +14,13 @@ const BIRD_WITH_TRAIL_SHIFT = 4;
 const EXTRA_SAMPLES = Object.freeze({
   lamp: [{ sprite: sprites.lamp, x: 11, y: 1 }],
   bench: [{ sprite: sprites.bench, x: 6, y: 16 }],
-  boats: [{ sprite: sprites.sailboat, x: 3, y: 9 }],
+  boats: [{ sprite: sprites.sailboat, x: 3, y: 4 }],
   birds: [
     { sprite: sprites.gullUp, x: 3, y: 9 },
     { sprite: sprites.gullDown, x: 14, y: 13 },
     { sprite: sprites.gullUp, x: 7, y: 21 },
   ],
-  balloon: [{ sprite: sprites.balloon, x: 5, y: 5 }],
+  balloon: [{ sprite: sprites.balloon, x: 3, y: 1 }],
   lighthouse: [{ sprite: sprites.lighthouse, x: 7, y: 3 }],
 });
 

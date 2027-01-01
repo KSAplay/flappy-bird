@@ -4,11 +4,11 @@ import { createRow } from './sprites.js';
 export const SCENERY_DRAWINGS = Object.freeze({
   lamp: { w: 9, h: 34, tone: '#3a3a4a' },
   bench: { w: 19, h: 12, tone: '#7d4f2b' },
-  sailboat: { w: 23, h: 18, tone: '#7d4f2b' },
+  sailboat: { w: 23, h: 26, tone: '#7d4f2b' },
   steamboat: { w: 23, h: 12, tone: '#812325' },
   gullUp: { w: 7, h: 4, tone: '#4c5a78' },
   gullDown: { w: 7, h: 4, tone: '#4c5a78' },
-  balloon: { w: 19, h: 24, tone: '#a83a3a' },
+  balloon: { w: 23, h: 31, tone: '#a83a3a' },
   /** Icono de la pestaña de decoración del fondo. */
   tree: { w: 11, h: 10, tone: '#3c6a2a' },
   lighthouse: { w: 17, h: 29, tone: '#6b4a52' },

@@ -4,6 +4,7 @@ import { LANGUAGES } from '../data/texts.js';
 import { Button, chooseTextButton, ToggleButton } from '../ui/button.js';
 import { drawPanel } from '../ui/panel.js';
 import { drawTitle } from '../ui/title.js';
+import { EraseDataScene } from './erase-data-scene.js';
 import { Scene } from './scene.js';
 
 const TITLE_Y = 30;
@@ -67,6 +68,11 @@ export class SettingsScene extends Scene {
           new Button({ ...placement, label: texts.languageName, onPress: () => this.#changeLanguage() }),
       },
       this.#createSettingRow(texts.developerMode, 'developer'),
+      {
+        label: texts.eraseData.label,
+        createButton: (placement) =>
+          new Button({ ...placement, label: texts.eraseData.confirm, onPress: () => this.#askToErase() }),
+      },
     ];
   }
 
@@ -93,6 +99,10 @@ export class SettingsScene extends Scene {
     lines.forEach((line, i) => {
       font.draw(graphics, line, LABEL_X, top + i * LINE_HEIGHT, { color: COLORS.LABEL, shadow: COLORS.SAND_LIGHT });
     });
+  }
+
+  #askToErase() {
+    this.game.scenes.push(new EraseDataScene(this.game));
   }
 
   #changeLanguage() {

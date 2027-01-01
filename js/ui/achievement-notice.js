@@ -28,6 +28,11 @@ export class AchievementNotice {
     if (this.queue.length === 1) this.#showNext();
   }
 
+  /** Quita los avisos que queden por enseñar. */
+  clear() {
+    this.queue = [];
+  }
+
   update(dt) {
     if (this.queue.length === 0) return;
     this.time += dt;

@@ -15,6 +15,17 @@ const INVALID_NAME_CHARACTERS = /[^A-ZÑ0-9 ._-]/g;
 export class SaveData {
   constructor() {
     const stored = readStorage();
+    this.#readProgress(stored);
+    this.settings = readSettings(stored.settings);
+  }
+
+  /** Empieza de cero, como un jugador nuevo, pero sin tocar los ajustes. */
+  eraseProgress() {
+    this.#readProgress({});
+    this.save();
+  }
+
+  #readProgress(stored) {
     this.coins = toCount(stored.coins);
     this.ranking = readRanking(stored.ranking);
     this.playerName = cleanName(stored.playerName);
@@ -23,7 +34,6 @@ export class SaveData {
     /** Datos que miran los logros, y nombres de los conseguidos por orden. Los cambia core/achievements.js. */
     this.stats = Object.fromEntries(STATS.map((name) => [name, toCount(stored.stats?.[name])]));
     this.achievements = readAchievements(stored.achievements);
-    this.settings = readSettings(stored.settings);
     /** Entrada de la última partida, para destacarla en la clasificación. No se guarda. */
     this.lastEntry = null;
   }

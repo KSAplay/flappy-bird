@@ -49,7 +49,7 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
 - **Sin conexión:** después de abrirlo una vez, el juego también funciona sin internet.
 - **Español e inglés.**
 
-El progreso se guarda en el navegador. La clasificación es local: no se comparte entre dispositivos.
+El progreso se guarda en el navegador y se puede borrar desde Ajustes, con una confirmación antes. La clasificación es local: no se comparte entre dispositivos.
 
 ## Cómo ejecutarlo
 

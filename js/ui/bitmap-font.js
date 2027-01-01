@@ -1,5 +1,7 @@
 /** Acento agudo combinado, tal como lo separa normalize('NFD'). */
 const ACUTE_ACCENT = '\u0301';
+/** Lo que sube la tilde sobre la letra: queda un píxel entre las dos, como en la Ñ de la hoja. */
+const ACCENT_LIFT = 2;
 
 /**
  * Fuente dibujada en una hoja con celdas iguales. El ancho de cada letra se mide en la
@@ -19,6 +21,8 @@ export class BitmapFont {
   constructor(image, { rows, cellWidth, cellHeight, baselineOffset, spaceWidth, letterSpacing = 1 }) {
     this.image = image;
     this.cellHeight = cellHeight;
+    /** Distancia entre líneas. Con menos, las tildes se pegan a la de arriba y una T parece una J. */
+    this.lineHeight = cellHeight + 2;
     this.baselineOffset = baselineOffset;
     this.spaceWidth = spaceWidth;
     this.letterSpacing = letterSpacing;
@@ -51,6 +55,11 @@ export class BitmapFont {
     }
   }
 
+  /** Escribe un texto con saltos de línea; `y` es la parte alta de la primera. Admite lo mismo que `draw`. */
+  drawLines(graphics, text, x, y, options) {
+    text.split('\n').forEach((line, i) => this.draw(graphics, line, x, y + i * this.lineHeight, options));
+  }
+
   #drawCharacter(graphics, source, character, x, y) {
     const { base, isAccented } = this.#resolve(character);
     const glyph = this.glyphs.get(base);
@@ -60,7 +69,7 @@ export class BitmapFont {
     const accent = this.glyphs.get('´');
     if (isAccented && accent) {
       const accentX = x + Math.ceil((glyph.w - accent.w) / 2);
-      this.#drawGlyph(graphics, source, accent, accentX, y - 3);
+      this.#drawGlyph(graphics, source, accent, accentX, y - ACCENT_LIFT);
     }
   }
 

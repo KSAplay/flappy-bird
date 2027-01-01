@@ -12,7 +12,7 @@ const PANEL = Object.freeze({ x: 16, y: 48, w: 113, h: 164 });
 /** Cuadrícula de iconos: origen, lado de cada casilla, distancia entre ellas y columnas. */
 const GRID = Object.freeze({ x: 23, y: 54, size: 18, stepX: 20, stepY: 19, columns: 5 });
 /** Detalle del logro elegido, debajo de la cuadrícula. */
-const DETAIL = Object.freeze({ left: 24, right: 121, nameY: 172, taskY: 182, lineHeight: 8, statusY: 199 });
+const DETAIL = Object.freeze({ left: 24, right: 121, nameY: 171, taskY: 181, statusY: 200 });
 const COIN_GAP = 2;
 
 /** Todos los logros: en color los conseguidos y en gris los pendientes. Al tocar uno se explica debajo. */
@@ -65,10 +65,7 @@ export class AchievementsScene extends Scene {
     const isUnlocked = achievements.isUnlocked(achievement);
     const ink = { color: COLORS.OUTLINE };
     font.draw(graphics, name, DETAIL.left, DETAIL.nameY, { color: COLORS.HIGHLIGHT });
-    task
-      .replace('{goal}', achievement.goal)
-      .split('\n')
-      .forEach((line, i) => font.draw(graphics, line, DETAIL.left, DETAIL.taskY + i * DETAIL.lineHeight, ink));
+    font.drawLines(graphics, task.replace('{goal}', achievement.goal), DETAIL.left, DETAIL.taskY, ink);
 
     const progress = `${achievements.getProgress(achievement)}/${achievement.goal}`;
     font.draw(graphics, isUnlocked ? texts.unlocked : progress, DETAIL.left, DETAIL.statusY, {

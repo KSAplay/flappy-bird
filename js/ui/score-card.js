@@ -13,7 +13,6 @@ const RESULT = { x: 16, y: 60 };
 const SIGN = { x: 8, y: 210, w: 128, h: 41 };
 const CHALLENGE_Y = 217;
 const ADDRESS_Y = 228;
-const LINE_HEIGHT = 9;
 
 /**
  * Imagen vertical de una partida terminada para compartirla, sea cual sea la pantalla del jugador.
@@ -40,6 +39,5 @@ function drawSign(graphics, font, challenge) {
   const { host, pathname } = new URL(GAME_URL);
   drawPanel(graphics, SIGN.x, SIGN.y, SIGN.w, SIGN.h);
   font.draw(graphics, challenge, centerX, CHALLENGE_Y, { color: COLORS.HIGHLIGHT, align: 'center' });
-  font.draw(graphics, host, centerX, ADDRESS_Y, { color: COLORS.OUTLINE, align: 'center' });
-  font.draw(graphics, pathname, centerX, ADDRESS_Y + LINE_HEIGHT, { color: COLORS.OUTLINE, align: 'center' });
+  font.drawLines(graphics, `${host}\n${pathname}`, centerX, ADDRESS_Y, { color: COLORS.OUTLINE, align: 'center' });
 }

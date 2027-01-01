@@ -6,12 +6,11 @@ import { drawTitle } from '../ui/title.js';
 import { Scene } from './scene.js';
 
 const TITLE_Y = 30;
-const PANEL = Object.freeze({ x: 10, y: 72, w: 124, h: 81 });
+const PANEL = Object.freeze({ x: 10, y: 70, w: 124, h: 86 });
 const CENTER_X = DESIGN.WIDTH / 2 + 0.5;
-const QUESTION_Y = 82;
-const WARNING_Y = 95;
-const LINE_HEIGHT = 8;
-const BUTTONS_Y = 131;
+const QUESTION_Y = 80;
+const WARNING_Y = 92;
+const BUTTONS_Y = 134;
 const BUTTON_GAP = 8;
 
 /** Confirmación antes de borrar el progreso. Se abre encima de los ajustes. */
@@ -39,9 +38,7 @@ export class EraseDataScene extends Scene {
       drawTitle(graphics, texts.titles.settings, TITLE_Y);
       drawPanel(graphics, PANEL.x, PANEL.y, PANEL.w, PANEL.h);
       font.draw(graphics, question, CENTER_X, QUESTION_Y, { color: COLORS.HIGHLIGHT, align: 'center' });
-      warning.split('\n').forEach((line, i) => {
-        font.draw(graphics, line, CENTER_X, WARNING_Y + i * LINE_HEIGHT, { color: COLORS.OUTLINE, align: 'center' });
-      });
+      font.drawLines(graphics, warning, CENTER_X, WARNING_Y, { color: COLORS.OUTLINE, align: 'center' });
     });
     this.drawButtons(graphics);
   }

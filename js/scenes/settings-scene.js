@@ -14,8 +14,6 @@ const LABEL_X = 17;
 const FIRST_LABEL_Y = 71;
 const FIRST_BUTTON = Object.freeze({ x: 87, y: 67 });
 const ROW_HEIGHT = 20;
-/** Separación entre las líneas de los nombres que ocupan dos. */
-const LINE_HEIGHT = 8;
 /** Ancho de texto que da el botón de 40 px, común a todos los ajustes. */
 const BUTTON_TEXT_WIDTH = 32;
 
@@ -94,11 +92,9 @@ export class SettingsScene extends Scene {
   /** Los nombres largos van en dos líneas, centradas en la altura de una. */
   #drawLabel(graphics, label, y) {
     const { text: font } = this.game.fonts;
-    const lines = label.split('\n');
-    const top = y - ((lines.length - 1) * LINE_HEIGHT) / 2;
-    lines.forEach((line, i) => {
-      font.draw(graphics, line, LABEL_X, top + i * LINE_HEIGHT, { color: COLORS.LABEL, shadow: COLORS.SAND_LIGHT });
-    });
+    const extraLines = label.split('\n').length - 1;
+    const top = Math.round(y - (extraLines * font.lineHeight) / 2);
+    font.drawLines(graphics, label, LABEL_X, top, { color: COLORS.LABEL, shadow: COLORS.SAND_LIGHT });
   }
 
   #askToErase() {

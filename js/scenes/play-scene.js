@@ -47,6 +47,8 @@ export class PlayScene extends Scene {
     this.developer = null;
     /** Una partida que ha estado en modo desarrollador no guarda ni monedas ni puntuación. */
     this.isTest = false;
+    /** Monedas recogidas en esta partida, sin contar las del modo desarrollador. */
+    this.earnedCoins = 0;
     /** Monedas recogidas en modo desarrollador: empiezan en cero y no se guardan. */
     this.testCoins = 0;
     this.gapHint = new GapHint();
@@ -179,8 +181,12 @@ export class PlayScene extends Scene {
       onFlap: () => audio.play('flap'),
       onScore: (score) => audio.play('score', score),
       onCoin: (value) => {
-        if (this.isTest) this.testCoins += value;
-        else save.addCoins(value);
+        if (this.isTest) {
+          this.testCoins += value;
+        } else {
+          this.earnedCoins += value;
+          save.addCoins(value);
+        }
         audio.play('coin', value);
       },
       onPowerUp: () => audio.play('powerUp'),
@@ -210,6 +216,7 @@ export class PlayScene extends Scene {
     this.game.scenes.push(
       new GameOverScene(this.game, this.world.score, {
         isTest: this.isTest,
+        coins: this.earnedCoins,
         drawWorld: (graphics) => this.#drawWorld(graphics),
       }),
     );

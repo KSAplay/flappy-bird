@@ -1,5 +1,5 @@
 import { COLORS } from '../data/colors.js';
-import { FLAT_TAGS, SPRITES } from '../data/sprites.js';
+import { COIN_FRAMES, FLAT_TAGS, SPRITES } from '../data/sprites.js';
 
 /** Posiciones dentro del panel. Las columnas se dan por su centro. */
 const SCORE_X = 23.5;
@@ -9,6 +9,12 @@ const LABEL_Y = 17;
 const MEDAL_LABEL_Y = 11;
 const NUMBER_Y = 26;
 const NEW_TAG = { x: 56, y: 40 };
+/** Monedas de la partida, debajo del panel. La moneda mide 13 px y va centrada en una celda de 16. */
+const COINS_Y = 60;
+const COIN_CELL_MARGIN = 1;
+const COIN_SIZE = 13;
+const COIN_GAP = 2;
+const FRONT_COIN = COIN_FRAMES[3];
 /** Esquina de la medalla. */
 export const MEDAL_POSITION = Object.freeze({ x: 45, y: 20 });
 
@@ -26,6 +32,15 @@ export function drawResultPanel(graphics, { fonts, texts }, { score, best, medal
   fonts.score.draw(graphics, String(best), BEST_X, NUMBER_Y, { align: 'center' });
   if (medal) graphics.sprite(SPRITES[medal.sprite], MEDAL_POSITION.x, MEDAL_POSITION.y);
   if (isRecord) drawNewTag(graphics, fonts.text, texts.new);
+}
+
+/** Monedas recogidas en la partida, centradas debajo del panel. */
+export function drawEarnedCoins(graphics, font, coins) {
+  const text = `+${coins}`;
+  const width = COIN_SIZE + COIN_GAP + font.measure(text);
+  const x = Math.round((SPRITES.panelScore.w - width) / 2);
+  graphics.sprite(FRONT_COIN, x - COIN_CELL_MARGIN, COINS_Y - 1 - COIN_CELL_MARGIN);
+  font.draw(graphics, text, x + COIN_SIZE + COIN_GAP, COINS_Y);
 }
 
 function drawNewTag(graphics, font, text) {

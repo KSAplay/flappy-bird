@@ -5,13 +5,26 @@
 
 /** Volumen casi nulo: las rampas exponenciales no admiten el cero. */
 const SILENCE = 0.0001;
-/** Cada cuántos puntos suena el adorno, y sus notas. */
-const MILESTONE = Object.freeze({ every: 10, notes: [523, 659, 784] });
 /**
- * Notas de los puntos que hay entre dos adornos, en Hz: una escala pentatónica que solo sube
- * (la, do, re, mi, sol, la, do, re, mi). Todas encajan con las tres canciones de la partida.
+ * Las dos notas del punto (sol y si), en Hz, con el segundo en que empieza cada una. La última
+ * se deja sonar más para que se oiga entre los demás sonidos sin tener que subir el volumen.
+ * Encajan con las tres canciones de la partida.
  */
-const SCORE_NOTES = Object.freeze([440, 523, 587, 659, 784, 880, 1047, 1175, 1319]);
+const SCORE_NOTES = Object.freeze([
+  { note: 784, delay: 0, duration: 0.2, decay: 0.05 },
+  { note: 988, delay: 0.11, duration: 0.45, decay: 0.1 },
+]);
+/** Cada cuántos puntos suena el adorno en lugar del punto, y sus notas. */
+const MILESTONE = Object.freeze({
+  every: 10,
+  notes: [
+    { note: 523, delay: 0, duration: 0.16, decay: 0.04 },
+    { note: 659, delay: 0.07, duration: 0.16, decay: 0.04 },
+    { note: 784, delay: 0.14, duration: 0.45, decay: 0.1 },
+  ],
+});
+/** Volumen del punto y de su adorno. */
+const SCORE_VOLUME = 0.3;
 /** Cuánto puede subir o bajar el tono de cada aleteo: 0.06 es un 6 %, casi un semitono. */
 const FLAP_VARIATION = 0.06;
 /** Semilla del ruido: con ella los soplidos suenan igual en todas las partidas. */
@@ -71,9 +84,9 @@ function createEnvelope(context, output, start, { duration, volume, attack = 0.0
   return gain;
 }
 
-/** Toque de marimba: madera suave que se apaga enseguida. */
-function playMarimba(context, output, start, { note, volume }) {
-  playTone(context, output, start, { wave: 'sine', from: note, duration: 0.16, volume, attack: 0.003, decay: 0.035 });
+/** Toque de marimba: madera suave que se apaga enseguida, o más despacio con más `decay`. */
+function playMarimba(context, output, start, { note, volume, duration = 0.16, decay = 0.035 }) {
+  playTone(context, output, start, { wave: 'sine', from: note, duration, volume, attack: 0.003, decay });
   // El golpe de la baqueta: un armónico agudo muy breve.
   playTone(context, output, start, { wave: 'sine', from: note * 4, duration: 0.05, volume: volume * 0.22, attack: 0.002, decay: 0.01 });
 }
@@ -126,16 +139,12 @@ export const EFFECTS = Object.freeze({
   },
 
   /**
-   * Punto: un toque de marimba corto y suave, porque suena en cada tubería. La nota sube con
-   * la puntuación (`score`); cada diez puntos hay un adorno y la escala vuelve a empezar.
+   * Punto: dos toques de marimba que suben, suaves porque suenan en cada tubería. Cada diez
+   * puntos (`score`) suena en su lugar un adorno de tres.
    */
   score(context, output, time, score) {
-    const step = score % MILESTONE.every;
-    if (step === 0) {
-      MILESTONE.notes.forEach((note, i) => playMarimba(context, output, time + i * 0.07, { note, volume: 0.3 }));
-    } else {
-      playMarimba(context, output, time, { note: SCORE_NOTES[step - 1], volume: 0.26 });
-    }
+    const notes = score % MILESTONE.every === 0 ? MILESTONE.notes : SCORE_NOTES;
+    notes.forEach(({ delay, ...touch }) => playMarimba(context, output, time + delay, { ...touch, volume: SCORE_VOLUME }));
   },
 
   /**

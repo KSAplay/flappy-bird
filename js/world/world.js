@@ -54,7 +54,9 @@ export class World {
     this.turbo = 0;
     /** 'ready', 'playing', 'falling' (ha chocado y cae) o 'landed'. */
     this.state = 'ready';
+    // Ni los huracanes ni la niebla más densa pasan de una partida a la siguiente.
     this.weather.forecast.calmHurricane();
+    this.weather.fog.thin();
   }
 
   /** Velocidad del suelo, con el viento y el turbo incluidos. Se detiene al chocar. */

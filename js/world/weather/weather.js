@@ -87,7 +87,7 @@ export class Weather {
     this.precipitation.update(dt, distance, levels, wind);
     this.windLines.update(dt, wind);
     this.leaves.update(dt, getHurricane(wind));
-    this.fog.update(dt, distance);
+    this.fog.update(dt, distance, levels.fog);
   }
 
   /** Colores del paisaje con el clima aplicado. */

@@ -1,4 +1,5 @@
-import { randomBetween, wrap } from '../../core/math.js';
+import { DENSE_FOG } from '../../config.js';
+import { approach, lerp, randomBetween, smoothstep, wrap } from '../../core/math.js';
 
 /** Bruma del fondo: alto sobre el suelo, franjas en que se degrada y opacidad junto al suelo. */
 const HAZE = Object.freeze({ height: 96, steps: 12, alpha: 0.7 });
@@ -13,13 +14,26 @@ const NEAR_BANKS = Object.freeze({ spacing: 30, length: [60, 130], thickness: 9,
 /** Espacio que recorren fuera de la pantalla antes de volver a entrar. */
 const MARGIN = 140;
 
-/** Niebla en dos planos: bruma al fondo, y un velo con bancos por delante de tuberías y pájaro. */
+/**
+ * Niebla en dos planos: bruma al fondo, y un velo con bancos por delante de tuberías y pájaro.
+ * De vez en cuando el velo se cierra unos segundos y casi no se ve nada.
+ */
 export class Fog {
   constructor() {
     this.farBanks = [];
     this.nearBanks = [];
     this.color = '';
     this.time = 0;
+    this.thin();
+  }
+
+  /** Deja la niebla normal y vuelve a contar hasta el próximo momento denso. */
+  thin() {
+    this.isClosing = false;
+    /** Cuánto se ha cerrado el velo, de 0 a 1. */
+    this.closeness = 0;
+    /** Segundos hasta que empiece a cerrarse o a abrirse. */
+    this.timeLeft = randomBetween(...DENSE_FOG.INTERVAL);
   }
 
   /** `height` es el alto de la pantalla, con el suelo incluido. */
@@ -32,8 +46,10 @@ export class Fog {
     this.nearBanks = this.#createBanks(NEAR_BANKS);
   }
 
-  update(dt, distance) {
+  /** `level` es la fuerza de la niebla, de 0 a 1. */
+  update(dt, distance, level) {
     this.time += dt;
+    this.#updateVeil(dt, level);
     this.#moveBanks(this.farBanks, FAR_BANKS, dt, distance);
     this.#moveBanks(this.nearBanks, NEAR_BANKS, dt, distance);
   }
@@ -56,10 +72,25 @@ export class Fog {
     if (level <= 0) return;
     const swell = 0.5 + 0.5 * Math.sin(this.time * VEIL.rate);
     const density = VEIL.minDensity + (1 - VEIL.minDensity) * swell;
-    graphics.faded(VEIL.alpha * density * level, () => {
+    const alpha = lerp(VEIL.alpha * density, DENSE_FOG.VEIL_ALPHA, smoothstep(this.closeness));
+    graphics.faded(alpha * level, () => {
       graphics.rect(this.color, 0, 0, this.width, this.height);
     });
     this.#drawBanks(graphics, this.nearBanks, NEAR_BANKS, level);
+  }
+
+  #updateVeil(dt, level) {
+    const { INTERVAL, RAMP_TIME, DURATION } = DENSE_FOG;
+    this.timeLeft -= dt;
+    if (level < 1) {
+      // Mientras la niebla llega o se va, el velo no se cierra.
+      this.isClosing = false;
+      this.timeLeft = randomBetween(...INTERVAL);
+    } else if (this.timeLeft <= 0) {
+      this.isClosing = !this.isClosing;
+      this.timeLeft = this.isClosing ? RAMP_TIME + randomBetween(...DURATION) : RAMP_TIME + randomBetween(...INTERVAL);
+    }
+    this.closeness = approach(this.closeness, this.isClosing ? 1 : 0, dt / RAMP_TIME);
   }
 
   #createBanks({ spacing, length, thickness, top }) {

@@ -204,6 +204,20 @@ export const WIND = Object.freeze({
   HINT_LEAD_TIME: 1.1,
 });
 
+/**
+ * Momentos de niebla muy densa. Solo llegan con la niebla ya completa, y entre uno y otro se ve
+ * como siempre. Los tiempos van en segundos.
+ */
+export const DENSE_FOG = Object.freeze({
+  /** Espera hasta el primero y entre uno y el siguiente. */
+  INTERVAL: [8, 14],
+  /** Lo que tarda en cerrarse y en abrirse, y lo que aguanta cerrada. */
+  RAMP_TIME: 2,
+  DURATION: [4, 6],
+  /** Opacidad del velo que tapa tuberías y pájaro: deja unas siluetas muy tenues. */
+  VEIL_ALPHA: 0.92,
+});
+
 /** Modo desarrollador: lo que se puede fijar desde su panel durante una partida. */
 export const DEVELOPER = Object.freeze({
   /** Vientos, del más fuerte en contra al más fuerte a favor. `icon` es su nombre en DEVELOPER_ICONS. */

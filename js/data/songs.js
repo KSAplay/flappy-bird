@@ -3,7 +3,10 @@
  * en números MIDI (60 = do central) y 0 para los silencios. `bass` lleva una nota por compás.
  */
 
-/** Suenan en el menú y durante la partida; después de cada derrota se pasa a la siguiente. */
+/**
+ * Suenan en el menú y durante la partida; después de cada derrota se pasa a la siguiente. Todas
+ * son alegres y de onda cuadrada, para que no se confundan con la de derrota.
+ */
 export const GAME_SONGS = Object.freeze([
   {
     // Alegre, en do mayor
@@ -38,20 +41,20 @@ export const GAME_SONGS = Object.freeze([
     bass: [43, 40, 48, 50, 43, 40, 50, 43],
   },
   {
-    // Tranquila y soñadora, en la menor
-    tempo: 100,
-    lead: { wave: 'triangle', volume: 0.14 },
+    // Juguetona, en re mayor. No usa el do sostenido, que chocaría con el adorno de cada diez puntos
+    tempo: 124,
+    lead: { wave: 'square', volume: 0.045 },
     melody: [
-      [69, 0, 72, 76, 0, 72, 74, 76],
-      [77, 0, 76, 72, 0, 69, 0, 0],
-      [67, 0, 72, 76, 0, 74, 72, 0],
-      [74, 0, 71, 67, 0, 71, 74, 0],
-      [76, 0, 81, 0, 79, 76, 74, 76],
-      [77, 0, 81, 79, 77, 0, 76, 0],
-      [74, 76, 74, 71, 0, 67, 71, 0],
-      [72, 0, 0, 76, 72, 0, 0, 0],
+      [74, 76, 78, 0, 81, 0, 78, 0],
+      [79, 0, 78, 76, 74, 0, 71, 0],
+      [76, 0, 79, 0, 83, 81, 79, 0],
+      [81, 0, 76, 0, 78, 76, 0, 0],
+      [74, 76, 78, 0, 81, 0, 83, 81],
+      [83, 0, 81, 78, 74, 0, 78, 0],
+      [79, 78, 76, 0, 74, 0, 76, 78],
+      [74, 0, 69, 0, 74, 0, 0, 0],
     ],
-    bass: [45, 41, 48, 43, 45, 41, 43, 45],
+    bass: [50, 43, 40, 45, 50, 47, 43, 50],
   },
 ]);
 

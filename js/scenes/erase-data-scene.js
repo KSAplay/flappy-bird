@@ -19,7 +19,7 @@ export class EraseDataScene extends Scene {
     const { fonts, scenes, texts } = this.game;
     // «Cancelar» va primero: es el que se marca al empezar a usar el teclado.
     const options = [
-      { text: texts.eraseData.cancel, onPress: () => scenes.pop() },
+      { text: texts.cancel, onPress: () => scenes.pop() },
       { text: texts.eraseData.confirm, onPress: () => this.#erase() },
     ];
     return createButtonRow(fonts.text, options, this.atMiddle(DESIGN.WIDTH / 2, BUTTONS_Y), BUTTON_GAP);

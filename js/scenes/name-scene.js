@@ -5,24 +5,27 @@ import { drawCell, drawPanel } from '../ui/panel.js';
 import { Scene } from './scene.js';
 
 /** Tapa por completo el panel del resultado, que queda debajo. */
-const PANEL = { x: 16, y: 66, w: 113, h: 89 };
+const PANEL = { x: 6, y: 66, w: 132, h: 89 };
 /** En la mitad superior de la pantalla, para que el teclado del móvil no la cubra. */
 const FIELD = { x: 33, y: 110, w: 78, h: 13 };
 const CENTER_X = DESIGN.WIDTH / 2 + 0.5;
 const HEADING_Y = 76;
 const SCORE_Y = 85;
 const PROMPT_Y = 101;
-const BUTTON_Y = 130;
+const BUTTONS_Y = 130;
+const BUTTON_GAP = 6;
 const CURSOR_BLINK_TIME = 0.5;
 
-/** Pide el nombre para la clasificación, relleno con el último que se usó. */
+/** Pide el nombre para la clasificación, relleno con el último que se usó, o deja no guardar la puntuación. */
 export class NameScene extends Scene {
   isOpaque = false;
 
-  constructor(game, entry, isRecord) {
+  /** `onCancel` se llama si el jugador no quiere guardar la puntuación. */
+  constructor(game, entry, { isRecord, onCancel }) {
     super(game);
     this.entry = entry;
     this.isRecord = isRecord;
+    this.onCancel = onCancel;
     this.time = 0;
   }
 
@@ -33,7 +36,7 @@ export class NameScene extends Scene {
       value: save.playerName,
       label: texts.yourName,
       onSubmit: () => this.#confirm(),
-      onCancel: () => this.game.scenes.pop(),
+      onCancel: () => this.#cancel(),
     });
   }
 
@@ -49,13 +52,22 @@ export class NameScene extends Scene {
 
   createButtons() {
     const { fonts, texts } = this.game;
-    const save = { text: texts.save, onPress: () => this.#confirm() };
-    return createButtonRow(fonts.text, [save], this.atMiddle(DESIGN.WIDTH / 2, BUTTON_Y));
+    const options = [
+      { text: texts.cancel, onPress: () => this.#cancel() },
+      { text: texts.save, onPress: () => this.#confirm() },
+    ];
+    return createButtonRow(fonts.text, options, this.atMiddle(DESIGN.WIDTH / 2, BUTTONS_Y), BUTTON_GAP);
   }
 
+  /** Solo llegan aquí las teclas pulsadas fuera del campo. La de confirmar guarda, que es lo más habitual. */
   keyDown(action) {
-    if (action === 'cancel') this.game.scenes.pop();
-    else super.keyDown(action);
+    if (action === 'cancel') {
+      // La P también es «cancelar»: quien teclee su nombre fuera del campo no debe perder la puntuación.
+      this.game.nameInput.focus();
+      return;
+    }
+    if (action === 'confirm' && this.buttons.focusIndex === -1) this.buttons.focusIndex = 1;
+    super.keyDown(action);
   }
 
   update(dt) {
@@ -95,5 +107,10 @@ export class NameScene extends Scene {
     save.renameEntry(this.entry, nameInput.value);
     audio.play('medal');
     scenes.pop();
+  }
+
+  #cancel() {
+    this.onCancel();
+    this.game.scenes.pop();
   }
 }

@@ -31,8 +31,12 @@ export class NameInput {
     this.field.onkeydown = (event) => {
       if (event.key === 'Escape') onCancel();
     };
-    this.field.focus({ preventScroll: true });
+    this.focus();
     this.field.select();
+  }
+
+  focus() {
+    this.field.focus({ preventScroll: true });
   }
 
   /** Coloca el campo sobre una zona de la vista, en píxeles lógicos. */

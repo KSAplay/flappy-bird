@@ -43,7 +43,6 @@ export const TEXTS = Object.freeze({
       label: 'DATOS',
       question: '¿BORRAR TUS DATOS?',
       warning: 'PERDERÁS MONEDAS,\nCOMPRAS, LOGROS\nY CLASIFICACIÓN.\nNO SE PUEDE DESHACER.',
-      cancel: 'CANCELAR',
       confirm: 'BORRAR',
     },
     on: 'ON',
@@ -98,6 +97,7 @@ export const TEXTS = Object.freeze({
     topTen: '¡ENTRAS EN EL TOP 10!',
     yourName: 'ESCRIBE TU NOMBRE',
     save: 'GUARDAR',
+    cancel: 'CANCELAR',
     rotate: 'Gira el teléfono para jugar',
   },
   en: {
@@ -138,7 +138,6 @@ export const TEXTS = Object.freeze({
       label: 'DATA',
       question: 'ERASE YOUR DATA?',
       warning: 'YOU WILL LOSE YOUR\nCOINS, ITEMS, SCORES\nAND ACHIEVEMENTS.\nTHIS CANNOT BE UNDONE.',
-      cancel: 'CANCEL',
       confirm: 'ERASE',
     },
     on: 'ON',
@@ -193,6 +192,7 @@ export const TEXTS = Object.freeze({
     topTen: 'YOU MADE THE TOP 10!',
     yourName: 'ENTER YOUR NAME',
     save: 'SAVE',
+    cancel: 'CANCEL',
     rotate: 'Rotate your phone to play',
   },
 });

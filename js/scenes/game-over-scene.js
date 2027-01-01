@@ -47,7 +47,7 @@ export class GameOverScene extends Scene {
     this.previousBest = save.best;
     this.isRecord = !isTest && score > save.best;
     this.medal = MEDALS.findLast(({ minScore }) => score >= minScore);
-    // Se guarda ya con el último nombre usado, por si el jugador cierra antes de escribirlo.
+    // Se guarda ya con el último nombre usado, por si el jugador cierra antes de escribirlo. Si cancela, se deshace.
     const isRanked = !isTest && save.isRankingScore(score);
     this.rankingEntry = isRanked ? save.addToRanking(save.playerName, score) : null;
 
@@ -137,8 +137,15 @@ export class GameOverScene extends Scene {
   #finishAnimation() {
     this.refresh();
     if (this.rankingEntry) {
-      this.game.scenes.push(new NameScene(this.game, this.rankingEntry, this.isRecord));
+      const options = { isRecord: this.isRecord, onCancel: () => this.#discardScore() };
+      this.game.scenes.push(new NameScene(this.game, this.rankingEntry, options));
     }
+  }
+
+  /** La puntuación no se guarda, así que tampoco cuenta como récord: el panel vuelve a enseñar el anterior. */
+  #discardScore() {
+    this.game.save.undoRanking();
+    this.isRecord = false;
   }
 
   /** Copia una imagen vertical con el resultado y la dirección del juego. */

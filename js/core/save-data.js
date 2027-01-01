@@ -28,6 +28,8 @@ export class SaveData {
   #readProgress(stored) {
     this.coins = toCount(stored.coins);
     this.ranking = readRanking(stored.ranking);
+    /** Clasificación anterior a la última puntuación, para poder deshacerla. No se guarda. */
+    this.previousRanking = this.ranking;
     this.playerName = cleanName(stored.playerName);
     // Una colección por cada entrada de CATALOG: birds, pipes, head…
     for (const name of COLLECTIONS) this[name] = readCollection(stored[name], CATALOG[name]);
@@ -110,11 +112,20 @@ export class SaveData {
   addToRanking(name, score) {
     const entry = { name: cleanName(name), score };
     const position = this.ranking.findIndex((other) => score > other.score);
-    this.ranking.splice(position === -1 ? this.ranking.length : position, 0, entry);
-    this.ranking.length = Math.min(this.ranking.length, RANKING.SIZE);
+    const ranking = [...this.ranking];
+    ranking.splice(position === -1 ? ranking.length : position, 0, entry);
+    this.previousRanking = this.ranking;
+    this.ranking = ranking.slice(0, RANKING.SIZE);
     this.lastEntry = entry;
     this.save();
     return entry;
+  }
+
+  /** Quita la última puntuación añadida y recupera la que se cayó de la lista por ella. */
+  undoRanking() {
+    this.ranking = this.previousRanking;
+    this.lastEntry = null;
+    this.save();
   }
 
   /** Cambia el nombre de una entrada y lo recuerda para la próxima vez. */

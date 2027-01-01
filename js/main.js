@@ -1,4 +1,5 @@
 import { loadImages } from './core/assets.js';
+import { enableOfflinePlay } from './core/offline.js';
 import { SHEETS } from './data/sprites.js';
 import { Game } from './game.js';
 
@@ -15,6 +16,8 @@ async function main() {
     },
     images,
   );
+  // Al final, cuando ya está cargado todo lo que hay que guardar.
+  enableOfflinePlay();
 }
 
 main().catch((error) => {

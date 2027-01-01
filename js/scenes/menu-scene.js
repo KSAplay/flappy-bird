@@ -31,7 +31,7 @@ const LINK_DROP = 2;
 export class MenuScene extends Scene {
   enter() {
     super.enter();
-    this.game.audio.playGameMusic();
+    this.game.audio.playMenuMusic();
     const { birds, outfit } = this.game.save;
     this.bird = new Bird({ color: birds.selected, outfit, ...BIRD_POSITION });
   }

@@ -1,4 +1,4 @@
-import { GAME_OVER_SONG, GAME_SONGS } from '../data/songs.js';
+import { GAME_OVER_SONG, GAME_SONGS, MENU_SONG } from '../data/songs.js';
 import { Ambience, SILENCE } from './ambience.js';
 import { EFFECTS } from './effects.js';
 import { Music } from './music.js';
@@ -29,7 +29,12 @@ export class AudioManager {
     EFFECTS[name](this.context, this.effectsGain, this.context.currentTime, detail);
   }
 
-  /** Música del menú y de la partida. Si ya suena sigue igual; tras una derrota, pasa a la siguiente. */
+  /** Si ya suena, al volver de la tienda por ejemplo, sigue por donde iba. */
+  playMenuMusic() {
+    if (this.song !== MENU_SONG) this.#changeSong(MENU_SONG);
+  }
+
+  /** Cada partida pasa a la canción siguiente, salvo si se reinicia desde la pausa: entonces sigue la misma. */
   playGameMusic() {
     if (GAME_SONGS.includes(this.song)) return;
     this.songIndex = (this.songIndex + 1) % GAME_SONGS.length;

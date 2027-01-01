@@ -3,9 +3,34 @@
  * en números MIDI (60 = do central) y 0 para los silencios. `bass` lleva una nota por compás.
  */
 
+/** Suena en el menú y en las pantallas que se abren desde él: tranquila y acogedora, en fa mayor. */
+export const MENU_SONG = Object.freeze({
+  tempo: 104,
+  lead: { wave: 'square', volume: 0.045 },
+  melody: [
+    [69, 0, 72, 0, 77, 0, 76, 74],
+    [74, 0, 0, 72, 69, 0, 0, 0],
+    [70, 0, 74, 0, 77, 0, 74, 0],
+    [76, 0, 74, 72, 0, 0, 67, 0],
+    [69, 0, 72, 0, 77, 0, 79, 81],
+    [81, 0, 79, 77, 74, 0, 0, 0],
+    [74, 0, 77, 0, 74, 72, 70, 0],
+    [76, 0, 72, 74, 76, 0, 0, 0],
+    [77, 0, 74, 0, 69, 0, 74, 77],
+    [76, 0, 72, 0, 69, 0, 0, 0],
+    [74, 0, 70, 0, 74, 0, 77, 79],
+    [81, 0, 77, 0, 72, 0, 0, 0],
+    [79, 0, 77, 74, 0, 70, 74, 0],
+    [76, 0, 79, 0, 76, 74, 72, 0],
+    [77, 0, 81, 0, 79, 77, 74, 72],
+    [77, 0, 0, 0, 72, 0, 0, 0],
+  ],
+  bass: [41, 50, 46, 48, 41, 50, 46, 48, 50, 45, 46, 41, 43, 48, 41, 41],
+});
+
 /**
- * Suenan en el menú y durante la partida; después de cada derrota se pasa a la siguiente. Todas
- * son alegres y de onda cuadrada, para que no se confundan con la de derrota.
+ * Suenan durante la partida, una distinta en cada una. Todas son alegres y de onda cuadrada, para que
+ * no se confundan con la de derrota, y están en tonos que encajan con los sonidos del punto y la moneda.
  */
 export const GAME_SONGS = Object.freeze([
   {
@@ -55,6 +80,54 @@ export const GAME_SONGS = Object.freeze([
       [74, 0, 69, 0, 74, 0, 0, 0],
     ],
     bass: [50, 43, 40, 45, 50, 47, 43, 50],
+  },
+  {
+    // Aventurera y la más rápida, en do mayor
+    tempo: 138,
+    lead: { wave: 'square', volume: 0.043 },
+    melody: [
+      [72, 76, 79, 76, 84, 0, 79, 0],
+      [83, 0, 79, 0, 74, 0, 79, 0],
+      [81, 0, 76, 0, 72, 76, 81, 0],
+      [79, 77, 0, 77, 76, 0, 74, 0],
+      [72, 76, 79, 76, 84, 0, 79, 0],
+      [83, 0, 84, 83, 79, 0, 74, 0],
+      [77, 0, 81, 0, 79, 77, 76, 74],
+      [79, 0, 0, 74, 79, 0, 0, 0],
+      [81, 0, 81, 79, 0, 77, 0, 77],
+      [79, 0, 79, 77, 0, 74, 0, 74],
+      [76, 0, 79, 0, 83, 0, 79, 76],
+      [72, 0, 76, 0, 81, 0, 0, 0],
+      [77, 79, 81, 0, 84, 0, 81, 0],
+      [79, 0, 83, 0, 74, 76, 77, 79],
+      [84, 0, 79, 76, 0, 79, 76, 0],
+      [76, 0, 74, 0, 72, 0, 0, 0],
+    ],
+    bass: [48, 43, 45, 41, 48, 43, 41, 43, 41, 43, 40, 45, 41, 43, 48, 48],
+  },
+  {
+    // Tropical, en sol mayor, con las notas a contratiempo
+    tempo: 120,
+    lead: { wave: 'square', volume: 0.05 },
+    melody: [
+      [71, 0, 0, 74, 0, 0, 79, 0],
+      [76, 0, 0, 79, 0, 0, 76, 0],
+      [78, 0, 0, 81, 0, 0, 78, 76],
+      [74, 0, 0, 71, 0, 0, 0, 0],
+      [71, 0, 0, 74, 0, 0, 79, 0],
+      [83, 0, 0, 79, 0, 0, 76, 0],
+      [76, 0, 79, 0, 0, 76, 74, 72],
+      [74, 0, 0, 78, 0, 0, 81, 0],
+      [79, 0, 79, 0, 0, 76, 0, 79],
+      [81, 0, 81, 0, 0, 78, 0, 81],
+      [83, 0, 0, 81, 0, 0, 78, 0],
+      [79, 0, 0, 76, 0, 0, 71, 0],
+      [72, 0, 76, 0, 79, 0, 76, 0],
+      [74, 0, 78, 0, 81, 0, 78, 0],
+      [79, 0, 0, 78, 0, 0, 74, 0],
+      [79, 0, 0, 0, 67, 0, 0, 0],
+    ],
+    bass: [43, 48, 50, 43, 43, 40, 48, 50, 48, 50, 47, 40, 48, 50, 43, 43],
   },
 ]);
 

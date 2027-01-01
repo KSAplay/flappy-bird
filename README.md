@@ -44,7 +44,7 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
 - **Medallas** a los 5, 10, 20, 50 y 100 puntos, y clasificación con las 10 mejores partidas.
 - **Cuenta atrás** (3, 2, 1) al salir de la pausa, para no caer de golpe. Un toque la salta.
 - **Compartir la puntuación:** al perder, un botón copia una imagen vertical con el resultado y la dirección del juego, lista para pegarla en un chat. Tiene formato de móvil aunque se juegue en un ordenador, y si el navegador no deja copiarla, se descarga.
-- **Sonido generado por código:** tres músicas de partida, una de derrota y todos los efectos, sin archivos de audio.
+- **Sonido generado por código:** una música para el menú, cinco para las partidas, otra para la derrota y todos los efectos. El juego no carga ningún archivo de audio; las canciones se pueden [escuchar aparte](#música).
 - **Cualquier pantalla:** en móvil vertical, tableta u ordenador, el paisaje llena la ventana sin deformarse, y el zoom del navegador no cambia el tamaño del juego. En Ajustes se puede poner a pantalla completa, si el navegador lo permite.
 - **Sin conexión:** después de abrirlo una vez, el juego también funciona sin internet.
 - **Español e inglés.**
@@ -103,7 +103,7 @@ En estas partidas las monedas empiezan en 0, y no se guardan ni ellas ni la punt
 │   │   └── weather/    Clima: viento, lluvia, nieve, niebla y rayos
 │   ├── ui/             Botones, paneles, fuentes, marcador y cursor
 │   └── scenes/         Una clase por pantalla
-├── assets/             Sprites e iconos
+├── assets/             Sprites, iconos y las canciones en MP3
 ├── docs/capturas/      Imágenes de este documento y de la guía
 └── tools/              Servidor de desarrollo
 ```
@@ -135,6 +135,20 @@ Todos los dibujos están en [`assets/sprites/`](assets/sprites) y sus recortes, 
 | [`fuente-score.png`](assets/sprites/fuente-score.png), [`fuente-texto.png`](assets/sprites/fuente-texto.png) | Los números de las monedas y los resultados, y la letra de los textos |
 
 El cielo, las estrellas, la lluvia, la nieve, los rayos y las luces se dibujan por código, porque cambian en cada momento.
+
+## Música
+
+El juego toca sus canciones nota a nota con código, a partir de [`js/data/songs.js`](js/data/songs.js). Los MP3 de [`assets/music/`](assets/music) son copias grabadas con ese mismo código para poder escucharlas sin jugar:
+
+| Canción | Cuándo suena | Cómo es |
+|---|---|---|
+| [Menú](https://ksaplay.github.io/flappy-bird/assets/music/menu.mp3) | En el menú, la tienda, la clasificación y los logros | Tranquila y acogedora |
+| [Partida 1](https://ksaplay.github.io/flappy-bird/assets/music/partida-1.mp3) | En una partida; cada una pasa a la siguiente | Alegre |
+| [Partida 2](https://ksaplay.github.io/flappy-bird/assets/music/partida-2.mp3) | En una partida | Saltarina |
+| [Partida 3](https://ksaplay.github.io/flappy-bird/assets/music/partida-3.mp3) | En una partida | Juguetona |
+| [Partida 4](https://ksaplay.github.io/flappy-bird/assets/music/partida-4.mp3) | En una partida | Aventurera, la más rápida |
+| [Partida 5](https://ksaplay.github.io/flappy-bird/assets/music/partida-5.mp3) | En una partida | Tropical, a contratiempo |
+| [Derrota](https://ksaplay.github.io/flappy-bird/assets/music/derrota.mp3) | En el resultado, al perder | Lenta y melancólica |
 
 ## Tecnología
 

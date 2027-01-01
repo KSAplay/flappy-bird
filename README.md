@@ -116,7 +116,7 @@ Todos los dibujos están en [`assets/sprites/`](assets/sprites) y sus recortes, 
 
 | Hoja | Contenido |
 |---|---|
-| [`pajaros.png`](assets/sprites/pajaros.png) | Los 9 pájaros, con 3 fotogramas cada uno |
+| [`pajaros.png`](assets/sprites/pajaros.png) | Los 9 pájaros, con 3 fotogramas cada uno, y sus miniaturas para la tienda |
 | [`accesorios.png`](assets/sprites/accesorios.png) | Los 24 accesorios del pájaro: sombreros, gafas, adornos para el cuello y sombrillas |
 | [`tuberias.png`](assets/sprites/tuberias.png) | Las 4 tuberías |
 | [`objetos.png`](assets/sprites/objetos.png) | Monedas, destellos y power-ups |

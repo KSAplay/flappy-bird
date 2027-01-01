@@ -14,9 +14,10 @@ const MAX_DROPS = 9;
 const MAX_FLAKES = 11;
 const DRIP_RATE = 2.5;
 
-/** En pajaros.png, cada fotograma empieza a esta distancia del anterior, y caben cuatro a lo alto. */
+/** En pajaros.png, cada fotograma empieza a esta distancia del anterior. */
 const FRAME_STEP = BIRD_FRAMES[0][1].y - BIRD_FRAMES[0][0].y;
-const SHEET_HEIGHT = FRAME_STEP * 4;
+/** Alto de pajaros.png: los fotogramas y, debajo, las miniaturas. */
+const SHEET_HEIGHT = 76;
 /** La nieve solo cuaja en las partes altas, la cabeza y el lomo, y en una capa fina. */
 const LOWEST_SNOW_ROW = 4;
 export const BIRD_SNOW = Object.freeze({

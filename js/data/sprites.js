@@ -166,6 +166,8 @@ const createBirdFrames = (sheet) =>
 
 export const BIRD_FRAMES = createBirdFrames('birds');
 export const WORLD_BIRD_FRAMES = createBirdFrames('worldBirds');
+/** Pájaro en miniatura de cada color, para la pestaña de la tienda. */
+export const BIRD_ICONS = sequence(9, (color) => rect('birds', 1 + 20 * color, 66, 12, 9));
 
 export const COIN_FRAMES = sequence(6, (i) => rect('items', 16 * i, 0, 16, 16));
 export const COIN_SPARKLE_FRAMES = sequence(7, (i) => rect('items', 16 * i, 16, 16, 16));

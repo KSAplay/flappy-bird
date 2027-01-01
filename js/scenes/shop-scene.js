@@ -2,7 +2,7 @@ import { ACCESSORY_SPRITES } from '../data/accessories.js';
 import { COLORS } from '../data/colors.js';
 import { SCENERY_SPRITES } from '../data/scenery.js';
 import { CATALOG, SHOP_TABS } from '../data/shop-catalog.js';
-import { BIRD_FRAMES, SPRITES } from '../data/sprites.js';
+import { BIRD_ICONS, SPRITES } from '../data/sprites.js';
 import { drawCoins } from '../ui/hud.js';
 import { drawPanel } from '../ui/panel.js';
 import { ArrowButton, BirdCell, DecorCell, PipeCell, Tab } from '../ui/shop-widgets.js';
@@ -89,7 +89,7 @@ export class ShopScene extends Scene {
 
   #createTabs() {
     const icons = {
-      birds: BIRD_FRAMES[this.game.save.birds.selected][1],
+      birds: BIRD_ICONS[this.game.save.birds.selected],
       pipes: SPRITES.miniPipe,
       outfit: ACCESSORY_SPRITES.topHat,
       decor: SCENERY_SPRITES.tree,

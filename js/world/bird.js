@@ -90,11 +90,6 @@ export class Bird {
     this.x += step;
   }
 
-  /** Añade la luz del casco a las de la escena, cuyo origen está desplazado (left, top). */
-  addLight(lights, left, top) {
-    this.outfit.addLight(lights, this, left, top);
-  }
-
   get #visibleAngle() {
     return Math.min(this.angle, BIRD.MAX_VISIBLE_ANGLE);
   }
@@ -103,6 +98,7 @@ export class Bird {
     const angle = this.#visibleAngle;
     const frame = this.#getFrame(angle);
     this.outfit.drawUmbrella(graphics, this, angle);
+    this.outfit.drawHalo(graphics, this, angle);
     // En el lienzo los ángulos positivos giran hacia abajo.
     graphics.transformed(this.x, this.y, { degrees: -angle, scale: this.size }, () => {
       this.outfit.drawBehind(graphics);

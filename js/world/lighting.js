@@ -56,6 +56,8 @@ export class Lighting {
       }),
     };
     for (const [name, sheet] of Object.entries(this.sheets)) images[name] = sheet.canvas;
+    /** Si el pájaro lleva puesto el casco con el foco. */
+    this.hasBirdLamp = false;
   }
 
   /**
@@ -74,6 +76,10 @@ export class Lighting {
     this.strength = strength;
     /** Cuánto lucen las luces artificiales, de 0 a 1. */
     this.nightLevel = clamp((LIGHTS_ON.from - getLuminance(this.ambient)) / (LIGHTS_ON.from - LIGHTS_ON.full), 0, 1);
+    /** Cuánto alumbra el foco al pájaro y a lo que lleva puesto: más cuanto más oscuro está. */
+    this.birdLampLevel = this.hasBirdLamp ? this.nightLevel : 0;
+    this.sheets.worldBirds.lampLevel = this.birdLampLevel;
+    this.sheets.worldAccessories.lampLevel = this.birdLampLevel;
     for (const sheet of Object.values(this.sheets)) sheet.setLight(this);
   }
 
@@ -87,9 +93,9 @@ export class Lighting {
     return this.apply(color, exposure).map((channel) => channel * this.wetLight);
   }
 
-  /** Borde de un sprite cuyo tono oscuro es `tone`. */
-  getOutline(tone) {
-    const own = this.apply(tone).map((channel) => channel * OUTLINE_DARKNESS);
-    return mixColors(own, this.landscapeOutline, OUTLINE_BLEND);
+  /** Borde de un sprite cuyo tono oscuro es `tone`. `exposure` es lo que le afecta la luz del paisaje. */
+  getOutline(tone, exposure = 1) {
+    const own = this.apply(tone, exposure).map((channel) => channel * OUTLINE_DARKNESS);
+    return mixColors(own, this.landscapeOutline, OUTLINE_BLEND * exposure);
   }
 }

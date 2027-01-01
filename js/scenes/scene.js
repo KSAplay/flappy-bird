@@ -59,12 +59,11 @@ export class Scene {
 
   draw() {}
 
-  /** Paisaje de fondo de los menús. `addLights(luces)` puede encender alguna más. */
-  drawBackground(graphics, addLights) {
+  /** Paisaje de fondo de los menús. */
+  drawBackground(graphics) {
     const { background } = this.game;
     background.drawScenery(graphics);
     background.drawGround(graphics);
-    addLights?.(background.nightLights);
     background.drawLights(graphics);
     background.weather.drawInFront(graphics);
   }

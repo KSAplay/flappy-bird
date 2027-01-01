@@ -72,6 +72,13 @@ export class Background {
     this.#refreshColors();
   }
 
+  /** Indica si el pájaro lleva el casco con el foco, que de noche lo alumbra. */
+  setBirdLamp(hasLamp) {
+    if (this.lighting.hasBirdLamp === hasLamp) return;
+    this.lighting.hasBirdLamp = hasLamp;
+    this.#refreshColors();
+  }
+
   /** Ofrece a las farolas y los bancos el espacio entre dos tuberías, en coordenadas del diseño. */
   offerSpace(start, end) {
     this.scenery.offerSpace(start + this.view.left, end + this.view.left);
@@ -121,7 +128,7 @@ export class Background {
     this.terrain.drawGround(graphics, this.view, this.weather.surfaces);
   }
 
-  /** Dibuja la luz de las farolas y la que se haya añadido después de drawScenery. */
+  /** Dibuja la luz de las farolas, sin la que se haya tapado después de drawScenery. */
   drawLights(graphics) {
     this.nightLights.draw(graphics);
   }

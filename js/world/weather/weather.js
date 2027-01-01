@@ -35,11 +35,9 @@ export class Weather {
     this.windLines = new WindLines();
     this.leaves = new FlyingLeaves();
     this.fog = new Fog();
-    /** Nieve sobre el pájaro, lo que lleva puesto y los adornos del fondo. */
-    this.snowSheets = [];
-    this.#addSnowSheet(images, 'birds', BIRD_SNOW);
-    this.#addSnowSheet(images, 'accessories', THIN_SNOW);
-    this.#addSnowSheet(images, 'scenery', THIN_SNOW);
+    /** Nieve sobre el pájaro y lo que lleva puesto, y sobre los adornos del fondo. */
+    this.birdSnowSheets = [addSnowSheet(images, 'birds', BIRD_SNOW), addSnowSheet(images, 'accessories', THIN_SNOW)];
+    this.scenerySnowSheet = addSnowSheet(images, 'scenery', THIN_SNOW);
   }
 
   /** Fuerza de cada fenómeno, de 0 a 1. */
@@ -113,16 +111,13 @@ export class Weather {
       water,
       waterGlint: mixColors(water, SNOW, 0.45),
     });
-    for (const sheet of this.snowSheets) sheet.setColors(this.snowTones);
+    this.scenerySnowSheet.setColors(this.snowTones);
+    // A la del pájaro también la alumbra el foco del casco.
+    const birdExposure = EXPOSURE * (1 - lighting.birdLampLevel);
+    const birdSnowTones = [SNOW, SNOW_SHADE].map((color) => lighting.apply(color, birdExposure));
+    for (const sheet of this.birdSnowSheets) sheet.setColors(birdSnowTones);
     this.leaves.setColors(LEAVES.map((color) => toCss(lighting.apply(color, EXPOSURE))));
     this.fog.color = toCss(colors.mist);
-  }
-
-  /** Añade a `images` la hoja con la nieve de otra, con el mismo nombre acabado en «Snow». */
-  #addSnowSheet(images, name, options) {
-    const sheet = createSnowSheet(images[name], options);
-    images[`${name}Snow`] = sheet.canvas;
-    this.snowSheets.push(sheet);
   }
 
   /** Lo que queda detrás de las tuberías. */
@@ -140,4 +135,11 @@ export class Weather {
     this.windLines.draw(graphics);
     this.fog.drawInFront(graphics, this.levels.fog);
   }
+}
+
+/** Añade a `images` la hoja con la nieve de otra, con el mismo nombre acabado en «Snow», y la devuelve. */
+function addSnowSheet(images, name, options) {
+  const sheet = createSnowSheet(images[name], options);
+  images[`${name}Snow`] = sheet.canvas;
+  return sheet;
 }

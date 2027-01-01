@@ -24,7 +24,7 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
 
 ## Características
 
-- **Ciclo de día y noche** de 2 minutos. El sol y la luna cruzan el cielo, y con ellos cambian la luz, las sombras y los bordes de cada sprite. Al oscurecer se encienden el faro, las farolas y el foco del casco; estos dos últimos devuelven el color a lo que iluminan.
+- **Ciclo de día y noche** de 2 minutos. El sol y la luna cruzan el cielo, y con ellos cambian la luz, las sombras y los bordes de cada sprite. Al oscurecer se encienden el faro, las farolas y el foco del casco; las farolas, además, devuelven el color a lo que iluminan.
 - **Clima:** lluvia, tormenta, nieve y niebla. El agua y la nieve se acumulan en las tuberías, el suelo, los árboles y los adornos, y el pájaro se las sacude al aletear. La niebla también pasa por delante, y cada cierto tiempo se cierra unos segundos hasta dejar solo siluetas muy tenues.
 - **Viento** que avanza por fases: calma, normal, fuerte y huracán. Siempre sopla en las tormentas, a menudo con lluvia o nieve (ventisca) y a veces por sí solo con el cielo despejado. En cada fase hay una pequeña probabilidad de que suba a la siguiente, y entonces ese clima dura más. A favor, que es lo más frecuente, todo va más rápido y las tuberías se separan; en contra, va más lento y se juntan. Cuando las tuberías llegan demasiado rápido para verlas venir, una flecha avisa de la altura del siguiente hueco.
 - **Huracanes:** poco frecuentes y siempre a favor. Llegan con viento normal y fuerte antes, nublan el cielo, arrastran hojas y llevan la partida, como mínimo, al 400 % de la velocidad inicial.
@@ -37,7 +37,7 @@ Clon de Flappy Bird en pixel art para navegador, hecho con HTML, Canvas y JavaSc
   - **Turbo** (18 s): acelera y junta las tuberías, así que los puntos llegan más deprisa.
   - **Monedas ×2** (15 s): cada moneda vale por dos, y salen más grupos.
 - **Tienda** con 9 pájaros, 4 tuberías y decoraciones que se combinan entre sí:
-  - **Para el pájaro:** 6 sombreros, 6 gafas y antifaces, 6 adornos para el cuello (pajarita, bufanda, collar de flores, capa…) y 6 sombrillas. La sombrilla se abre sola con lluvia o nieve: lo mantiene seco y reduce a la mitad el empuje del viento. El casco lleva un foco que se enciende de noche e ilumina alrededor del pájaro.
+  - **Para el pájaro:** 6 sombreros, 6 gafas y antifaces, 6 adornos para el cuello (pajarita, bufanda, collar de flores, capa…) y 6 sombrillas. La sombrilla se abre sola con lluvia o nieve: lo mantiene seco y reduce a la mitad el empuje del viento. El casco lleva un foco que se enciende de noche y hace que el pájaro se vea con los colores del día.
   - **Para el fondo:** 6 suelos, 6 arbustos y 6 especies de árboles con su propio terreno, además de barcos, aves, un globo, un faro, bancos y farolas, que de noche forman una calle iluminada.
   - Una vista previa enseña el pájaro volando con todo lo que lleva puesto.
 - **30 logros**, desde pasar la primera tubería hasta cruzar 30 seguidas en la misma niebla. Cada uno da entre 25 y 300 monedas, y suman 3300: algo más de la mitad de lo que cuesta la tienda. Los pendientes salen en gris y, al tocarlos, se ve qué piden y cuánto se lleva.

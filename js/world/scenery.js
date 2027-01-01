@@ -7,6 +7,7 @@ import {
   SCENERY_SPRITES,
   WORLD_SCENERY_SPRITES as SPRITES,
 } from '../data/scenery.js';
+import { drawGlow } from './glow.js';
 import { createCapSprites, drawSnowCap } from './weather/snow-caps.js';
 
 /** Cristales con sus colores originales, para dibujarlos encendidos. */
@@ -22,18 +23,6 @@ const PARALLAX = Object.freeze({ sky: 0.07, sea: 0.11, ground: 1 });
 const WATERLINE = 181 - DESIGN.GROUND_Y;
 /** Espacio libre a cada lado de una farola o un banco entre dos tuberías. */
 const GROUND_MARGIN = 4;
-/**
- * Halo del faro: color, círculos y destello (velocidad y parte del brillo que pierde). Se dibuja
- * con él, y no con las demás luces, para que no brille por delante de árboles y tuberías.
- */
-const BEACON = Object.freeze({
-  color: '#ffe9a8',
-  halos: [
-    { radius: 11, alpha: 0.16 },
-    { radius: 6, alpha: 0.26 },
-  ],
-  pulse: { speed: 1.8, depth: 0.6 },
-});
 /** Segundos por aleteo de las gaviotas, y su formación en uve. */
 const GULL_FLAP_TIME = 0.28;
 const FLOCK = Object.freeze([
@@ -173,7 +162,8 @@ export class Scenery {
     if (!glass || this.lightLevel === 0) return;
     graphics.faded(this.lightLevel, () => {
       graphics.sprite(LIT_GLASSES[drawing], x + glass.x, y + glass.y);
-      if (drawing === 'lighthouse') drawBeacon(graphics, x + glass.x, y + glass.y, item.time);
+      if (drawing !== 'lighthouse') return;
+      drawGlow(graphics, x + glass.x + Math.floor(glass.w / 2), y + glass.y + Math.floor(glass.h / 2), item.time);
     });
   }
 
@@ -231,18 +221,6 @@ export class Scenery {
 function getTop({ type, y, time }) {
   const { sway } = TYPES[type];
   return sway ? y + Math.round(Math.sin(time * sway.speed) * sway.height) : y;
-}
-
-/** Halo que crece y mengua alrededor del cristal del faro, cuya esquina está en (x, y). */
-function drawBeacon(graphics, x, y, time) {
-  const { color, halos, pulse } = BEACON;
-  const { w, h } = LIGHT_GLASSES.lighthouse;
-  const brightness = 1 - (pulse.depth * (1 + Math.sin(time * pulse.speed))) / 2;
-  for (const { radius, alpha } of halos) {
-    graphics.faded(alpha * brightness, () => {
-      graphics.disc(color, x + Math.floor(w / 2), y + Math.floor(h / 2), radius);
-    });
-  }
 }
 
 function drawFlock(graphics, { x, y, time }) {

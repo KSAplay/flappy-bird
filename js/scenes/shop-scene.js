@@ -70,7 +70,7 @@ export class ShopScene extends Scene {
 
   draw(graphics) {
     const { fonts, save, texts, view } = this.game;
-    this.drawBackground(graphics, (lights) => this.preview.addLight(lights, view.left, view.middle));
+    this.drawBackground(graphics);
     this.drawInMiddle(graphics, () => {
       drawTitle(graphics, texts.titles.shop, TITLE_Y);
       this.preview.draw(graphics);

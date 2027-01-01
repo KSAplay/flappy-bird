@@ -71,8 +71,7 @@ export class MenuScene extends Scene {
   }
 
   draw(graphics) {
-    const { left, middle } = this.game.view;
-    this.drawBackground(graphics, (lights) => this.bird.addLight(lights, left, middle));
+    this.drawBackground(graphics);
     this.drawInMiddle(graphics, () => {
       drawTitle(graphics, this.game.texts.titles.home, 35);
       this.bird.draw(graphics);

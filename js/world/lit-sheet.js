@@ -24,6 +24,8 @@ export class LitSheet {
     this.outlineTones = outlineTones.map(parseHex);
     this.exposure = exposure;
     this.getsWet = getsWet;
+    /** Cuánto lo alumbra una luz propia, de 0 a 1: con 1 conserva los colores del día. */
+    this.lampLevel = 0;
     /** Combinaciones distintas de variante, color y color opuesto. */
     this.swatches = [];
 
@@ -51,14 +53,16 @@ export class LitSheet {
 
   /** `light` es una instancia de Lighting. */
   setLight(light) {
-    const outlines = this.outlineTones.map((tone) => light.getOutline(tone));
+    const ambientShare = 1 - this.lampLevel;
+    const exposure = this.exposure * ambientShare;
+    const outlines = this.outlineTones.map((tone) => light.getOutline(tone, ambientShare));
     // Los sprites están dibujados con la luz a la izquierda (side = 1).
     const oppositeShare = (1 - light.side) / 2;
     this.sheet.setColors(
       this.swatches.map(({ variant, color, opposite, isOutline }) => {
         if (isOutline) return outlines[variant];
         const face = mixColors(color, opposite, oppositeShare);
-        return this.getsWet ? light.applyWet(face, this.exposure) : light.apply(face, this.exposure);
+        return this.getsWet ? light.applyWet(face, exposure) : light.apply(face, exposure);
       }),
     );
   }

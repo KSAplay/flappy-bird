@@ -2,6 +2,7 @@ import { BIRD, UMBRELLA } from '../config.js';
 import { approach, clamp } from '../core/math.js';
 import { cropSprite } from '../core/pixels.js';
 import { ACCESSORIES, ACCESSORY_SPRITES, HELMET_GLASS, WORLD_ACCESSORY_SPRITES } from '../data/accessories.js';
+import { drawGlow } from './glow.js';
 import { createCapSprites, drawSnowCap } from './weather/snow-caps.js';
 
 /** Alto de accesorios.png. */
@@ -18,9 +19,11 @@ const UMBRELLA_WIND_TILT = 12;
 
 /** Cristal del casco con sus colores originales, para dibujarlo encendido. */
 const LIT_GLASS = cropSprite(ACCESSORY_SPRITES.helmet, HELMET_GLASS);
-/** Esquina del cristal respecto al centro del pájaro. */
+/** Esquina y centro del cristal respecto al centro del pájaro. */
 const GLASS_X = ACCESSORIES.helmet.x + HELMET_GLASS.x - BIRD.WIDTH / 2;
 const GLASS_Y = ACCESSORIES.helmet.y + HELMET_GLASS.y - BIRD.HEIGHT / 2;
+const LAMP_X = GLASS_X + HELMET_GLASS.w / 2;
+const LAMP_Y = GLASS_Y + HELMET_GLASS.h / 2;
 
 /** Dibuja un accesorio en su sitio, con el origen en el centro del pájaro. */
 export function drawAccessory(graphics, name, sprites = ACCESSORY_SPRITES) {
@@ -70,8 +73,10 @@ export class BirdOutfit {
     this.items = items;
   }
 
-  /** `background` es una instancia de Background: da el clima y la oscuridad. */
-  update(dt, { weather, nightLights }) {
+  /** `background` es una instancia de Background: da el clima y la oscuridad, y alumbra al pájaro. */
+  update(dt, background) {
+    const { weather, nightLights } = background;
+    background.setBirdLamp(this.#hasLamp);
     this.lampLevel = this.isShowcase ? 1 : nightLights.level;
     if (!this.items.umbrella) return;
     const { rain, snow } = weather.levels;
@@ -106,11 +111,18 @@ export class BirdOutfit {
   }
 
   /**
-   * Añade la luz del foco. Va centrada en el pájaro, y no en el cristal, para que no se mueva
-   * de lado a lado cuando él se inclina. `left` y `top` pasan a la vista.
+   * Halo del foco, alrededor del cristal. Va detrás del pájaro para no velar sus colores, y lo
+   * sigue sin girar: girado, el círculo se deforma.
    */
-  addLight(lights, bird, left, top) {
-    if (this.#hasLampOn()) lights.addHalo(bird.x + left, bird.y + top);
+  drawHalo(graphics, bird, angle) {
+    if (!this.#hasLampOn()) return;
+    const radians = (-angle * Math.PI) / 180;
+    const x = LAMP_X * Math.cos(radians) - LAMP_Y * Math.sin(radians);
+    const y = LAMP_X * Math.sin(radians) + LAMP_Y * Math.cos(radians);
+    graphics.faded(this.lampLevel, () => {
+      // drawGlow pide la esquina del píxel del centro.
+      drawGlow(graphics, bird.x + x * bird.size - 0.5, bird.y + y * bird.size - 0.5, bird.time, bird.size);
+    });
   }
 
   #drawLayers(graphics, isBehind) {
@@ -120,7 +132,11 @@ export class BirdOutfit {
     }
   }
 
+  get #hasLamp() {
+    return this.items.head === 'helmet';
+  }
+
   #hasLampOn() {
-    return this.items.head === 'helmet' && this.lampLevel > 0;
+    return this.#hasLamp && this.lampLevel > 0;
   }
 }

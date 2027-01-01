@@ -7,6 +7,7 @@ import { drawCoins, drawPowerUps, drawScore } from '../ui/hud.js';
 import { drawTitle } from '../ui/title.js';
 import { DeveloperControls } from '../world/developer-controls.js';
 import { World } from '../world/world.js';
+import { CountdownScene } from './countdown-scene.js';
 import { GameOverScene } from './game-over-scene.js';
 import { PauseScene } from './pause-scene.js';
 import { Scene } from './scene.js';
@@ -84,7 +85,7 @@ export class PlayScene extends Scene {
     const { state } = this.world;
     const isCurrent = this.game.scenes.current === this;
     if (isCurrent && (state === 'ready' || state === 'playing')) {
-      this.game.scenes.push(new PauseScene(this.game));
+      this.game.scenes.push(new PauseScene(this.game, () => this.#continue()));
     }
   }
 
@@ -144,6 +145,14 @@ export class PlayScene extends Scene {
     if (this.developer) {
       drawDeveloperLabels(graphics, game.fonts.text, game.texts, getDeveloperPanelPosition(view));
     }
+  }
+
+  /** Cierra la pausa. Si el pájaro estaba en el aire y lo lleva el jugador, antes hay una cuenta atrás. */
+  #continue() {
+    const { scenes } = this.game;
+    scenes.pop();
+    if (this.world.state !== 'playing' || this.developer) return;
+    scenes.push(new CountdownScene(this.game, { onSkip: () => this.world.flap(), onPause: () => this.pause() }));
   }
 
   /** Borde derecho de la pantalla en coordenadas del diseño. */

@@ -232,6 +232,11 @@ export const EFFECTS = Object.freeze({
     playTone(context, output, time, { wave: 'square', from: 420, to: 560, duration: 0.06, volume: 0.11 });
   },
 
+  /** Cada número de la cuenta atrás. */
+  tick(context, output, time) {
+    playMarimba(context, output, time, { note: 523, volume: 0.2 });
+  },
+
   /** Compra hecha en la tienda. */
   buy(context, output, time) {
     [784, 988, 1175, 1568].forEach((note, i) => {

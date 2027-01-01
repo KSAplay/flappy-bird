@@ -74,6 +74,9 @@ export const DIFFICULTY = Object.freeze({
   ACCELERATION: 12,
 });
 
+/** Cuenta atrás al salir de la pausa: número en el que empieza y segundos que dura cada uno. */
+export const RESUME_COUNTDOWN = Object.freeze({ FROM: 3, STEP_TIME: 0.7 });
+
 export const COLLECTIBLES = Object.freeze({
   /** Tuberías entre un grupo de monedas y el siguiente, como mínimo y como máximo. */
   PIPES_PER_GROUP: [2, 4],

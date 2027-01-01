@@ -21,6 +21,7 @@ export const SHEETS = Object.freeze({
   cursor: 'assets/sprites/cursor.png',
   links: 'assets/sprites/enlaces.png',
   menu: 'assets/sprites/menu.png',
+  achievements: 'assets/sprites/logros.png',
   developer: 'assets/sprites/desarrollador.png',
   counterFont: 'assets/sprites/fuente-marcador.png',
   scoreFont: 'assets/sprites/fuente-score.png',
@@ -67,6 +68,10 @@ export const SPRITES = Object.freeze({
   titleAjustes: ui(204, 304, 71, 22),
   titleTienda: ui(1, 332, 57, 19),
 
+  // Títulos de los logros, en su propia hoja
+  titleLogros: rect('achievements', 0, 108, 63, 22),
+  titleAchievements: rect('achievements', 0, 132, 123, 19),
+
   // Paneles
   panelRanking: ui(1, 25, 113, 103),
   panelScore: ui(116, 25, 113, 54),
@@ -82,6 +87,7 @@ export const SPRITES = Object.freeze({
   copyright: ui(116, 81, 87, 7),
   miniPipe: ui(234, 212, 11, 10),
   miniCoin: ui(247, 214, 5, 5),
+  trophy: rect('achievements', 66, 108, 16, 13),
 
   // Instrucciones de «Prepárate», una por dispositivo
   tutorialTouch: ui(1, 177, 38, 50),
@@ -95,7 +101,8 @@ export const ICON_BUTTONS = Object.freeze({
   resume: states(ui(164, 91, 13, 15), ui(179, 91, 13, 14), ui(194, 91, 13, 13)),
   play: states(ui(1, 130, 44, 25), ui(47, 130, 44, 25), ui(93, 130, 44, 25)),
   ranking: states(ui(139, 130, 44, 25), ui(185, 130, 44, 25), ui(231, 130, 44, 25)),
-  shop: states(ui(1, 157, 69, 18), ui(72, 157, 69, 18), ui(143, 157, 69, 18)),
+  shop: states(menu(0, 0, 44, 18), menu(46, 0, 44, 18), menu(92, 0, 44, 18)),
+  achievements: states(menu(0, 20, 44, 18), menu(46, 20, 44, 18), menu(92, 20, 44, 18)),
   github: states(link(0, 0, 19, 19), link(21, 0, 19, 18), link(42, 0, 19, 17)),
   star: states(link(0, 21, 19, 19), link(21, 21, 19, 18), link(42, 21, 19, 17)),
   help: states(menu(0, 40, 13, 15), menu(15, 40, 13, 14), menu(30, 40, 13, 13)),
@@ -171,6 +178,13 @@ export const POWER_UP_SPRITES = Object.freeze({
   turbo: rect('items', 64, 48, 15, 15),
   double: rect('items', 80, 48, 15, 15),
 });
+
+/** Iconos de los logros, en el orden de data/achievements.js: 5 por fila, separados 2 píxeles. */
+const createAchievementIcons = (sheet) =>
+  sequence(30, (i) => rect(sheet, 18 * (i % 5), 18 * Math.floor(i / 5), 16, 16));
+export const ACHIEVEMENT_ICONS = createAchievementIcons('achievements');
+/** Los mismos en gris, para los pendientes. La hoja se crea al arrancar, en game.js. */
+export const LOCKED_ACHIEVEMENT_ICONS = createAchievementIcons('lockedAchievements');
 
 /**
  * Tuberías por color. `body` es una sola fila de píxeles que se estira:

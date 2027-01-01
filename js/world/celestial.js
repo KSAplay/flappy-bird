@@ -52,6 +52,11 @@ export function getLightSource(hour) {
   return { side: Math.cos(progress * Math.PI), strength: body.strength * Math.min(edge / TWILIGHT, 1) };
 }
 
+/** Si el sol está bajo el horizonte. */
+export function isNight(hour) {
+  return hour < SUN.rise || hour > SUN.set;
+}
+
 export class Celestial {
   constructor() {
     this.time = 0;

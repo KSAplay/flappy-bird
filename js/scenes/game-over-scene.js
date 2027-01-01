@@ -3,7 +3,7 @@ import { exportImage } from '../core/image-export.js';
 import { clamp } from '../core/math.js';
 import { SPRITES } from '../data/sprites.js';
 import { Button, chooseTextButton, createButtonRow } from '../ui/button.js';
-import { drawEarnedCoins, drawResultPanel, MEDAL_POSITION } from '../ui/result-panel.js';
+import { drawEarnedAchievements, drawEarnedCoins, drawResultPanel, MEDAL_POSITION } from '../ui/result-panel.js';
 import { createScoreCard } from '../ui/score-card.js';
 import { drawTitle } from '../ui/title.js';
 import { Sparkles } from '../world/sparkles.js';
@@ -30,10 +30,10 @@ export class GameOverScene extends Scene {
 
   /**
    * Con `isTest`, la puntuación no cuenta: ni récord, ni clasificación, ni se puede compartir.
-   * `coins` son las monedas recogidas en la partida.
+   * `coins` son las monedas recogidas en la partida y `achievements`, los nombres de los logros conseguidos.
    * `drawWorld(graphics)` dibuja la partida terminada.
    */
-  constructor(game, score, { isTest, coins, drawWorld }) {
+  constructor(game, score, { isTest, coins, achievements, drawWorld }) {
     super(game);
     const { save } = game;
     this.drawWorld = drawWorld;
@@ -43,6 +43,7 @@ export class GameOverScene extends Scene {
     this.shareStatusTime = 0;
     this.score = score;
     this.coins = coins;
+    this.achievements = achievements;
     this.previousBest = save.best;
     this.isRecord = !isTest && score > save.best;
     this.medal = MEDALS.findLast(({ minScore }) => score >= minScore);
@@ -186,6 +187,7 @@ export class GameOverScene extends Scene {
       : { score: Math.round(this.score * counted), best: this.previousBest };
     drawResultPanel(graphics, this.game, result);
     if (this.coins > 0) drawEarnedCoins(graphics, this.game.fonts.score, Math.round(this.coins * counted));
+    drawEarnedAchievements(graphics, this.achievements);
     if (isRevealed && this.medal) this.sparkles.draw(graphics);
   }
 }

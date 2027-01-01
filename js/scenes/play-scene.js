@@ -1,3 +1,4 @@
+import { DESIGN } from '../config.js';
 import { ARROW_TAGS, SPRITES } from '../data/sprites.js';
 import { COLORS } from '../data/colors.js';
 import { createIconButton } from '../ui/button.js';
@@ -6,6 +7,7 @@ import { GapHint } from '../ui/gap-hint.js';
 import { drawCoins, drawPowerUps, drawScore } from '../ui/hud.js';
 import { drawTitle } from '../ui/title.js';
 import { DeveloperControls } from '../world/developer-controls.js';
+import { RunProgress } from '../world/run-progress.js';
 import { World } from '../world/world.js';
 import { CountdownScene } from './countdown-scene.js';
 import { GameOverScene } from './game-over-scene.js';
@@ -19,6 +21,8 @@ const GAME_OVER_DELAY = 0.45;
 const FLASH_TIME = 0.18;
 /** Segundos que tardan en desaparecer las instrucciones al empezar. */
 const TUTORIAL_FADE_TIME = 0.25;
+/** Distancia de los avisos de logros a la parte de arriba del suelo. */
+const NOTICE_OFFSET_Y = 12;
 /** Retardo del silbido de caída, para que no tape el golpe. */
 const FALL_SOUND_DELAY = 180;
 
@@ -43,6 +47,10 @@ export class PlayScene extends Scene {
       background: game.background,
       events: this.#createEvents(),
     });
+    /** Apunta lo que pasa para los logros, o null si la partida no cuenta. */
+    this.progress = new RunProgress(game.achievements, this.world);
+    /** Logros que ya se tenían al empezar. */
+    this.previousAchievements = game.achievements.unlocked.length;
     /** Controles del modo desarrollador, o null si está apagado. */
     this.developer = null;
     /** Una partida que ha estado en modo desarrollador no guarda ni monedas ni puntuación. */
@@ -107,6 +115,7 @@ export class PlayScene extends Scene {
   update(dt) {
     const steps = Math.max(1, Math.ceil(dt / MAX_STEP_TIME - 0.001));
     for (let i = 0; i < steps; i++) this.world.update(dt / steps, this.game.view);
+    if (this.world.state === 'playing') this.progress?.update(dt);
 
     this.game.background.update(dt, this.world.speed, true);
     this.gapHint.update(dt, {
@@ -157,6 +166,11 @@ export class PlayScene extends Scene {
     scenes.push(new CountdownScene(this.game, { onSkip: () => this.world.flap(), onPause: () => this.pause() }));
   }
 
+  /** En la partida salen sobre el suelo, para no tapar las tuberías. */
+  get noticeY() {
+    return this.atGround(0, DESIGN.GROUND_Y + NOTICE_OFFSET_Y).y;
+  }
+
   /** Borde derecho de la pantalla en coordenadas del diseño. */
   get #rightEdge() {
     const { left, width } = this.game.view;
@@ -169,6 +183,7 @@ export class PlayScene extends Scene {
     if (isOn && !this.developer) {
       this.developer = new DeveloperControls(this.world);
       this.isTest = true;
+      this.progress = null;
     } else if (!isOn && this.developer) {
       this.developer.release();
       this.developer = null;
@@ -179,22 +194,33 @@ export class PlayScene extends Scene {
     const { audio, save } = this.game;
     return {
       onFlap: () => audio.play('flap'),
-      onScore: (score) => audio.play('score', score),
+      onScore: (score) => {
+        audio.play('score', score);
+        this.progress?.passPipe(score);
+      },
       onCoin: (value) => {
         if (this.isTest) {
           this.testCoins += value;
         } else {
           this.earnedCoins += value;
           save.addCoins(value);
+          this.progress.collectCoin(value);
         }
         audio.play('coin', value);
       },
-      onPowerUp: () => audio.play('powerUp'),
+      onPowerUp: (type) => {
+        audio.play('powerUp');
+        this.progress?.collectPowerUp(type);
+      },
       onPowerUpEnd: () => audio.play('powerDown'),
-      onShieldBreak: () => audio.play('shieldBreak'),
+      onShieldBreak: () => {
+        audio.play('shieldBreak');
+        this.progress?.breakShield();
+      },
       onSmash: () => {
         audio.play('smash');
         audio.vibrate(30);
+        this.progress?.smashPipe();
       },
       onHit: (target) => {
         audio.stopMusic();
@@ -217,6 +243,7 @@ export class PlayScene extends Scene {
       new GameOverScene(this.game, this.world.score, {
         isTest: this.isTest,
         coins: this.earnedCoins,
+        achievements: this.game.achievements.unlocked.slice(this.previousAchievements),
         drawWorld: (graphics) => this.#drawWorld(graphics),
       }),
     );

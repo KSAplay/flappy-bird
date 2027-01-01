@@ -255,6 +255,14 @@ export const EFFECTS = Object.freeze({
     playTone(context, output, time + 0.09, { wave: 'triangle', from: 1976, duration: 0.4, volume: 0.25 });
   },
 
+  /** Logro conseguido: cuatro campanillas que suben, más suaves que el récord. */
+  achievement(context, output, time) {
+    [784, 1047, 1319, 1568].forEach((note, i) => {
+      const duration = i === 3 ? 0.5 : 0.16;
+      playTone(context, output, time + i * 0.08, { wave: 'triangle', from: note, duration, volume: 0.22 });
+    });
+  },
+
   /** Récord: fanfarria corta. */
   record(context, output, time) {
     [523, 659, 784, 1047, 784, 1047].forEach((note, i) => {

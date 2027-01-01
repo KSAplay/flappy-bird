@@ -1,3 +1,4 @@
+import { AchievementsScene } from './achievements-scene.js';
 import { MenuScene } from './menu-scene.js';
 import { PlayScene } from './play-scene.js';
 import { RankingScene } from './ranking-scene.js';
@@ -12,4 +13,5 @@ export const ROUTES = Object.freeze({
   play: PlayScene,
   ranking: RankingScene,
   shop: ShopScene,
+  achievements: AchievementsScene,
 });

@@ -1,4 +1,6 @@
-/** Utilidades para recortar sprites y consultar sus píxeles. */
+/** Utilidades para recortar sprites y consultar o cambiar sus píxeles. */
+import { getLuminance } from './color.js';
+import { lerp } from './math.js';
 
 /** Parte de un sprite: `area` ({ x, y, w, h }) va respecto a su esquina superior izquierda. */
 export function cropSprite(sprite, { x, y, w, h }) {
@@ -11,6 +13,23 @@ export function cutSprite(images, { sheet, x, y, w, h }) {
   canvas.width = w;
   canvas.height = h;
   canvas.getContext('2d').drawImage(images[sheet], x, y, w, h, 0, 0, w, h);
+  return canvas;
+}
+
+/** Copia de una hoja en grises. Los tonos van de `darkest` a `lightest`, de 0 a 255. */
+export function createGraySheet(image, darkest, lightest) {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const context = canvas.getContext('2d');
+  context.drawImage(image, 0, 0);
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+  const { data } = pixels;
+  for (let i = 0; i < data.length; i += 4) {
+    const gray = lerp(darkest, lightest, getLuminance(data.subarray(i, i + 3)) / 255);
+    data.fill(gray, i, i + 3);
+  }
+  context.putImageData(pixels, 0, 0);
   return canvas;
 }
 

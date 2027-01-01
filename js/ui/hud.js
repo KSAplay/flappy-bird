@@ -1,5 +1,5 @@
 import { COLORS, POWER_UP_COLORS } from '../data/colors.js';
-import { COIN_FRAMES, POWER_UP_SPRITES } from '../data/sprites.js';
+import { COIN_FRAMES, POWER_UP_SPRITES, SPRITES } from '../data/sprites.js';
 
 const MARGIN = 8;
 const SCORE_Y = 7;
@@ -34,6 +34,14 @@ export function drawCoins(graphics, font, coins, view, shake = 0) {
   graphics.sprite(FRONT_COIN, coinX - COIN_CELL_MARGIN, top - 1 - COIN_CELL_MARGIN);
   font.draw(graphics, text, right, top, { align: 'right' });
   return coinX;
+}
+
+/** Logros conseguidos, pegados al borde izquierdo y a la altura de las monedas. */
+export function drawTrophies(graphics, font, text, view) {
+  const { trophy } = SPRITES;
+  const top = view.safeTop + COINS_Y;
+  graphics.sprite(trophy, MARGIN, top - 1);
+  font.draw(graphics, text, MARGIN + trophy.w + COIN_GAP, top);
 }
 
 /** Power-ups que lleva el pájaro, en el orden en que los recogió. */

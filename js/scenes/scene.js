@@ -4,6 +4,8 @@ import { ButtonGroup } from '../ui/button-group.js';
 /** Botón «Volver», igual en todas las pantallas: posición y ancho de texto que da 56 px. */
 const BACK_BUTTON = { x: 44, y: 219, textWidth: 48 };
 
+const TOP_NOTICE_Y = 26;
+
 /**
  * Base de todas las pantallas. Las posiciones siguen el diseño de 144×256;
  * `atMiddle` y `atGround` las llevan a su lugar en la pantalla real.
@@ -81,6 +83,11 @@ export class Scene {
   drawOnGround(graphics, draw) {
     const { left, top } = this.game.view;
     graphics.translated(left, top, draw);
+  }
+
+  /** Altura de los avisos de logros: debajo de las monedas, donde no tapan ningún botón. */
+  get noticeY() {
+    return this.game.view.safeTop + TOP_NOTICE_Y;
   }
 
   atMiddle(x, y) {

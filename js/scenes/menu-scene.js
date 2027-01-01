@@ -36,7 +36,8 @@ export class MenuScene extends Scene {
     return [
       createIconButton('play', this.atMiddle(23, 115), () => game.goTo('play')),
       createIconButton('ranking', this.atMiddle(77, 115), () => game.goTo('ranking')),
-      createIconButton('shop', this.atMiddle(39, 148), () => game.goTo('shop')),
+      createIconButton('shop', this.atMiddle(23, 148), () => game.goTo('shop')),
+      createIconButton('achievements', this.atMiddle(77, 148), () => game.goTo('achievements')),
       github,
       settings,
       star,

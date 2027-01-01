@@ -259,6 +259,9 @@ export const AUTOPILOT = Object.freeze({
   ERROR_TIME: 0.7,
 });
 
+/** Aviso de un logro conseguido: segundos que se ve y que tarda en aparecer y en irse. */
+export const ACHIEVEMENT_NOTICE = Object.freeze({ DURATION: 2.8, FADE_TIME: 0.15 });
+
 export const RANKING = Object.freeze({
   SIZE: 10,
   NAME_MAX_LENGTH: 10,

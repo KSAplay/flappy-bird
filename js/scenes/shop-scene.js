@@ -154,12 +154,13 @@ export class ShopScene extends Scene {
   /** Pone o quita un artículo propio, o intenta comprarlo. */
   #choose(index) {
     const { collection } = this;
-    const { audio, background, save } = this.game;
+    const { achievements, audio, background, save } = this.game;
     if (save[collection].owned.includes(index)) {
       save.toggle(collection, index);
       audio.play('button');
     } else if (save.buy(collection, index)) {
       audio.play('buy');
+      achievements.record({ purchases: save.purchaseCount });
     } else {
       audio.play('denied');
       this.shakeTime = SHAKE_TIME;

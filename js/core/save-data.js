@@ -1,4 +1,5 @@
 import { RANKING, STORAGE_KEY } from '../config.js';
+import { ACHIEVEMENTS, STATS } from '../data/achievements.js';
 import { CATALOG } from '../data/shop-catalog.js';
 import { LANGUAGES } from '../data/texts.js';
 
@@ -8,7 +9,7 @@ const COLLECTIONS = Object.keys(CATALOG);
 const INVALID_NAME_CHARACTERS = /[^A-ZÑ0-9 ._-]/g;
 
 /**
- * Progreso del jugador en localStorage: monedas, compras, clasificación y ajustes.
+ * Progreso del jugador en localStorage: monedas, compras, clasificación, logros y ajustes.
  * Todo lo leído se valida, porque el jugador o una versión anterior pueden haberlo cambiado.
  */
 export class SaveData {
@@ -19,6 +20,9 @@ export class SaveData {
     this.playerName = cleanName(stored.playerName);
     // Una colección por cada entrada de CATALOG: birds, pipes, head…
     for (const name of COLLECTIONS) this[name] = readCollection(stored[name], CATALOG[name]);
+    /** Datos que miran los logros, y nombres de los conseguidos por orden. Los cambia core/achievements.js. */
+    this.stats = Object.fromEntries(STATS.map((name) => [name, toCount(stored.stats?.[name])]));
+    this.achievements = readAchievements(stored.achievements);
     this.settings = readSettings(stored.settings);
     /** Entrada de la última partida, para destacarla en la clasificación. No se guarda. */
     this.lastEntry = null;
@@ -42,6 +46,12 @@ export class SaveData {
     this[name].owned.push(index);
     this.toggle(name, index);
     return true;
+  }
+
+  /** Artículos comprados, sin contar los que se tienen desde el principio. */
+  get purchaseCount() {
+    const countBought = (name) => this[name].owned.filter((index) => CATALOG[name].items[index].price > 0).length;
+    return COLLECTIONS.reduce((total, name) => total + countBought(name), 0);
   }
 
   /** Pone un artículo propio o, si ya está puesto y se puede ir sin él, lo quita. */
@@ -105,12 +115,12 @@ export class SaveData {
   }
 
   save() {
-    const { coins, ranking, playerName, settings } = this;
+    const { coins, ranking, playerName, stats, achievements, settings } = this;
     const collections = Object.fromEntries(COLLECTIONS.map((name) => [name, this[name]]));
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ coins, ranking, playerName, ...collections, settings }),
+        JSON.stringify({ coins, ranking, playerName, ...collections, stats, achievements, settings }),
       );
     } catch {
       // Sin almacenamiento (modo privado o lleno) se puede jugar igual, pero no se guarda.
@@ -149,6 +159,11 @@ function readRanking(stored) {
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, RANKING.SIZE);
+}
+
+function readAchievements(stored) {
+  if (!Array.isArray(stored)) return [];
+  return [...new Set(stored)].filter((name) => ACHIEVEMENTS.some((achievement) => achievement.name === name));
 }
 
 /** Artículos comprados y los que se llevan puestos. Los gratuitos siempre están incluidos. */

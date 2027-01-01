@@ -1,5 +1,6 @@
 import { COLORS } from '../data/colors.js';
-import { COIN_FRAMES, FLAT_TAGS, SPRITES } from '../data/sprites.js';
+import { ACHIEVEMENTS } from '../data/achievements.js';
+import { ACHIEVEMENT_ICONS, COIN_FRAMES, FLAT_TAGS, SPRITES } from '../data/sprites.js';
 
 /** Posiciones dentro del panel. Las columnas se dan por su centro. */
 const SCORE_X = 23.5;
@@ -15,6 +16,10 @@ const COIN_CELL_MARGIN = 1;
 const COIN_SIZE = 13;
 const COIN_GAP = 2;
 const FRONT_COIN = COIN_FRAMES[3];
+/** Logros de la partida, debajo de las monedas: distancia entre iconos y los que caben a lo ancho. */
+const ACHIEVEMENTS_Y = 77;
+const ACHIEVEMENT_STEP = 19;
+const MAX_ACHIEVEMENTS = 6;
 /** Esquina de la medalla. */
 export const MEDAL_POSITION = Object.freeze({ x: 45, y: 20 });
 
@@ -41,6 +46,17 @@ export function drawEarnedCoins(graphics, font, coins) {
   const x = Math.round((SPRITES.panelScore.w - width) / 2);
   graphics.sprite(FRONT_COIN, x - COIN_CELL_MARGIN, COINS_Y - 1 - COIN_CELL_MARGIN);
   font.draw(graphics, text, x + COIN_SIZE + COIN_GAP, COINS_Y);
+}
+
+/** Iconos de los logros conseguidos en la partida, centrados debajo de las monedas. */
+export function drawEarnedAchievements(graphics, names) {
+  const shown = names.slice(-MAX_ACHIEVEMENTS);
+  const width = shown.length * ACHIEVEMENT_STEP - (ACHIEVEMENT_STEP - ACHIEVEMENT_ICONS[0].w);
+  const left = Math.round((SPRITES.panelScore.w - width) / 2);
+  shown.forEach((name, i) => {
+    const index = ACHIEVEMENTS.findIndex((achievement) => achievement.name === name);
+    graphics.sprite(ACHIEVEMENT_ICONS[index], left + i * ACHIEVEMENT_STEP, ACHIEVEMENTS_Y);
+  });
 }
 
 function drawNewTag(graphics, font, text) {
